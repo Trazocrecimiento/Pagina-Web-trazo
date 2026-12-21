@@ -156,7 +156,7 @@ const cleanUrl = (value: string | undefined, fallback: string) =>
 export const siteUrl = cleanUrl(env.PUBLIC_SITE_URL, "https://trazocrecimiento.digital");
 export const appUrl = cleanUrl(
   env.PUBLIC_FRAPPE_APP_URL,
-  "https://app.trazocrecimiento.digital",
+  "https://demo.trazocrecimiento.digital",
 );
 export const diagnosticEndpoint = (env.PUBLIC_FRAPPE_API_ENDPOINT || "").trim();
 export const turnstileSiteKey = (env.PUBLIC_TURNSTILE_SITE_KEY || "").trim();

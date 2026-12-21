@@ -37,7 +37,7 @@ reconstruir y volver a publicar `dist/`.
 | Variable | Uso | Valor por defecto si falta |
 |---|---|---|
 | `PUBLIC_SITE_URL` | URL canónica del sitio (sin slash final) | `https://trazocrecimiento.digital` |
-| `PUBLIC_FRAPPE_APP_URL` | Botón “Ingresar” / “Ingresar a la app” | `https://app.trazocrecimiento.digital` |
+| `PUBLIC_FRAPPE_APP_URL` | Botón “Ingresar” / “Ingresar a la app” (tenant público actual) | `https://demo.trazocrecimiento.digital` |
 | `PUBLIC_FRAPPE_API_ENDPOINT` | POST del diagnóstico en Frappe (`trazo_platform.forms.api.submit_diagnostic`) | vacío → modo demo local |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Site key público de Cloudflare Turnstile (opcional) | vacío → sin widget |
 
@@ -211,14 +211,32 @@ src/
   locales con `font-display: swap`, logos SVG optimizados, sin videos ni JS de
   terceros salvo Turnstile si se activa.
 
+## Producción (2026-12-21)
+
+- **URL:** https://trazocrecimiento.digital (`www.trazocrecimiento.digital` también responde con TLS).
+- **Hosting:** VPS `srv2027397` (`179.236.234.110`), Nginx host + Let's Encrypt (certificado `trazocrecimiento.digital`, vence 2027-03-21, renovación automática certbot). Raíz estática: `/var/www/trazocrecimiento.digital`; vhost: `/etc/nginx/sites-available/trazocrecimiento.digital`.
+- **Tenant Frappe público actual:** `https://demo.trazocrecimiento.digital` (mientras no exista un dominio definitivo de app). Endpoint: `https://demo.trazocrecimiento.digital/api/method/trazo_platform.forms.api.submit_diagnostic`; `allow_cors` configurado para el dominio raíz y `www`.
+- **Formulario:** `Trazo Form` `diagnostico-crecimiento` activo en el tenant `demo`.
+- **Build de producción:** variables usadas (sin secretos):
+  ```bash
+  PUBLIC_SITE_URL=https://trazocrecimiento.digital
+  PUBLIC_FRAPPE_APP_URL=https://demo.trazocrecimiento.digital
+  PUBLIC_FRAPPE_API_ENDPOINT=https://demo.trazocrecimiento.digital/api/method/trazo_platform.forms.api.submit_diagnostic
+  PUBLIC_TURNSTILE_SITE_KEY=
+  ```
+- **Publicación estática:** `npm run build` y `rsync -az --delete --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r dist/ root@179.236.234.110:/var/www/trazocrecimiento.digital/`.
+- **Smoke verificado en producción:** todas las rutas 200/404, assets y sitemap, certificado TLS, CORS, POST real a Frappe (`Trazo Form Submission` + Contact + Lead + UTM), panel de éxito y enlace de agenda precargada; registro QA eliminado después.
+- **Turnstile:** desactivado en este despliegue porque no hay claves reales de Cloudflare. Para activarlo: `bench --site demo.trazocrecimiento.digital set-config turnstile_secret_key "<secret>"`, reiniciar backend, definir `PUBLIC_TURNSTILE_SITE_KEY` y reconstruir/publicar.
+
 ## Pendientes del propietario / siguientes pasos
 
-1. Confirmar `PUBLIC_FRAPPE_APP_URL` y desplegar el tenant Frappe en el dominio
-   real. Configurar CORS (`allow_cors`) para el dominio del sitio.
-2. Configurar `turnstile_secret_key` en Frappe y `PUBLIC_TURNSTILE_SITE_KEY` en
-   el build si se activa Turnstile en producción.
-3. Verificar en producción el `Trazo Form` `diagnostico-crecimiento` y el
-   agendamiento opcional con datos reales de la clínica (los datos demo actuales
+1. Definir el dominio definitivo de la app cuando exista un tenant de producción
+   (hoy los enlaces apuntan a `demo.trazocrecimiento.digital`) y actualizar
+   `PUBLIC_FRAPPE_APP_URL`/`PUBLIC_FRAPPE_API_ENDPOINT` + rebuild.
+2. Configurar Turnstile real: `turnstile_secret_key` en Frappe,
+   `PUBLIC_TURNSTILE_SITE_KEY` en el build, y reconstruir/publicar.
+3. Revisar con datos reales de la clínica el `Trazo Form`
+   `diagnostico-crecimiento` y el agendamiento opcional (los datos demo actuales
    son ficticios).
 4. Revisión legal de privacidad y términos; añadir datos registrales/contacto
    definitivos si se requieren.
@@ -239,4 +257,5 @@ src/
 - Backend `app-trazo`: `bench --site frontend run-tests --module trazo_platform.tests.test_forms` → 9 tests OK (incluye Turnstile mockeado, honeypot, consentimiento, metadatos permitidos y creación de Submission/Contact/Lead).
 - Integración local real contra Frappe: CORS/preflight OK, POST a `submit_diagnostic`, `Trazo Form Submission` + `Contact` + `CRM Lead` creados y `answers_json` con simulador + UTM + `page_path`; agenda pública con prefill por query params verificada.
 - `axe-core` WCAG 2.1 A/AA: 0 violaciones en las rutas principales y en ambos pasos de `/diagnostico` (se re-ejecuta en el QA final).
-- No verificado aún: Turnstile con credenciales reales de Cloudflare, dominio productivo con TLS/CORS reales y agenda en producción.
+- **Producción:** E2E real con Chromium sobre `https://trazocrecimiento.digital` → `https://demo.trazocrecimiento.digital` (POST 200, éxito, agenda precargada, sin errores de consola ni recursos fallidos); smoke TLS/certificado, redirección HTTP→HTTPS, 11 rutas y assets OK. Registro QA eliminado.
+- No verificado aún: Turnstile con credenciales reales de Cloudflare (desactivado por falta de claves); datos/productos reales de clientes.

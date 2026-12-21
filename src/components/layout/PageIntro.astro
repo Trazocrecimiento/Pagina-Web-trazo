@@ -8,46 +8,219 @@ interface Props {
 const { title, description, label } = Astro.props;
 ---
 
-<section class="page-hero">
-  <div class="wrap page-hero__grid">
-    <div>
+<section class="page-hero texture-noise">
+  <div class="page-hero__bg" aria-hidden="true">
+    <div class="page-hero__grid"></div>
+    <span class="page-hero__orb page-hero__orb--one" data-parallax="24"></span>
+    <span class="page-hero__orb page-hero__orb--two" data-parallax="-28"></span>
+    <svg class="page-hero__routes" viewBox="0 0 640 460" fill="none">
+      <path d="M-40 360 C140 300 190 150 360 210 C490 256 520 120 690 60" />
+      <path d="M-30 430 C180 360 270 300 400 330 C520 358 590 300 690 250" />
+      <circle cx="360" cy="210" r="5" />
+      <circle cx="520" cy="150" r="3.5" />
+      <circle cx="166" cy="288" r="4" />
+    </svg>
+  </div>
+
+  <div class="wrap page-hero__inner">
+    <div class="page-hero__main">
       {
         label && (
-          <p class="eyebrow mb-5 flex items-center gap-2 text-brand-blue">
-            <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand-red" aria-hidden="true" />
+          <p class="page-hero__label glass-dark">
+            <span class="page-hero__label-dot" aria-hidden="true" />
             {label}
           </p>
         )
       }
-      <h1 class="page-title">{title}</h1>
+      <h1 class="page-hero__title">{title}</h1>
     </div>
+
     <div class="page-hero__aside">
-      {description && <p class="type-lead max-w-[46ch]">{description}</p>}
-      <slot />
+      {description && <p class="page-hero__desc">{description}</p>}
+      <div class="page-hero__slot">
+        <slot />
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .page-title {
-    max-width: 15ch;
+  .page-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #07141c;
+    color: #ffffff;
+    padding-top: clamp(3.2rem, 6vw, 5.4rem);
+    padding-bottom: clamp(3.4rem, 6.5vw, 6rem);
+    --focus-ring: var(--color-brand-sky);
+  }
+
+  .page-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(52% 58% at 84% 12%, rgba(9, 104, 172, 0.48), transparent 72%),
+      radial-gradient(44% 52% at 8% 86%, rgba(186, 225, 250, 0.13), transparent 72%),
+      linear-gradient(180deg, #081720 0%, #07141c 55%, #08161f 100%);
+  }
+
+  .page-hero__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(186, 225, 250, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(186, 225, 250, 0.04) 1px, transparent 1px);
+    background-size: 90px 90px;
+    mask-image: radial-gradient(80% 74% at 50% 40%, #000 12%, transparent 82%);
+    -webkit-mask-image: radial-gradient(80% 74% at 50% 40%, #000 12%, transparent 82%);
+  }
+
+  .page-hero__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(12px);
+    will-change: transform;
+  }
+
+  .page-hero__orb--one {
+    top: -18rem;
+    right: -10rem;
+    width: 42rem;
+    height: 42rem;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.52), transparent 72%);
+  }
+
+  .page-hero__orb--two {
+    bottom: -18rem;
+    left: -14rem;
+    width: 36rem;
+    height: 36rem;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.17), transparent 72%);
+  }
+
+  .page-hero__routes {
+    position: absolute;
+    right: -4rem;
+    bottom: -3rem;
+    width: min(44rem, 78vw);
+    height: auto;
+    opacity: 0.5;
+  }
+
+  .page-hero__routes path {
+    stroke: rgba(186, 225, 250, 0.34);
+    stroke-width: 1;
+    stroke-dasharray: 5 7;
+  }
+
+  .page-hero__routes circle {
+    fill: rgba(186, 225, 250, 0.7);
+  }
+
+  .page-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(1.7rem, 3.5vw, 3rem);
+    align-items: end;
+  }
+
+  .page-hero__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 1.25rem;
+    border-radius: 999px;
+    padding: 0.46rem 0.82rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(228, 243, 253, 0.84);
+  }
+
+  .page-hero__label-dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.16);
+  }
+
+  .page-hero__title {
+    max-width: 16ch;
+    color: #ffffff;
     font-family: var(--font-display);
-    font-weight: 650;
-    font-size: clamp(2.45rem, 5.1vw, 4.75rem);
-    line-height: 0.99;
-    letter-spacing: -0.045em;
-    color: var(--color-ink);
+    font-weight: 700;
+    font-size: clamp(2.55rem, 5.4vw, 4.9rem);
+    line-height: 0.98;
+    letter-spacing: -0.048em;
+    text-wrap: balance;
   }
 
   .page-hero__aside {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.4rem;
+    gap: 1.35rem;
+  }
+
+  .page-hero__desc {
+    max-width: 46ch;
+    margin: 0;
+    font-size: clamp(0.98rem, 1.3vw, 1.1rem);
+    line-height: 1.7;
+    color: rgba(224, 239, 250, 0.74);
+  }
+
+  .page-hero__slot:empty {
+    display: none;
+  }
+
+  .page-hero__slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .page-hero :global(.btn-primary) {
+    background: linear-gradient(135deg, #0f7bc7 0%, var(--color-brand-blue) 58%, #07558f 100%);
+    color: #ffffff;
+    border-color: rgba(186, 225, 250, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 16px 34px -18px rgba(9, 104, 172, 0.9);
+  }
+
+  .page-hero :global(.btn-primary:hover) {
+    background: linear-gradient(135deg, #1887d5 0%, #0b70b7 58%, #09609f 100%);
+  }
+
+  .page-hero :global(.btn-secondary) {
+    color: #ffffff;
+    border-color: rgba(186, 225, 250, 0.24);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .page-hero :global(.btn-secondary:hover) {
+    background: rgba(186, 225, 250, 0.12);
+    border-color: rgba(186, 225, 250, 0.44);
   }
 
   @media (min-width: 960px) {
+    .page-hero__inner {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+
     .page-hero__aside {
+      justify-self: end;
       padding-bottom: 0.35rem;
     }
   }

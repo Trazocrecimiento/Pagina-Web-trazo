@@ -4,10 +4,21 @@ import Icon from "../ui/Icon.astro";
 ---
 
 <section class="method section-pad" aria-labelledby="method-title" data-method>
+  <div class="method__bg" aria-hidden="true">
+    <div class="method__grid"></div>
+    <span class="method__orb method__orb--one" data-parallax="26"></span>
+    <span class="method__orb method__orb--two" data-parallax="-28"></span>
+  </div>
+
   <div class="wrap">
     <div class="method__head" data-reveal>
-      <p class="method__kicker">Método Trazo</p>
-      <h2 id="method-title" class="type-h2 method__title">{site.method.title}</h2>
+      <div>
+        <p class="method__kicker">
+          <span class="method__kicker-dot" aria-hidden="true"></span>
+          Método Trazo
+        </p>
+        <h2 id="method-title" class="type-h2 method__title">{site.method.title}</h2>
+      </div>
       <p class="type-lead method__lead">{site.method.description}</p>
     </div>
 
@@ -18,18 +29,18 @@ import Icon from "../ui/Icon.astro";
 
       {
         site.method.steps.map((step) => (
-          <div class="method-step" data-reveal>
+          <article class="method-step glass-light" data-reveal>
             <div class="method-step__marker" aria-hidden="true">
               <span></span>
             </div>
             <p class="method-step__index mono">{step.index}</p>
-            <h3 class="type-h3 method-step__title">{step.title}</h3>
+            <h3 class="method-step__title">{step.title}</h3>
             <p class="method-step__desc">{step.description}</p>
             <p class="method-step__output">
               <Icon name="check" class="h-3.5 w-3.5" />
               {step.output}
             </p>
-          </div>
+          </article>
         ))
       }
     </div>
@@ -38,31 +49,83 @@ import Icon from "../ui/Icon.astro";
 
 <style>
   .method {
-    background: var(--color-bg);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: linear-gradient(180deg, #f1f7fc 0%, #eaf4fb 48%, #f2f8fd 100%);
+    --focus-ring: var(--color-brand-blue);
+  }
+
+  .method__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(42% 46% at 92% 10%, rgba(186, 225, 250, 0.72), transparent 72%),
+      radial-gradient(40% 44% at 4% 84%, rgba(9, 104, 172, 0.1), transparent 72%);
+  }
+
+  .method__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(9, 104, 172, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(9, 104, 172, 0.035) 1px, transparent 1px);
+    background-size: 88px 88px;
+    mask-image: radial-gradient(80% 72% at 50% 50%, #000 10%, transparent 80%);
+    -webkit-mask-image: radial-gradient(80% 72% at 50% 50%, #000 10%, transparent 80%);
+  }
+
+  .method__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(10px);
+    will-change: transform;
+  }
+
+  .method__orb--one {
+    top: -13rem;
+    right: -12rem;
+    width: 34rem;
+    height: 34rem;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.75), transparent 72%);
+  }
+
+  .method__orb--two {
+    bottom: -14rem;
+    left: -12rem;
+    width: 32rem;
+    height: 32rem;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.15), transparent 72%);
   }
 
   .method__head {
-    max-width: 52rem;
+    display: grid;
+    gap: 1.25rem;
+    align-items: end;
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
   }
 
   .method__kicker {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     margin: 0 0 1rem;
     font-family: var(--font-mono);
-    font-size: 0.69rem;
+    font-size: 0.65rem;
     font-weight: 500;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-brand-blue);
   }
 
-  .method__kicker::before {
-    content: "";
-    width: 1.3rem;
-    height: 1px;
-    background: currentColor;
+  .method__kicker-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.12);
   }
 
   .method__title {
@@ -70,14 +133,31 @@ import Icon from "../ui/Icon.astro";
   }
 
   .method__lead {
-    max-width: 53ch;
-    margin-top: 1.15rem;
+    max-width: 49ch;
+    margin: 0;
   }
 
   .method__steps {
     position: relative;
     display: grid;
-    gap: 0;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    padding-left: 1.8rem;
+  }
+
+  .method__steps::before {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    bottom: 2rem;
+    left: 0.56rem;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      rgba(9, 104, 172, 0.4),
+      rgba(9, 104, 172, 0.12) 82%,
+      transparent
+    );
   }
 
   .method__line {
@@ -86,56 +166,65 @@ import Icon from "../ui/Icon.astro";
 
   .method-step {
     position: relative;
-    padding: 1.35rem 0 1.75rem 1.5rem;
-    border-left: 1px solid var(--hairline-strong);
-  }
-
-  .method-step:last-child {
-    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    border-radius: 1.45rem;
+    padding: 1.2rem 1.15rem 1.2rem;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.52));
+    border: 1px solid rgba(255, 255, 255, 0.92);
   }
 
   .method-step__marker {
     position: absolute;
-    left: -0.58rem;
+    left: -1.8rem;
     top: 1.55rem;
-    display: flex;
+    z-index: 2;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 1px solid rgba(9, 104, 172, 0.32);
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+      0 0 0 4px rgba(186, 225, 250, 0.55),
+      0 8px 18px -10px rgba(9, 104, 172, 0.45);
   }
 
   .method-step__marker span {
-    width: 1.15rem;
-    height: 1.15rem;
-    border: 1px solid rgba(9, 104, 172, 0.25);
-    border-radius: 50%;
-    background: var(--color-bg);
-  }
-
-  .method-step__marker span::after {
-    content: "";
-    display: block;
-    width: 0.36rem;
-    height: 0.36rem;
-    margin: 0.32rem auto 0;
+    width: 0.34rem;
+    height: 0.34rem;
     border-radius: 50%;
     background: var(--color-brand-blue);
   }
 
   .method-step__index {
-    margin: 0 0 0.65rem;
-    font-size: 0.69rem;
+    margin: 0 0 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
     font-weight: 500;
+    letter-spacing: 0.04em;
     color: var(--color-brand-blue);
   }
 
   .method-step__title {
-    margin-bottom: 0.55rem;
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.8vw, 1.48rem);
+    font-weight: 650;
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
   }
 
   .method-step__desc {
-    max-width: 34ch;
-    margin: 0;
-    font-size: 0.9rem;
+    max-width: 36ch;
+    margin: 0 0 1.05rem;
+    font-size: 0.84rem;
     line-height: 1.65;
     color: var(--color-ink-muted);
   }
@@ -143,59 +232,105 @@ import Icon from "../ui/Icon.astro";
   .method-step__output {
     display: inline-flex;
     align-items: center;
-    gap: 0.38rem;
-    margin: 1rem 0 0;
+    gap: 0.35rem;
+    margin: auto 0 0;
+    border: 1px solid rgba(9, 104, 172, 0.12);
+    border-radius: 999px;
+    padding: 0.36rem 0.6rem;
+    background: rgba(255, 255, 255, 0.62);
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.63rem;
     line-height: 1.3;
     color: var(--color-ink);
   }
 
-  .method-step__output svg {
+  .method-step__output :global(svg) {
     color: var(--color-brand-blue);
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) and (max-width: 999px) {
+    .method__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-left: 0;
+    }
+
+    .method__steps::before {
+      display: none;
+    }
+
+    .method-step {
+      padding: 1.35rem 1.25rem;
+    }
+
+    .method-step__marker {
+      position: static;
+      margin-bottom: 0.9rem;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .method__head {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .method__lead {
+      justify-self: end;
+      padding-bottom: 0.3rem;
+    }
+  }
+
+  @media (min-width: 1000px) {
     .method__steps {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(1rem, 2.4vw, 2rem);
-      padding-top: 2.5rem;
+      gap: 1rem;
+      padding-left: 0;
+      padding-top: 2.45rem;
+    }
+
+    .method__steps::before {
+      display: none;
     }
 
     .method__line {
       position: absolute;
-      top: 0.3rem;
-      left: 0.45rem;
-      right: 0.45rem;
+      top: 0.77rem;
+      left: 0.75rem;
+      right: 0.75rem;
       display: block;
       height: 1px;
-      background: var(--hairline-strong);
+      background: linear-gradient(
+        to right,
+        rgba(9, 104, 172, 0.25),
+        rgba(9, 104, 172, 0.12) 70%,
+        rgba(9, 104, 172, 0.04)
+      );
+      pointer-events: none;
     }
 
     .method__line-progress {
       position: absolute;
       inset: 0;
       display: block;
-      background: linear-gradient(to right, var(--color-brand-blue), rgba(9, 104, 172, 0.45));
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--color-brand-blue),
+        #63b9f2 58%,
+        var(--color-brand-sky)
+      );
+      box-shadow: 0 0 16px rgba(9, 104, 172, 0.4);
       transform-origin: left center;
     }
 
     .method-step {
-      padding: 0;
-      border-left: 0;
+      min-height: 16.5rem;
+      padding: 1.4rem 1.25rem 1.3rem;
     }
 
     .method-step__marker {
-      left: 0;
-      top: -0.23rem;
-    }
-
-    .method-step__marker span {
-      background: var(--color-bg);
-    }
-
-    .method-step__desc {
-      max-width: none;
+      left: 1.08rem;
+      top: -2.27rem;
     }
   }
 </style>

@@ -9,16 +9,18 @@ import Icon from "../components/ui/Icon.astro";
   description="La página que buscas no existe o cambió de lugar."
   noindex
 >
-  <section class="not-found">
+  <section class="not-found texture-noise">
     <div class="not-found__halo" aria-hidden="true"></div>
     <div class="wrap not-found__inner">
-      <img
-        src="/brand/trazo-simbolo.svg"
-        alt=""
-        width="46"
-        height="46"
-        class="not-found__symbol"
-      />
+      <span class="not-found__mark">
+        <img
+          src="/brand/trazo-simbolo.svg"
+          alt=""
+          width="46"
+          height="46"
+          class="not-found__symbol"
+        />
+      </span>
       <p class="not-found__code mono">Error 404</p>
       <h1 class="type-h2 not-found__title">Esta ruta no forma parte del sistema.</h1>
       <p class="not-found__text">
@@ -42,23 +44,33 @@ import Icon from "../components/ui/Icon.astro";
 <style>
   .not-found {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     display: flex;
     align-items: center;
-    min-height: min(70vh, 44rem);
+    min-height: min(74vh, 46rem);
     background:
-      radial-gradient(46% 65% at 80% 12%, rgba(186, 225, 250, 0.42), transparent 70%),
-      var(--color-bg);
+      radial-gradient(48% 62% at 82% 10%, rgba(9, 104, 172, 0.5), transparent 72%),
+      radial-gradient(42% 52% at 10% 92%, rgba(186, 225, 250, 0.15), transparent 72%),
+      linear-gradient(180deg, #081720 0%, #07141c 55%, #08161f 100%);
+    color: #ffffff;
     padding-block: clamp(4rem, 9vw, 7.5rem);
+    --focus-ring: var(--color-brand-sky);
   }
 
   .not-found__halo {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(27, 37, 43, 0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
-    mask-image: radial-gradient(60% 60% at 50% 45%, #000, transparent 78%);
-    -webkit-mask-image: radial-gradient(60% 60% at 50% 45%, #000, transparent 78%);
+    background-image:
+      radial-gradient(rgba(186, 225, 250, 0.16) 1px, transparent 1px),
+      linear-gradient(to right, rgba(186, 225, 250, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(186, 225, 250, 0.035) 1px, transparent 1px);
+    background-size:
+      28px 28px,
+      90px 90px,
+      90px 90px;
+    mask-image: radial-gradient(62% 66% at 50% 44%, #000, transparent 78%);
+    -webkit-mask-image: radial-gradient(62% 66% at 50% 44%, #000, transparent 78%);
     pointer-events: none;
   }
 
@@ -71,23 +83,40 @@ import Icon from "../components/ui/Icon.astro";
     text-align: center;
   }
 
+  .not-found__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid rgba(186, 225, 250, 0.24);
+    border-radius: 1.35rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(186, 225, 250, 0.04));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 22px 48px -24px rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+
   .not-found__symbol {
     width: 2.75rem;
     height: 2.75rem;
-    margin-bottom: 1.15rem;
   }
 
   .not-found__code {
     margin: 0 0 1rem;
-    font-size: 0.67rem;
-    letter-spacing: 0.08em;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-brand-blue);
+    color: var(--color-brand-sky);
   }
 
   .not-found__title {
     max-width: 17ch;
-    font-size: clamp(2.1rem, 4.4vw, 3.8rem);
+    font-size: clamp(2.2rem, 4.6vw, 4rem);
+    color: #ffffff;
   }
 
   .not-found__text {
@@ -95,7 +124,7 @@ import Icon from "../components/ui/Icon.astro";
     margin: 1.2rem 0 0;
     font-size: 0.98rem;
     line-height: 1.7;
-    color: var(--color-ink-muted);
+    color: rgba(224, 239, 250, 0.72);
   }
 
   .not-found__actions {
@@ -103,6 +132,30 @@ import Icon from "../components/ui/Icon.astro";
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.75rem;
-    margin-top: 1.85rem;
+    margin-top: 1.9rem;
+  }
+
+  .not-found :global(.btn-primary) {
+    background: linear-gradient(135deg, #0f7bc7 0%, var(--color-brand-blue) 58%, #07558f 100%);
+    color: #ffffff;
+    border-color: rgba(186, 225, 250, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 16px 34px -18px rgba(9, 104, 172, 0.9);
+  }
+
+  .not-found :global(.btn-primary:hover) {
+    background: linear-gradient(135deg, #1887d5 0%, #0b70b7 58%, #09609f 100%);
+  }
+
+  .not-found :global(.btn-secondary) {
+    color: #ffffff;
+    border-color: rgba(186, 225, 250, 0.24);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .not-found :global(.btn-secondary:hover) {
+    background: rgba(186, 225, 250, 0.12);
+    border-color: rgba(186, 225, 250, 0.44);
   }
 </style>

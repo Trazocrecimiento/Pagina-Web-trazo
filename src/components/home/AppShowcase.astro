@@ -1,0 +1,751 @@
+---
+import type { ImageMetadata } from "astro";
+import { site, type ShowcaseStep, type StageWidget } from "../../data/site";
+import DeviceStage3D from "../ui/DeviceStage3D.astro";
+import Icon from "../ui/Icon.astro";
+import type { IconName } from "../../data/site";
+
+import inboxImg from "../../assets/app/app-inbox.webp";
+import agendaImg from "../../assets/app/app-agenda.webp";
+import crmImg from "../../assets/app/app-crm.webp";
+import dashboardImg from "../../assets/app/app-dashboard.webp";
+
+const { showcase, demoData } = site;
+
+const screens: Record<
+  ShowcaseStep["screenshot"],
+  { src: ImageMetadata; alt: string; label: string }
+> = {
+  inbox: {
+    src: inboxImg,
+    alt: "Bandeja omnicanal de Trazo con conversaciones de WhatsApp y mensajes de clientes de demostración",
+    label: "app.trazocrecimiento.digital/desk/trazo-inbox",
+  },
+  agenda: {
+    src: agendaImg,
+    alt: "Lista de citas de Trazo con servicios, estados, profesionales y fechas del dataset de demostración",
+    label: "app.trazocrecimiento.digital/desk/trazo-appointment",
+  },
+  crm: {
+    src: crmImg,
+    alt: "Pipeline kanban de negocios en el CRM de Trazo con organizaciones y responsables de demostración",
+    label: "app.trazocrecimiento.digital/crm/deals",
+  },
+  dashboard: {
+    src: dashboardImg,
+    alt: "Tablero comercial de Trazo con citas por estado, eventos de ingresos e ingresos de citas atendidas",
+    label: "app.trazocrecimiento.digital/desk/dashboard",
+  },
+};
+
+const stepIcons: Record<ShowcaseStep["screenshot"], IconName> = {
+  inbox: "message",
+  agenda: "calendar",
+  crm: "pipeline",
+  dashboard: "chart",
+};
+
+const widgetPositions = ["top-right", "bottom-left"] as const;
+
+const stageWidgets = (step: ShowcaseStep): StageWidget[] =>
+  step.kpis.map((kpi, index) => ({
+    ...kpi,
+    position: widgetPositions[index] ?? "bottom-right",
+  }));
+---
+
+<section
+  id="sistema"
+  class="showcase texture-noise"
+  aria-labelledby="showcase-title"
+  data-showcase
+>
+  <div class="showcase__bg" aria-hidden="true">
+    <div class="showcase__grid"></div>
+    <div class="showcase__dots"></div>
+    <span class="showcase__orb showcase__orb--one" data-parallax="34"></span>
+    <span class="showcase__orb showcase__orb--two" data-parallax="-40"></span>
+    <span class="showcase__orb showcase__orb--three" data-parallax="24"></span>
+  </div>
+
+  <div class="wrap showcase__header">
+    <div class="showcase__head-main" data-reveal>
+      <p class="showcase__kicker">
+        <span class="showcase__kicker-dot" aria-hidden="true"></span>
+        {showcase.kicker}
+      </p>
+      <h2 id="showcase-title" class="type-h2 showcase__title">{showcase.title}</h2>
+    </div>
+
+    <div class="showcase__head-aside" data-reveal>
+      <p class="type-lead showcase__intro">{showcase.intro}</p>
+      <p class="showcase__data-badge glass-light">
+        <span class="showcase__data-badge-dot" aria-hidden="true"></span>
+        <span>{demoData.label}</span>
+        <span class="showcase__data-badge-sep" aria-hidden="true">/</span>
+        <span>Clínica Sonrisa · ficticio</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="showcase__track" data-showcase-track>
+    <div class="showcase__sticky" data-showcase-sticky>
+      <div class="wrap">
+        <div class="showcase__layout">
+          <div
+            class="showcase__nav"
+            role="group"
+            aria-label="Recorrido de la app en cuatro etapas"
+          >
+            {
+              showcase.steps.map((step, index) => (
+                <div
+                  class:list={["showcase-step", { "is-active": index === 0 }]}
+                  data-showcase-step={index}
+                >
+                  <button
+                    type="button"
+                    id={`showcase-tab-${step.id}`}
+                    aria-controls={`showcase-panel-${step.id}`}
+                    aria-expanded={index === 0 ? "true" : "false"}
+                    class="showcase-tab"
+                    data-showcase-tab={index}
+                  >
+                    <span class="showcase-tab__index mono" aria-hidden="true">
+                      {step.index}
+                    </span>
+                    <span class="showcase-tab__label">{step.tab}</span>
+                    <span class="showcase-tab__mark" aria-hidden="true">
+                      <Icon name={stepIcons[step.screenshot]} class="h-4 w-4" />
+                    </span>
+                  </button>
+
+                  <div
+                    class="showcase-panel"
+                    id={`showcase-panel-${step.id}`}
+                    role="region"
+                    aria-labelledby={`showcase-tab-${step.id}`}
+                    data-showcase-panel={index}
+                  >
+                    <h3 class="showcase-panel__title">{step.title}</h3>
+                    <p class="showcase-panel__desc">{step.description}</p>
+                    <ul class="showcase-panel__signals" aria-label={`Señales de ${step.tab}`}>
+                      {step.signals.map((signal) => (
+                        <li>{signal}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="showcase__visual">
+            <div class="showcase__layers" data-showcase-layers>
+              {
+                showcase.steps.map((step, index) => (
+                  <div
+                    class:list={["showcase-layer", { "is-active": index === 0 }]}
+                    data-showcase-layer={index}
+                    aria-hidden={index === 0 ? "false" : "true"}
+                  >
+                    <DeviceStage3D
+                      screen={screens[step.screenshot].src}
+                      alt={screens[step.screenshot].alt}
+                      widgets={stageWidgets(step)}
+                      browserLabel={screens[step.screenshot].label}
+                      screenSizes="(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 92vw"
+                      compact
+                      eager
+                    />
+                  </div>
+                ))
+              }
+            </div>
+
+            <p class="showcase__caption">
+              <span class="showcase__caption-dot" aria-hidden="true"></span>
+              <span>Capturas reales de la app local de Trazo · datos de demostración</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="wrap showcase__note mono">{showcase.note}</p>
+</section>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { scrollToY } from "../../lib/motion";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-showcase]"));
+
+  for (const root of roots) {
+    if (root.dataset.enhanced === "true") continue;
+
+    const track = root.querySelector<HTMLElement>("[data-showcase-track]");
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-showcase-tab]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-showcase-panel]"));
+    const layers = Array.from(root.querySelectorAll<HTMLElement>("[data-showcase-layer]"));
+    const stepEls = Array.from(root.querySelectorAll<HTMLElement>("[data-showcase-step]"));
+
+    if (!track || !tabs.length || tabs.length !== panels.length) continue;
+
+    root.dataset.enhanced = "true";
+    root.classList.add("is-enhanced");
+
+    const controller = new AbortController();
+    const mm = gsap.matchMedia();
+    let active = -1;
+    let scrollTrigger: ScrollTrigger | null = null;
+    let cleaned = false;
+
+    const navHeight = () =>
+      Math.round(
+        document.querySelector<HTMLElement>("[data-site-header]")?.getBoundingClientRect()
+          .height ?? 76,
+      );
+
+    const setActive = (index: number, focus = false) => {
+      const safe = ((index % tabs.length) + tabs.length) % tabs.length;
+      if (safe !== active) {
+        active = safe;
+        tabs.forEach((tab, i) => {
+          const isActive = i === safe;
+          tab.setAttribute("aria-expanded", isActive ? "true" : "false");
+          stepEls[i]?.classList.toggle("is-active", isActive);
+          const panel = panels[i];
+          if (panel) panel.hidden = !isActive;
+          layers[i]?.classList.toggle("is-active", isActive);
+          layers[i]?.setAttribute("aria-hidden", isActive ? "false" : "true");
+        });
+      }
+      if (focus) tabs[safe]?.focus();
+    };
+
+    setActive(0);
+
+    const stepScrollTarget = (index: number): number | null => {
+      if (!scrollTrigger) return null;
+      const { start, end } = scrollTrigger;
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+      return start + ((index + 0.5) / tabs.length) * (end - start);
+    };
+
+    const selectFromUser = (index: number, focus = false) => {
+      const safe = ((index % tabs.length) + tabs.length) % tabs.length;
+      setActive(safe, focus);
+      const target = stepScrollTarget(safe);
+      const canPin =
+        window.matchMedia("(min-width: 1024px)").matches &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (target !== null && canPin) scrollToY(target);
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectFromUser(index), {
+        signal: controller.signal,
+      });
+      tab.addEventListener(
+        "keydown",
+        (event) => {
+          let next: number | null = null;
+          switch (event.key) {
+            case "ArrowDown":
+            case "ArrowRight":
+              next = index + 1;
+              break;
+            case "ArrowUp":
+            case "ArrowLeft":
+              next = index - 1;
+              break;
+            case "Home":
+              next = 0;
+              break;
+            case "End":
+              next = tabs.length - 1;
+              break;
+            default:
+              return;
+          }
+          event.preventDefault();
+          selectFromUser(next, true);
+        },
+        { signal: controller.signal },
+      );
+    });
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const trigger = ScrollTrigger.create({
+        trigger: track,
+        start: () => `top ${navHeight()}px`,
+        end: "bottom bottom",
+        onUpdate: (self) => {
+          const progress = Math.min(0.9999, Math.max(0, self.progress));
+          setActive(Math.min(tabs.length - 1, Math.floor(progress * tabs.length)));
+        },
+        onRefresh: (self) => {
+          const progress = Math.min(0.9999, Math.max(0, self.progress));
+          setActive(Math.min(tabs.length - 1, Math.floor(progress * tabs.length)));
+        },
+      });
+
+      scrollTrigger = trigger;
+      return () => {
+        if (scrollTrigger === trigger) scrollTrigger = null;
+        trigger.kill();
+      };
+    });
+
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      controller.abort();
+      mm.revert();
+      root.classList.remove("is-enhanced");
+      root.removeAttribute("data-enhanced");
+      panels.forEach((panel) => {
+        panel.hidden = false;
+      });
+    };
+
+    window.addEventListener("pagehide", cleanup, { once: true });
+    document.addEventListener("astro:before-swap", cleanup, { once: true });
+  }
+</script>
+
+<style>
+  .showcase {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    background: linear-gradient(180deg, var(--color-mist) 0%, #e9f3fb 46%, #f1f8fd 100%);
+    color: var(--color-ink);
+    padding-top: clamp(2rem, 4.4vw, 3.75rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    --focus-ring: var(--color-brand-blue);
+  }
+
+  .showcase__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(48% 44% at 14% 6%, rgba(186, 225, 250, 0.72), transparent 72%),
+      radial-gradient(42% 46% at 90% 30%, rgba(9, 104, 172, 0.16), transparent 72%);
+  }
+
+  .showcase__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(9, 104, 172, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(9, 104, 172, 0.045) 1px, transparent 1px);
+    background-size: 86px 86px;
+    mask-image: radial-gradient(78% 68% at 50% 44%, #000 12%, transparent 82%);
+    -webkit-mask-image: radial-gradient(78% 68% at 50% 44%, #000 12%, transparent 82%);
+  }
+
+  .showcase__dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(9, 104, 172, 0.18) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(58% 48% at 66% 48%, #000 6%, transparent 72%);
+    -webkit-mask-image: radial-gradient(58% 48% at 66% 48%, #000 6%, transparent 72%);
+    opacity: 0.55;
+  }
+
+  .showcase__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(8px);
+    will-change: transform;
+  }
+
+  .showcase__orb--one {
+    top: -14rem;
+    left: -11rem;
+    width: 38rem;
+    height: 38rem;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.82), transparent 72%);
+  }
+
+  .showcase__orb--two {
+    top: 24%;
+    right: -15rem;
+    width: 44rem;
+    height: 44rem;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.22), transparent 72%);
+  }
+
+  .showcase__orb--three {
+    bottom: -18rem;
+    left: 22%;
+    width: 34rem;
+    height: 34rem;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.62), transparent 72%);
+  }
+
+  .showcase__header {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 1.35rem;
+    align-items: end;
+    padding-bottom: clamp(2rem, 4.4vw, 3.5rem);
+  }
+
+  .showcase__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .showcase__kicker-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.13);
+  }
+
+  .showcase__title {
+    max-width: 17ch;
+    font-size: clamp(2.1rem, 4vw, 3.65rem);
+  }
+
+  .showcase__head-aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .showcase__intro {
+    max-width: 47ch;
+    margin: 0;
+  }
+
+  .showcase__data-badge {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin: 0;
+    border-radius: 999px;
+    padding: 0.45rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-muted);
+  }
+
+  .showcase__data-badge-dot {
+    width: 0.36rem;
+    height: 0.36rem;
+    border-radius: 50%;
+    background: var(--color-brand-blue);
+  }
+
+  .showcase__data-badge-sep {
+    opacity: 0.45;
+  }
+
+  .showcase__track {
+    position: relative;
+  }
+
+  .showcase__sticky {
+    width: 100%;
+  }
+
+  .showcase__layout {
+    display: grid;
+    gap: 2.15rem;
+    align-items: center;
+  }
+
+  .showcase__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .showcase-step {
+    border: 1px solid rgba(255, 255, 255, 0.56);
+    border-radius: 1.22rem;
+    padding: 0.16rem 0.92rem;
+    background: rgba(255, 255, 255, 0.32);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition:
+      background-color 0.28s var(--ease-out-soft),
+      border-color 0.28s var(--ease-out-soft),
+      box-shadow 0.28s var(--ease-out-soft);
+  }
+
+  .showcase-step.is-active {
+    border-color: rgba(255, 255, 255, 0.94);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.55));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 22px 48px -32px rgba(9, 104, 172, 0.46);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+
+  .showcase-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.62rem;
+    width: 100%;
+    border: 0;
+    border-radius: 0.65rem;
+    padding: 0.58rem 0;
+    background: transparent;
+    color: var(--color-ink-muted);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.22s ease;
+  }
+
+  .showcase-step.is-active .showcase-tab,
+  .showcase-tab:hover {
+    color: var(--color-ink);
+  }
+
+  .showcase-tab__index {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--color-brand-blue);
+  }
+
+  .showcase-tab__label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .showcase-tab__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border: 1px solid rgba(9, 104, 172, 0.13);
+    border-radius: 0.68rem;
+    background: rgba(255, 255, 255, 0.58);
+    color: var(--color-brand-blue);
+    transition:
+      background-color 0.28s ease,
+      color 0.28s ease,
+      border-color 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+
+  .showcase-step.is-active .showcase-tab__mark {
+    border-color: rgba(186, 225, 250, 0.4);
+    background: linear-gradient(145deg, #1080cf, var(--color-brand-blue));
+    color: #ffffff;
+    box-shadow: 0 10px 22px -12px rgba(9, 104, 172, 0.85);
+  }
+
+  .showcase-panel {
+    margin: 0 0 0.9rem;
+    padding: 0 0.12rem;
+  }
+
+  .showcase-panel[hidden] {
+    display: none;
+  }
+
+  .showcase-panel__title {
+    max-width: 20ch;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.28rem, 1.85vw, 1.58rem);
+    font-weight: 650;
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+  }
+
+  .showcase-panel__desc {
+    max-width: 47ch;
+    margin: 0.55rem 0 0;
+    font-size: 0.86rem;
+    line-height: 1.68;
+    color: var(--color-ink-muted);
+  }
+
+  .showcase-panel__signals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.34rem;
+    margin: 0.82rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .showcase-panel__signals li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    border: 1px solid rgba(9, 104, 172, 0.1);
+    border-radius: 999px;
+    padding: 0.34rem 0.6rem;
+    background: rgba(255, 255, 255, 0.62);
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    line-height: 1.2;
+    color: var(--color-ink-muted);
+  }
+
+  .showcase-panel__signals li::before {
+    content: "";
+    width: 0.28rem;
+    height: 0.28rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-brand-blue);
+  }
+
+  .showcase__visual {
+    min-width: 0;
+  }
+
+  .showcase__layers {
+    display: grid;
+    align-items: center;
+  }
+
+  .showcase-layer {
+    grid-area: 1 / 1;
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(14px) scale(0.97);
+    transition:
+      opacity 0.42s ease,
+      transform 0.62s var(--ease-out-expo),
+      visibility 0s linear 0.44s;
+  }
+
+  .showcase-layer.is-active {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition-delay: 0s;
+  }
+
+  .showcase:not(.is-enhanced) .showcase-layer:not(:first-child) {
+    display: none;
+  }
+
+  .showcase__caption {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 52ch;
+    margin: 0.45rem auto 0;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    line-height: 1.6;
+    letter-spacing: 0.01em;
+    color: var(--color-ink-muted);
+    text-align: center;
+  }
+
+  .showcase__caption-dot {
+    width: 0.32rem;
+    height: 0.32rem;
+    margin-top: 0.34rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+  }
+
+  .showcase__note {
+    position: relative;
+    z-index: 1;
+    max-width: 78ch;
+    margin: clamp(1.6rem, 3vw, 2.5rem) auto 0;
+    text-align: center;
+    font-size: 0.63rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  @media (min-width: 960px) {
+    .showcase__header {
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .showcase__head-aside {
+      justify-self: end;
+      padding-bottom: 0.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .showcase__layout {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(2.25rem, 4.2vw, 3.75rem);
+    }
+  }
+
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .showcase__track {
+      height: 330vh;
+    }
+
+    .showcase__sticky {
+      position: sticky;
+      top: var(--nav-h);
+      display: flex;
+      align-items: center;
+      min-height: calc(100vh - var(--nav-h));
+      padding-block: 1.2rem;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .showcase__nav {
+      gap: 0.42rem;
+    }
+
+    .showcase__visual {
+      margin-top: 0.2rem;
+    }
+  }
+</style>

@@ -2,7 +2,10 @@
 import Layout from "../layouts/Layout.astro";
 import PageIntro from "../components/layout/PageIntro.astro";
 import Icon from "../components/ui/Icon.astro";
+import AppFrame from "../components/ui/AppFrame.astro";
 import FinalCta from "../components/home/FinalCta.astro";
+import inboxImg from "../assets/app/app-inbox.webp";
+import agendaImg from "../assets/app/app-agenda.webp";
 
 const principles = [
   {
@@ -101,6 +104,41 @@ const stages = [
           <span>Dos socios · Una dirección</span>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <section class="about-product section-pad-tight" aria-labelledby="about-product-title">
+    <div class="wrap">
+      <div class="about-product__head" data-reveal>
+        <p class="about-kicker">La plataforma</p>
+        <h2 id="about-product-title" class="type-h2 about-product__title">
+          Así se ve la operación que ayudamos a ordenar.
+        </h2>
+        <p class="about-product__lead">
+          Estas pantallas son capturas reales de nuestro entorno de demostración: conversaciones,
+          agenda y seguimiento trabajando sobre datos ficticios.
+        </p>
+      </div>
+      <div class="about-product__frames">
+        <div data-reveal>
+          <AppFrame
+            src={inboxImg}
+            alt="Bandeja omnicanal de Trazo con conversaciones de WhatsApp de demostración"
+            label="Bandeja · Conversaciones"
+            caption="Bandeja omnicanal · datos de demostración."
+            sizes="(min-width: 900px) 540px, 90vw"
+          />
+        </div>
+        <div data-reveal>
+          <AppFrame
+            src={agendaImg}
+            alt="Agenda de citas de Trazo con servicios, profesionales y estados de demostración"
+            label="Citas · Clínica Sonrisa"
+            caption="Agenda multi-sede · datos de demostración."
+            sizes="(min-width: 900px) 540px, 90vw"
+          />
+        </div>
+      </div>
     </div>
   </section>
 
@@ -534,6 +572,182 @@ const stages = [
     .principles__grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       column-gap: 1.75rem;
+    }
+  }
+
+  /* ---------- Visual refresh: atmosphere, glass & product screenshots ---------- */
+
+  .about-story {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      radial-gradient(44% 46% at 96% 4%, rgba(186, 225, 250, 0.58), transparent 72%),
+      radial-gradient(40% 42% at 4% 96%, rgba(9, 104, 172, 0.09), transparent 72%),
+      linear-gradient(180deg, #f1f7fc 0%, #ebf4fb 52%, #f3f8fd 100%);
+  }
+
+  .origin-panel {
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    background:
+      radial-gradient(85% 80% at 100% 0%, rgba(186, 225, 250, 0.5), transparent 70%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 22px 50px -34px rgba(9, 104, 172, 0.36);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .about-product {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      radial-gradient(42% 46% at 4% 8%, rgba(9, 104, 172, 0.1), transparent 72%),
+      radial-gradient(40% 44% at 96% 90%, rgba(186, 225, 250, 0.5), transparent 72%),
+      linear-gradient(180deg, #edf5fc 0%, #e7f2fa 100%);
+  }
+
+  .about-product__head {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 48rem;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.6rem);
+  }
+
+  .about-product__title {
+    max-width: 18ch;
+  }
+
+  .about-product__lead {
+    max-width: 54ch;
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .about-product__frames {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .mission {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-top: 1px solid rgba(186, 225, 250, 0.1);
+    border-bottom: 1px solid rgba(186, 225, 250, 0.1);
+    background:
+      radial-gradient(48% 52% at 88% 12%, rgba(9, 104, 172, 0.42), transparent 72%),
+      radial-gradient(42% 46% at 6% 88%, rgba(186, 225, 250, 0.12), transparent 72%),
+      linear-gradient(180deg, #08151d 0%, #0a1a24 55%, #07131b 100%);
+  }
+
+  .mission-card {
+    border: 1px solid rgba(186, 225, 250, 0.17);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(186, 225, 250, 0.03));
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 24px 60px -32px rgba(0, 0, 0, 0.8);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  .mission-card--ink {
+    border-color: rgba(186, 225, 250, 0.25);
+    background:
+      radial-gradient(72% 82% at 100% 0%, rgba(9, 104, 172, 0.55), transparent 70%),
+      linear-gradient(145deg, rgba(14, 74, 116, 0.62), rgba(7, 24, 36, 0.82));
+  }
+
+  .mission-card__icon {
+    border-color: rgba(186, 225, 250, 0.18);
+    background: rgba(186, 225, 250, 0.1);
+    color: var(--color-brand-sky);
+  }
+
+  .mission-card__label {
+    color: var(--color-brand-sky);
+  }
+
+  .mission-card__title {
+    color: #ffffff;
+  }
+
+  .mission-card__text {
+    color: rgba(224, 239, 250, 0.72);
+  }
+
+  .principles {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      radial-gradient(44% 46% at 96% 6%, rgba(186, 225, 250, 0.56), transparent 72%),
+      radial-gradient(40% 42% at 4% 94%, rgba(9, 104, 172, 0.08), transparent 72%),
+      linear-gradient(180deg, #f1f7fc 0%, #ebf4fb 100%);
+  }
+
+  .principles__grid {
+    gap: 1rem;
+  }
+
+  .principle {
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 1.4rem;
+    padding: 1.3rem 1.2rem 1.35rem;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 20px 46px -34px rgba(9, 104, 172, 0.32);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .principle__icon {
+    background: linear-gradient(145deg, #ffffff, rgba(186, 225, 250, 0.45));
+  }
+
+  .roadmap {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-top: 1px solid var(--hairline);
+    background:
+      radial-gradient(42% 46% at 4% 8%, rgba(9, 104, 172, 0.11), transparent 72%),
+      radial-gradient(40% 44% at 96% 92%, rgba(186, 225, 250, 0.52), transparent 72%),
+      linear-gradient(180deg, #eaf4fb 0%, #f1f8fd 100%);
+  }
+
+  .roadmap__steps {
+    gap: 1rem;
+  }
+
+  .roadmap-stage {
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 1.4rem;
+    padding: 1.25rem 1.2rem 1.35rem;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 20px 46px -34px rgba(9, 104, 172, 0.32);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .roadmap-stage__label {
+    border-color: rgba(9, 104, 172, 0.13);
+    background: rgba(186, 225, 250, 0.34);
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 860px) {
+    .about-product__frames {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
     }
   }
 </style>

@@ -5,7 +5,7 @@ import Icon from "../ui/Icon.astro";
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
+<footer class="site-footer texture-noise">
   <div class="wrap">
     <div class="footer-top">
       <div class="footer-brand">
@@ -97,11 +97,12 @@ const year = new Date().getFullYear();
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(48% 70% at 92% 100%, rgba(9, 104, 172, 0.24), transparent 70%),
-      radial-gradient(38% 55% at 0% 0%, rgba(186, 225, 250, 0.06), transparent 72%),
-      var(--color-ink);
+      radial-gradient(48% 70% at 92% 100%, rgba(9, 104, 172, 0.3), transparent 70%),
+      radial-gradient(38% 55% at 0% 0%, rgba(186, 225, 250, 0.08), transparent 72%),
+      #06121a;
     color: #ffffff;
-    border-top: 1px solid var(--hairline-dark);
+    border-top: 1px solid rgba(186, 225, 250, 0.1);
+    --focus-ring: var(--color-brand-sky);
   }
 
   .footer-top {
@@ -161,7 +162,7 @@ const year = new Date().getFullYear();
   }
 
   .footer-link {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     line-height: 1.45;
     color: rgba(255, 255, 255, 0.74);
     text-decoration: none;
@@ -209,7 +210,7 @@ const year = new Date().getFullYear();
     }
 
     .footer-columns {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 0.86fr)) minmax(0, 1.5fr);
     }
 
     .footer-bottom {

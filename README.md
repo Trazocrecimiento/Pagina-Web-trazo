@@ -38,7 +38,7 @@ reconstruir y volver a publicar `dist/`.
 |---|---|---|
 | `PUBLIC_SITE_URL` | URL canónica del sitio (sin slash final) | `https://trazocrecimiento.digital` |
 | `PUBLIC_FRAPPE_APP_URL` | Botón “Ingresar” / “Ingresar a la app” | `https://app.trazocrecimiento.digital` |
-| `PUBLIC_FRAPPE_API_ENDPOINT` | POST del formulario de diagnóstico en Frappe | vacío → modo demo local |
+| `PUBLIC_FRAPPE_API_ENDPOINT` | POST del diagnóstico en Frappe (`trazo_platform.forms.api.submit_diagnostic`) | vacío → modo demo local |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Site key público de Cloudflare Turnstile (opcional) | vacío → sin widget |
 
 > **Nunca** poner `api_key`, `api_secret`, contraseñas SMTP ni credenciales de
@@ -55,7 +55,7 @@ no para producción.
 
 ## Contrato de integración con Frappe
 
-El formulario `DiagnosticForm.astro` usa `src/lib/frappe.ts` para enviar:
+El diagnóstico es un **simulador interactivo** en `/diagnostico` que después pide solo los datos de contacto. Usa el módulo de formularios públicos de `app-trazo` (`Trazo Form`) y envía a `src/lib/frappe.ts`:
 
 ```http
 POST {PUBLIC_FRAPPE_API_ENDPOINT}
@@ -63,43 +63,66 @@ Accept: application/json
 Content-Type: application/json
 ```
 
+Endpoint implementado en `app-trazo`: `trazo_platform.forms.api.submit_diagnostic`.
+
 Payload (JSON):
 
 ```json
 {
-  "full_name": "Laura Gómez",
-  "email": "laura@clinica.ejemplo",
-  "whatsapp": "+57 300 123 4567",
-  "company": "Clínica Ejemplo",
-  "sector": "Salud",
-  "primary_goal": "Captar y convertir más oportunidades",
-  "message": "Contexto opcional",
-  "privacy_consent": true,
+  "slug": "diagnostico-crecimiento",
+  "answers": {
+    "sector": "Salud",
+    "captar": "A mano",
+    "convertir": "No lo tengo",
+    "gestionar": "A mano",
+    "fidelizar": "No lo tengo",
+    "full_name": "Laura Gómez",
+    "email": "laura@clinica.ejemplo",
+    "whatsapp": "+57 300 123 4567",
+    "company": "Clínica Ejemplo",
+    "privacy_consent": true,
+    "diagnostic_score": 3,
+    "diagnostic_level": "Operación manual",
+    "recommendation_key": "convertir",
+    "primary_goal": "Automatizar WhatsApp y agenda",
+    "page_path": "/diagnostico",
+    "utm_source": "opcional",
+    "utm_medium": "opcional",
+    "utm_campaign": "opcional"
+  },
   "website": "",
-  "turnstile_token": "opcional-si-hay-site-key",
-  "utm_source": "opcional",
-  "utm_medium": "opcional",
-  "utm_campaign": "opcional",
-  "page_path": "/diagnostico"
+  "turnstile_token": "opcional-si-hay-site-key"
 }
 ```
 
-- `sector` ∈ `Salud`, `Estética`, `Servicios especializados`, `Otro`.
-- `website` es el honeypot: debe llegar vacío; si llega con valor, el frontend
-  no envía la petición y muestra éxito genérico.
-- `turnstile_token` solo se incluye si `PUBLIC_TURNSTILE_SITE_KEY` está definido;
-  el backend debe validarlo contra Cloudflare antes de aceptar el lead.
-- Respuesta esperada: `2xx` con JSON `{ "message": "..." }` (string u objeto con
-  `message`). Frappe devuelve `{ "message": ... }` por defecto.
-- Errores: el cliente interpreta `_server_messages` y `ValidationError` de
-  Frappe, y mapea 417/422 a validación, 429 a límite de intentos y 5xx a error
-  temporal. Los stack traces y detalles internos no se muestran al usuario.
-- Si el endpoint no permite CORS desde el dominio público, el formulario muestra
-  un error de conexión con enlace de correo de respaldo. Configurar en Frappe los
-  orígenes permitidos (`allow_cors`) o publicar el endpoint bajo el mismo dominio.
-- Endpoint sugerido a implementar en Frappe: `trazo_web.api.submit_diagnostic`
-  (aún no existe en `app-trazo`; el valor de `.env.example` es el contrato
-  esperado, no una ruta ya desplegada).
+- `slug` corresponde al `Trazo Form` `diagnostico-crecimiento` (se crea automáticamente en `after_migrate` y en `make demo-seed`). El formulario define los campos de simulación y contacto, y valida opciones/obligatorios/honeypot en servidor.
+- `website` es el honeypot: si llega con valor, el backend responde éxito genérico sin crear registros. El frontend tampoco envía la petición.
+- `turnstile_token` se envía solo si `PUBLIC_TURNSTILE_SITE_KEY` está definido. El backend lo valida contra Cloudflare únicamente si el tenant tiene `turnstile_secret_key` configurado; si no hay secret, no bloquea (modo desarrollo). Configurar ambos en producción.
+- Respuesta esperada: `200` con `{ "message": { "ok": true, "message": "..." } }`. Frappe crea `Trazo Form Submission` (con `answers_json`), reutiliza/crea `Contact` y `CRM Lead`, y guarda UTM/página/puntaje en `answers_json` (claves extra permitidas).
+- Errores: el cliente interpreta `_server_messages` y `ValidationError` de Frappe, y mapea 417/422 a validación, 429 a límite de intentos y 5xx a error temporal. Los stack traces y detalles internos no se muestran al usuario.
+- **CORS obligatorio** si el sitio y Frappe están en dominios distintos. En el site del tenant:
+
+```bash
+bench --site <tenant> set-config -p allow_cors '["https://trazocrecimiento.digital","https://www.trazocrecimiento.digital","http://127.0.0.1:4321","http://localhost:4321"]'
+# reiniciar backend/workers si el proceso mantiene la configuración en memoria
+```
+
+- **Turnstile en producción**: configurar `PUBLIC_TURNSTILE_SITE_KEY` en el build del sitio y `turnstile_secret_key` en `site_config.json` de Frappe (`bench --site <tenant> set-config turnstile_secret_key "<secret>"`). El secret nunca va en variables `PUBLIC_*`.
+- **Agendamiento opcional**: al recibir éxito, el panel muestra “Agendar cita ahora” hacia `{PUBLIC_FRAPPE_APP_URL}/book/agenda-clinica?name=…&phone=…&email=…`. La página pública de agenda de Frappe precarga esos datos y reutiliza el Contact/Lead por correo o teléfono. El usuario también puede solo guardar el diagnóstico sin agendar.
+- Si `PUBLIC_FRAPPE_API_ENDPOINT` está vacío, el formulario muestra el aviso visible de **Modo demo local**, simula el envío sin red y conserva todo el flujo del simulador.
+- Detalle operativo del backend: `app-trazo/docs/operations/WEBSITE_DIAGNOSTIC.md`.
+
+## Capturas reales de la app (datos demo)
+
+`src/assets/app/` contiene capturas reales de la app local de Frappe con el dataset de demostración (`make demo-seed`), tomadas con Playwright a 2×/3× y optimizadas a WebP:
+
+- `app-dashboard.webp` (tablero comercial / analítica);
+- `app-inbox.webp` (bandeja omnicanal);
+- `app-agenda.webp` (citas multi-sede);
+- `app-crm.webp` (pipeline kanban CRM);
+- `app-booking-mobile.webp` (reserva pública en móvil).
+
+Se renderizan con `<Image/>` de `astro:assets` en `DeviceStage3D`, showcase, bento, industrias, sistemas, casos, nosotros y CTA final, siempre etiquetadas como **datos de demostración**. No provienen de clientes reales ni contienen información de pacientes. Para regenerarlas: `cd ../app-trazo && make demo-seed` y capturar de nuevo desde `http://localhost:8081` con datos ficticios.
 
 ## Editar contenido y marca
 
@@ -136,14 +159,16 @@ Payload (JSON):
 src/
 ├── components/
 │   ├── layout/    BaseHead, Navbar, Footer, PageIntro
-│   ├── home/      Hero, TrustStrip, ScrollNarrative, BentoSystems,
+│   ├── home/      Hero, TrustStrip, AppShowcase, BentoSystems,
 │   │              AiDarkSection, IndustryTabs, PillarsMetrics, MethodSteps, FinalCta
-│   ├── ui/        Button, Badge, SectionHeader, Icon, SystemMockup, FlowSimulator
-│   └── forms/     DiagnosticForm
+│   ├── ui/        Button, Badge, Icon, DeviceStage3D, AppFrame, FlowSimulator
+│   └── forms/     DiagnosticForm (simulador + contacto + Turnstile)
 ├── content/casos/ Markdown con frontmatter validado
-├── data/site.ts   Fuente única de contenido y tokens de configuración
+├── assets/app/    Capturas reales demo optimizadas (WebP)
+├── data/site.ts   Fuente única de contenido, simulador y datos demo
 ├── layouts/       Layout.astro
-├── lib/           motion.ts (Lenis + GSAP + limpieza), frappe.ts (cliente API)
+├── lib/           motion.ts (Lenis + GSAP + parallax/tilt/contadores),
+│                  frappe.ts (cliente API del diagnóstico)
 ├── pages/         index, sistemas, industrias, casos/[slug], nosotros,
 │                  diagnostico, privacidad, terminos, 404
 ├── styles/        global.css (@theme, tokens, utilidades, view transitions)
@@ -155,10 +180,16 @@ src/
 
 - **Un solo RAF:** Lenis se sincroniza con `gsap.ticker`; `ScrollTrigger.update`
   se enlaza a Lenis. No hay `scroll-behavior: smooth` en CSS.
-- **GSAP** ejecuta hero, reveal de secciones, narrativa sticky, línea del método
-  y tabs (respetando `prefers-reduced-motion` con `gsap.matchMedia`). Los
-  estados iniciales ocultos solo los crea GSAP; sin JS todo el contenido es
-  visible.
+- **GSAP** ejecuta hero 3D scroll-untilt, reveal de secciones, showcase
+  interactivo pinned (4 capturas reales con crossfade y KPIs), parallax
+  multicapa (`[data-parallax]`), tilt 3D con puntero en `DeviceStage3D`,
+  contadores/barras del bloque de métricas, línea del método y tabs. Todo usa
+  `gsap.matchMedia` y respeta `prefers-reduced-motion`; en móvil el showcase no
+  hace pin y se navega por tabs. Sin JS el contenido principal permanece visible.
+- **Simulador de diagnóstico:** sliders de 3 niveles en 4 dimensiones (Captar,
+  Convertir, Gestionar, Fidelizar) + sector; resultado en vivo con anillo,
+  barras, prioridad y objetivo sugerido; panel de contacto final compacto;
+  Turnstile perezoso; tarjetas flotantes glass con animación CSS y paralaje.
 - **Limpieza:** `pagehide` y `astro:before-swap` revierten contextos, eliminan
   ticker, destruyen Lenis y limpian listeners/clases. Sin `ClientRouter` por
   ahora; las transiciones entre páginas usan `@view-transition` nativo.
@@ -173,30 +204,29 @@ src/
 
 ## Pendientes del propietario / siguientes pasos
 
-1. Definir `PUBLIC_FRAPPE_APP_URL` y `PUBLIC_FRAPPE_API_ENDPOINT` reales y
-   desplegar el endpoint `trazo_web.api.submit_diagnostic` en Frappe con CORS.
-2. Si se usa Turnstile, configurar `PUBLIC_TURNSTILE_SITE_KEY` (pública) y la
-   validación con la secret key en el backend.
-3. Revisión legal de privacidad y términos; añadir datos registrales/contacto
+1. Confirmar `PUBLIC_FRAPPE_APP_URL` y desplegar el tenant Frappe en el dominio
+   real. Configurar CORS (`allow_cors`) para el dominio del sitio.
+2. Configurar `turnstile_secret_key` en Frappe y `PUBLIC_TURNSTILE_SITE_KEY` en
+   el build si se activa Turnstile en producción.
+3. Verificar en producción el `Trazo Form` `diagnostico-crecimiento` y el
+   agendamiento opcional con datos reales de la clínica (los datos demo actuales
+   son ficticios).
+4. Revisión legal de privacidad y términos; añadir datos registrales/contacto
    definitivos si se requieren.
-4. Reemplazar/confirmar correo de contacto y agregar WhatsApp si aplica.
-5. Publicar casos reales con autorización y métricas verificables; mantener
+5. Reemplazar/confirmar correo de contacto y agregar WhatsApp si aplica.
+6. Publicar casos reales con autorización y métricas verificables; mantener
    `tipo: "Caso real"` solo cuando corresponda.
-6. Si se entrega Lufga en `.woff2`, integrarla y retirar Plus Jakarta Sans.
-7. Despliegue del `dist/` en la raíz de `trazocrecimiento.digital` con HTTPS,
+7. Si se entrega Lufga en `.woff2`, integrarla y retirar Plus Jakarta Sans.
+8. Despliegue del `dist/` en la raíz de `trazocrecimiento.digital` con HTTPS,
    compresión y caché adecuada; el `robots.txt` apunta al sitemap del dominio.
 
 ## QA realizado
 
-- `npm run build` (incluye `astro check`): 0 errores, 0 warnings.
-- 10 rutas indexables + `404.html` + `sitemap-index.xml`, `robots.txt`, OG y
-  favicons. Comprobación de enlaces internos, anchors y assets: 0 errores.
-- Pruebas headless (Chromium) de navegación, menú móvil, tabs de industria,
-  simulador IA, filtros de casos, formulario (modo demo, éxito, validación,
-  error de servidor, error de red, honeypot, doble envío y flujo con Turnstile
-  simulado), `prefers-reduced-motion`, enlaces internos y ausencia de overflow
-  a 1440 y 390 px.
-- `axe-core` (WCAG 2.1 A/AA) en las rutas principales: 0 violaciones.
-- Integración Frappe real pendiente: el contrato del formulario se validó con un
-  endpoint simulado; `trazo_web.api.submit_diagnostic` aún debe implementarse
-  en `app-trazo` y probarse de extremo a extremo con CORS.
+- `npm run check`: 0 errores, 0 warnings, 0 hints.
+- `npm run build`: 11 páginas + `sitemap-index.xml` (10 URLs indexables) + `robots.txt`; 0 enlaces internos/anchors/assets roto(s).
+- Pruebas headless (Chromium 1440 y 390 px): sin overflow horizontal ni errores de consola en las 11 rutas; hero 3D, showcase pinned con tabs/teclado, menú móvil (focus trap/Escape/scroll lock), tabs de industrias, filtros de casos, `prefers-reduced-motion`.
+- Simulador de diagnóstico: valores por defecto, cambios en vivo de score/nivel/prioridad/objetivo, paso 1↔2, validación accesible, doble envío bloqueado, éxito, reset, honeypot, carga y enlace de agenda con datos precargados.
+- Backend `app-trazo`: `bench --site frontend run-tests --module trazo_platform.tests.test_forms` → 9 tests OK (incluye Turnstile mockeado, honeypot, consentimiento, metadatos permitidos y creación de Submission/Contact/Lead).
+- Integración local real contra Frappe: CORS/preflight OK, POST a `submit_diagnostic`, `Trazo Form Submission` + `Contact` + `CRM Lead` creados y `answers_json` con simulador + UTM + `page_path`; agenda pública con prefill por query params verificada.
+- `axe-core` WCAG 2.1 A/AA: 0 violaciones en las rutas principales y en ambos pasos de `/diagnostico` (se re-ejecuta en el QA final).
+- No verificado aún: Turnstile con credenciales reales de Cloudflare, dominio productivo con TLS/CORS reales y agenda en producción.

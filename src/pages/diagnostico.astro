@@ -8,7 +8,7 @@ import { site } from "../data/site";
 
 <Layout
   title="Diagnóstico"
-  description="Cuéntanos dónde está tu operación hoy. Un diagnóstico breve para entender tu contexto y preparar una conversación útil sobre captación, agenda, automatización e IA."
+  description="Simula cómo funciona hoy tu ciclo comercial y recibe una lectura inicial con el siguiente paso sugerido."
 >
   <PageIntro
     label="Diagnóstico"
@@ -16,22 +16,26 @@ import { site } from "../data/site";
     description={site.diagnostic.description}
   />
 
-  <section class="diag-section section-pad-tight" aria-label="Formulario de diagnóstico">
-    <div class="wrap diag-layout">
-      <div class="diag-card">
-        <div class="diag-card__head">
-          <h2 class="type-h3 diag-card__title">Formulario de diagnóstico</h2>
-          <span class="diag-card__meta mono">2 minutos aprox.</span>
-        </div>
-        <DiagnosticForm />
-      </div>
+  <section class="diag-section section-pad-tight" aria-label="Simulador de diagnóstico">
+    <div class="wrap">
+      <DiagnosticForm />
+    </div>
+  </section>
 
-      <aside class="diag-aside" aria-labelledby="diag-next-title">
-        <p class="eyebrow diag-aside__eyebrow">Qué pasa después</p>
-        <h2 id="diag-next-title" class="type-h3 diag-aside__title">
+  <section class="diag-after" aria-labelledby="diag-next-title">
+    <div class="wrap diag-after__grid">
+      <div class="diag-after__head" data-reveal>
+        <p class="eyebrow diag-after__eyebrow">Qué pasa después</p>
+        <h2 id="diag-next-title" class="type-h2 diag-after__title">
           Tres pasos simples, sin compromiso.
         </h2>
+        <p class="diag-after__lead">
+          Tu simulación nos da contexto para preparar una conversación útil. Nada de formularios
+          interminables ni propuestas genéricas.
+        </p>
+      </div>
 
+      <aside class="diag-aside" aria-label="Pasos después del diagnóstico" data-reveal>
         <ol class="diag-steps">
           {
             site.diagnostic.steps.map((step) => (
@@ -60,69 +64,69 @@ import { site } from "../data/site";
 
 <style>
   .diag-section {
-    background: var(--color-bg-subtle);
-    border-top: 1px solid var(--hairline);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      radial-gradient(44% 40% at 96% 4%, rgba(186, 225, 250, 0.56), transparent 72%),
+      radial-gradient(38% 40% at 4% 92%, rgba(9, 104, 172, 0.09), transparent 72%),
+      linear-gradient(180deg, #f1f7fc 0%, #ebf4fb 52%, #f3f8fd 100%);
   }
 
-  .diag-layout {
+  .diag-after {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: clamp(2.8rem, 5vw, 4.75rem);
+    border-top: 1px solid rgba(9, 104, 172, 0.09);
+    background:
+      radial-gradient(42% 46% at 4% 8%, rgba(186, 225, 250, 0.48), transparent 72%),
+      radial-gradient(38% 42% at 96% 92%, rgba(9, 104, 172, 0.08), transparent 72%),
+      linear-gradient(180deg, #ecf5fc 0%, #f2f8fd 100%);
+  }
+
+  .diag-after__grid {
     display: grid;
-    gap: 1.25rem;
-    align-items: start;
+    gap: 1.6rem;
+    align-items: center;
   }
 
-  .diag-card {
-    border: 1px solid var(--hairline);
-    border-radius: 1.8rem;
-    padding: clamp(1.15rem, 3vw, 2.25rem);
-    background: #ffffff;
-    box-shadow: 0 30px 70px -60px rgba(27, 37, 43, 0.35);
+  .diag-after__eyebrow {
+    margin: 0 0 0.9rem;
+    color: var(--color-brand-blue);
   }
 
-  .diag-card__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.35rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--hairline);
+  .diag-after__title {
+    max-width: 15ch;
   }
 
-  .diag-card__title {
-    font-size: clamp(1.25rem, 2vw, 1.5rem);
-  }
-
-  .diag-card__meta {
-    flex: none;
-    font-size: 0.62rem;
+  .diag-after__lead {
+    max-width: 42ch;
+    margin: 1rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.68;
     color: var(--color-ink-muted);
   }
 
   .diag-aside {
     position: relative;
     overflow: hidden;
-    border-radius: 1.8rem;
-    padding: clamp(1.35rem, 3vw, 2.1rem);
+    border: 1px solid rgba(186, 225, 250, 0.2);
+    border-radius: 1.7rem;
+    padding: clamp(1.2rem, 2.6vw, 1.9rem);
     background:
-      radial-gradient(75% 70% at 100% 0%, rgba(9, 104, 172, 0.4), transparent 68%),
-      var(--color-ink);
+      radial-gradient(75% 70% at 100% 0%, rgba(9, 104, 172, 0.48), transparent 68%),
+      linear-gradient(160deg, #0b1b26 0%, #0b1821 55%, #08141b 100%);
     color: #ffffff;
-  }
-
-  .diag-aside__eyebrow {
-    margin: 0 0 1rem;
-    color: var(--color-brand-sky);
-  }
-
-  .diag-aside__title {
-    max-width: 16ch;
-    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 32px 74px -38px rgba(0, 0, 0, 0.78);
   }
 
   .diag-steps {
     display: grid;
-    gap: 1.35rem;
-    margin: 1.8rem 0 0;
+    gap: 1.1rem;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -130,15 +134,20 @@ import { site } from "../data/site";
   .diag-step {
     display: flex;
     align-items: flex-start;
-    gap: 0.85rem;
-    padding-top: 1.15rem;
+    gap: 0.75rem;
+    padding-top: 1rem;
     border-top: 1px solid var(--hairline-dark);
+  }
+
+  .diag-step:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
 
   .diag-step__index {
     flex: none;
-    margin-top: 0.14rem;
-    font-size: 0.65rem;
+    margin-top: 0.12rem;
+    font-size: 0.6rem;
     font-weight: 500;
     color: var(--color-brand-sky);
   }
@@ -146,7 +155,7 @@ import { site } from "../data/site";
   .diag-step__title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 0.95rem;
+    font-size: 0.93rem;
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.015em;
@@ -154,29 +163,34 @@ import { site } from "../data/site";
   }
 
   .diag-step__desc {
-    margin: 0.35rem 0 0;
-    font-size: 0.83rem;
+    margin: 0.32rem 0 0;
+    font-size: 0.79rem;
     line-height: 1.62;
-    color: rgba(255, 255, 255, 0.66);
+    color: rgba(255, 255, 255, 0.68);
   }
 
   .diag-aside__contact {
-    margin-top: 1.8rem;
-    padding-top: 1.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 1.2rem;
+    margin-top: 1.5rem;
+    padding-top: 1.1rem;
     border-top: 1px solid var(--hairline-dark);
   }
 
   .diag-aside__contact p {
-    margin: 0 0 0.45rem;
-    font-size: 0.76rem;
-    color: rgba(255, 255, 255, 0.55);
+    margin: 0;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.58);
   }
 
   .diag-aside__link {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.84rem;
+    gap: 0.42rem;
+    font-size: 0.8rem;
     font-weight: 500;
     color: var(--color-brand-sky);
     text-decoration: none;
@@ -189,15 +203,28 @@ import { site } from "../data/site";
     text-underline-offset: 4px;
   }
 
-  @media (min-width: 980px) {
-    .diag-layout {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.72fr);
-      gap: clamp(1.25rem, 2.6vw, 2rem);
+  @media (min-width: 700px) {
+    .diag-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.2rem;
     }
 
-    .diag-aside {
-      position: sticky;
-      top: calc(var(--nav-h) + 2rem);
+    .diag-step {
+      flex-direction: column;
+      gap: 0.45rem;
+      padding-top: 1rem;
+    }
+
+    .diag-step:first-child {
+      padding-top: 1rem;
+      border-top: 1px solid var(--hairline-dark);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .diag-after__grid {
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
     }
   }
 </style>

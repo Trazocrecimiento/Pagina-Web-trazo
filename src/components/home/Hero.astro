@@ -1,197 +1,331 @@
 ---
 import { site } from "../../data/site";
-import Button from "../ui/Button.astro";
+import dashboard from "../../assets/app/app-dashboard.webp";
+import bookingMobile from "../../assets/app/app-booking-mobile.webp";
+import DeviceStage3D from "../ui/DeviceStage3D.astro";
 import Icon from "../ui/Icon.astro";
-import SystemMockup from "../ui/SystemMockup.astro";
+
+const { hero } = site;
 ---
 
-<section class="hero" data-hero aria-labelledby="hero-title">
-  <div class="hero__glow" aria-hidden="true"></div>
-  <div class="hero__grid-lines" aria-hidden="true"></div>
+<section class="hero texture-noise" data-hero aria-labelledby="hero-title">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__grid"></div>
+    <div class="hero__dots"></div>
+    <div class="hero__orb hero__orb--blue" data-parallax="32"></div>
+    <div class="hero__orb hero__orb--sky" data-parallax="-36"></div>
+    <div class="hero__beam"></div>
+  </div>
 
-  <div class="wrap">
-    <div class="hero__layout">
-      <div class="hero__copy">
-        <p class="hero__badge" data-hero-reveal>
-          <span class="hero__badge-dot" aria-hidden="true"></span>
-          {site.hero.badge}
-        </p>
+  <div class="wrap hero__inner">
+    <div class="hero__copy">
+      <p class="hero__badge glass-dark" data-hero-reveal>
+        <span class="hero__badge-dot" aria-hidden="true"></span>
+        {hero.badge}
+      </p>
 
-        <h1 id="hero-title" class="type-hero hero__title" data-hero-reveal aria-label={site.hero.title}>
-          <span class="hero__title-lines" aria-hidden="true">
-            {
-              site.hero.titleLines.map((line) => (
-                <span class="block">{line}</span>
-              ))
-            }
+      <h1 id="hero-title" class="type-hero hero__title" data-hero-reveal aria-label={hero.title}>
+        <span class="hero__title-lines" aria-hidden="true">
+          {
+            hero.titleLines.map((line, index) => (
+              <span
+                class:list={[
+                  "hero__line",
+                  { "hero__line--accent": index === hero.titleLines.length - 1 },
+                ]}
+              >
+                {line}
+              </span>
+            ))
+          }
+        </span>
+      </h1>
+
+      <p class="hero__subtitle" data-hero-reveal>{hero.subtitle}</p>
+
+      <div class="hero__actions" data-hero-reveal>
+        <a href={hero.primaryCta.href} class="btn btn-blue hero__primary">
+          {hero.primaryCta.label}
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+        <a href={hero.secondaryCta.href} class="btn btn-ghost-light hero__secondary">
+          {hero.secondaryCta.label}
+          <span class="hero__secondary-icon" aria-hidden="true">
+            <Icon name="chevron-down" class="h-3.5 w-3.5" />
           </span>
-        </h1>
-
-        <p class="type-lead hero__subtitle" data-hero-reveal>
-          {site.hero.subtitle}
-        </p>
-
-        <div class="hero__actions" data-hero-reveal>
-          <Button href={site.hero.primaryCta.href}>
-            {site.hero.primaryCta.label}
-            <Icon name="arrow-right" class="h-4 w-4" />
-          </Button>
-          <a href={site.hero.secondaryCta.href} class="hero__secondary">
-            <span>{site.hero.secondaryCta.label}</span>
-            <span class="hero__secondary-icon" aria-hidden="true">
-              <Icon name="chevron-down" class="h-4 w-4" />
-            </span>
-          </a>
-        </div>
-      </div>
-
-      <div class="hero__visual">
-        <SystemMockup />
+        </a>
       </div>
     </div>
+
+    <div class="hero__stage" data-hero-reveal>
+      <DeviceStage3D
+        screen={dashboard}
+        alt="Tablero comercial de Trazo con citas por estado, eventos de ingresos e ingresos de citas atendidas"
+        phone={bookingMobile}
+        phoneAlt="Reserva en línea desde el móvil: sede, servicio, profesional, fecha y horario seleccionados"
+        widgets={hero.widgets}
+        browserLabel={hero.stageLabel}
+        phoneLabel={hero.stagePhoneLabel}
+        demoNote={hero.stageNote}
+        eager
+        highPriority
+        screenSizes="(min-width: 1440px) 920px, (min-width: 768px) 72vw, 96vw"
+        phoneSizes="(min-width: 1024px) 168px, 30vw"
+      />
+    </div>
   </div>
+
+  <div class="hero__fade" aria-hidden="true"></div>
 </section>
 
 <style>
   .hero {
     position: relative;
-    overflow: hidden;
-    background: var(--color-bg);
-    padding-top: clamp(3rem, 6.5vw, 6rem);
-    padding-bottom: clamp(3.25rem, 6.5vw, 5.75rem);
+    overflow: clip;
+    isolation: isolate;
+    background: var(--color-night);
+    color: #ffffff;
+    padding-top: clamp(2.9rem, 5vw, 4.65rem);
+    padding-bottom: clamp(2.9rem, 4.8vw, 4.1rem);
+    --focus-ring: var(--color-brand-sky);
   }
 
-  .hero__glow {
-    position: absolute;
-    top: -16rem;
-    right: -12rem;
-    width: min(52rem, 85vw);
-    height: min(52rem, 85vw);
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      rgba(186, 225, 250, 0.46),
-      rgba(186, 225, 250, 0.14) 54%,
-      transparent 76%
-    );
-    filter: blur(6px);
-    pointer-events: none;
-  }
-
-  .hero__grid-lines {
+  .hero__bg {
     position: absolute;
     inset: 0;
+    z-index: 0;
     pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(27, 37, 43, 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(27, 37, 43, 0.025) 1px, transparent 1px);
-    background-size: 88px 88px;
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 76%);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 76%);
+    background:
+      radial-gradient(58% 46% at 50% -8%, rgba(9, 104, 172, 0.42), transparent 68%),
+      linear-gradient(180deg, #0a141c 0%, #0b1822 52%, #0c1a24 100%);
   }
 
-  .hero__layout {
+  .hero__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(186, 225, 250, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(186, 225, 250, 0.045) 1px, transparent 1px);
+    background-size: 92px 92px;
+    mask-image: radial-gradient(78% 66% at 50% 32%, #000 18%, transparent 78%);
+    -webkit-mask-image: radial-gradient(78% 66% at 50% 32%, #000 18%, transparent 78%);
+  }
+
+  .hero__dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(186, 225, 250, 0.2) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(60% 40% at 50% 46%, #000 10%, transparent 72%);
+    -webkit-mask-image: radial-gradient(60% 40% at 50% 46%, #000 10%, transparent 72%);
+    opacity: 0.4;
+  }
+
+  .hero__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(10px);
+    will-change: transform;
+  }
+
+  .hero__orb--blue {
+    top: -18rem;
+    left: -12rem;
+    width: min(48rem, 90vw);
+    height: min(48rem, 90vw);
+    background: radial-gradient(
+      closest-side,
+      rgba(9, 104, 172, 0.64),
+      rgba(9, 104, 172, 0.16) 52%,
+      transparent 76%
+    );
+  }
+
+  .hero__orb--sky {
+    top: 4rem;
+    right: -18rem;
+    width: min(44rem, 86vw);
+    height: min(44rem, 86vw);
+    background: radial-gradient(
+      closest-side,
+      rgba(186, 225, 250, 0.3),
+      rgba(186, 225, 250, 0.06) 48%,
+      transparent 74%
+    );
+  }
+
+  .hero__beam {
+    position: absolute;
+    top: -18rem;
+    left: 50%;
+    width: min(44rem, 100vw);
+    height: 52rem;
+    border-radius: 50%;
+    background: linear-gradient(
+      120deg,
+      transparent 15%,
+      rgba(9, 104, 172, 0.28) 46%,
+      rgba(186, 225, 250, 0.13) 58%,
+      transparent 82%
+    );
+    filter: blur(60px);
+    transform: translateX(-38%) rotate(18deg);
+  }
+
+  .hero__inner {
     position: relative;
-    z-index: 1;
-    display: grid;
-    gap: clamp(2.25rem, 5vw, 3rem);
-    align-items: center;
+    z-index: 2;
   }
 
   .hero__copy {
-    max-width: 40rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 68rem;
+    margin-inline: auto;
+    text-align: center;
   }
 
   .hero__badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    margin: 0 0 clamp(1.35rem, 2.6vw, 2rem);
-    border: 1px solid var(--hairline);
+    gap: 0.56rem;
+    margin: 0 0 clamp(1.05rem, 2vw, 1.55rem);
     border-radius: 999px;
-    padding: 0.45rem 0.78rem;
-    background: rgba(255, 255, 255, 0.72);
+    padding: 0.48rem 0.9rem;
     font-family: var(--font-mono);
-    font-size: 0.69rem;
+    font-size: 0.63rem;
     font-weight: 500;
     line-height: 1.2;
-    letter-spacing: 0.02em;
-    color: var(--color-ink-muted);
-    backdrop-filter: blur(8px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(228, 243, 253, 0.82);
   }
 
   .hero__badge-dot {
-    width: 0.42rem;
-    height: 0.42rem;
+    width: 0.4rem;
+    height: 0.4rem;
     border-radius: 50%;
     background: var(--color-brand-red);
-    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.13);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.16);
   }
 
   .hero__title {
-    color: var(--color-ink);
+    max-width: 17ch;
+    font-size: clamp(2.78rem, 6vw, 5.35rem);
+    color: #ffffff;
+    text-wrap: balance;
   }
 
   .hero__title-lines {
     display: block;
   }
 
+  .hero__line {
+    display: block;
+  }
+
+  .hero__line--accent {
+    color: var(--color-brand-sky);
+  }
+
+  @supports (-webkit-background-clip: text) {
+    .hero__line--accent {
+      background: linear-gradient(96deg, #ffffff 8%, #d6efff 44%, #82ccff 96%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
   .hero__subtitle {
-    margin-top: clamp(1.35rem, 2.4vw, 1.9rem);
-    max-width: 34rem;
+    max-width: 58ch;
+    margin: clamp(1.1rem, 2vw, 1.55rem) 0 0;
+    font-size: clamp(1rem, 1.35vw, 1.16rem);
+    line-height: 1.7;
+    color: rgba(227, 241, 251, 0.73);
   }
 
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.35rem 1.75rem;
-    margin-top: clamp(1.8rem, 3.2vw, 2.4rem);
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: clamp(1.45rem, 2.5vw, 1.95rem);
+  }
+
+  .hero__primary {
+    padding: 1.02rem 1.55rem;
   }
 
   .hero__secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    font-size: 0.93rem;
-    font-weight: 600;
-    color: var(--color-ink);
-    text-decoration: none;
+    padding: 0.98rem 1.2rem 0.98rem 1.4rem;
   }
 
   .hero__secondary-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--hairline-strong);
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-left: 0.1rem;
     border-radius: 50%;
-    color: var(--color-brand-blue);
-    transition:
-      transform 0.25s var(--ease-out-soft),
-      border-color 0.25s ease,
-      background-color 0.25s ease;
+    background: rgba(186, 225, 250, 0.12);
+    color: var(--color-brand-sky);
   }
 
-  .hero__secondary:hover .hero__secondary-icon {
-    transform: translateY(2px);
-    border-color: rgba(9, 104, 172, 0.34);
-    background: rgba(186, 225, 250, 0.2);
+  .hero__stage {
+    width: min(100%, 70rem);
+    margin: clamp(2.1rem, 4.2vw, 3.6rem) auto 0;
   }
 
-  .hero__visual {
-    min-width: 0;
+  .hero__fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    height: clamp(3.8rem, 6vw, 5.25rem);
+    background: linear-gradient(to bottom, transparent, rgba(237, 244, 250, 0.9) 86%, var(--color-mist));
+    pointer-events: none;
   }
 
-  @media (min-width: 1024px) {
-    .hero__layout {
-      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-      gap: clamp(1.5rem, 3vw, 2.5rem);
+  @media (max-width: 720px) {
+    .hero {
+      padding-top: 2.85rem;
+      padding-bottom: 3.1rem;
     }
 
-    .hero__visual {
-      margin-right: -1.5rem;
+    .hero__title {
+      font-size: clamp(2.38rem, 10.8vw, 3.2rem);
+      max-width: 15ch;
+    }
+
+    .hero__badge {
+      font-size: 0.55rem;
+      letter-spacing: 0.06em;
+      padding: 0.42rem 0.72rem;
+    }
+
+    .hero__subtitle {
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    .hero__actions {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      max-width: 21rem;
+    }
+
+    .hero__actions :global(.btn) {
+      width: 100%;
+    }
+
+    .hero__stage {
+      margin-top: 2.9rem;
     }
   }
 </style>

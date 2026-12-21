@@ -1,272 +1,576 @@
 ---
-import { DIAGNOSTIC_SECTORS } from "../../lib/frappe";
 import { site } from "../../data/site";
 import Icon from "../ui/Icon.astro";
 
+const { diagnostic, demoData } = site;
+const sim = diagnostic.simulator;
 const endpoint = site.diagnosticEndpoint;
 const isMock = !endpoint;
 const turnstileSiteKey = site.turnstileSiteKey;
 const fallbackEmail = site.contact.email;
 const fallbackWhatsApp = site.contact.whatsappUrl;
+const bookingBase = `${site.appUrl}${diagnostic.bookingPath}`;
+
+const initialScore = sim.dimensions.reduce((total, dim) => {
+  const level = sim.levels.find((item) => item.value === sim.defaults[dim.id]);
+  return total + (level?.score ?? 0);
+}, 0);
+const maxScore = sim.dimensions.length * 2;
+const initialPercent = Math.round((initialScore / maxScore) * 100);
+const initialLevel = sim.resultLevels.find((l) => initialScore >= l.min && initialScore <= l.max) ?? sim.resultLevels[1];
+const initialWeak =
+  sim.dimensions
+    .map((dim) => ({
+      dim,
+      score: sim.levels.find((l) => l.value === sim.defaults[dim.id])?.score ?? 0,
+    }))
+    .sort((a, b) => a.score - b.score)[0]?.dim ?? sim.dimensions[0];
+
+const configJson = JSON.stringify({
+  levels: sim.levels,
+  dimensions: sim.dimensions,
+  resultLevels: sim.resultLevels,
+  defaults: sim.defaults,
+  allAuto: sim.allAuto,
+  bookingBase,
+});
 ---
 
-<div class="diag-form-wrap" data-diag-root data-endpoint={endpoint} data-turnstile-key={turnstileSiteKey}>
+<div
+  class="diag-sim"
+  data-diag-root
+  data-endpoint={endpoint}
+  data-turnstile-key={turnstileSiteKey}
+  data-slug={diagnostic.slug}
+  data-step="simulator"
+>
   {
     isMock && (
-      <p class="form-demo-banner" role="note">
-        <strong>Modo demo local.</strong>
-        El endpoint de Frappe no está configurado; el envío se simula en el navegador y no sale de
-        esta página.
+      <p class="diag-demo glass-dark" role="note">
+        <span class="diag-demo__dot" aria-hidden="true" />
+        <span>
+          <strong>Modo demo local.</strong> El endpoint de Frappe no está configurado; el envío se
+          simula en el navegador y no sale de esta página.
+        </span>
       </p>
     )
   }
 
-  <form class="diag-form" data-diag-form novalidate>
-    <div class="form-alert" data-form-error role="alert" hidden>
-      <Icon name="alert" class="mt-0.5 h-5 w-5" />
-      <div>
-        <p class="form-alert__title">No pudimos enviar el diagnóstico.</p>
-        <p class="form-alert__message" data-error-message></p>
-        <p class="form-alert__fallback">
-          También puedes escribirnos directamente a{" "}
-          <a class="text-link" href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>{fallbackWhatsApp && (
-            <span>
-              {" "}o por <a class="text-link" href={fallbackWhatsApp} rel="noopener noreferrer">WhatsApp</a>
+  <div class="sim-stage">
+    <div class="sim-stage__aura" aria-hidden="true"></div>
+    <div class="sim-stage__planet" aria-hidden="true"></div>
+    <div class="sim-stage__orbit" aria-hidden="true"></div>
+
+    {
+      sim.floaters.map((floater, index) => (
+        <div
+          class:list={["sim-float", `sim-float--${floater.position}`]}
+          data-parallax={index === 0 ? "12" : index === 1 ? "-16" : "18"}
+          aria-hidden="true"
+        >
+          <div class="sim-float__card">
+            <span class="sim-float__icon">
+              <Icon name={floater.icon} class="h-3.5 w-3.5" />
             </span>
-          )}.
+            <span class="sim-float__copy">
+              <span class="sim-float__label">{floater.label}</span>
+              <strong>{floater.value}</strong>
+            </span>
+          </div>
+        </div>
+      ))
+    }
+
+    <div class="sim-console texture-noise">
+      <div class="sim-console__bg" aria-hidden="true">
+        <span class="sim-console__grid"></span>
+        <span class="sim-console__glow sim-console__glow--one"></span>
+        <span class="sim-console__glow sim-console__glow--two"></span>
+      </div>
+
+      <div class="sim-console__head">
+        <div class="sim-console__heading">
+          <p class="sim-kicker">
+            <span class="sim-kicker__dot" aria-hidden="true"></span>
+            {sim.kicker}
+          </p>
+          <h2 id="sim-title" class="type-h2 sim-title">{sim.title}</h2>
+          <p class="sim-desc">{sim.description}</p>
+        </div>
+
+        <ol class="sim-progress" aria-label="Progreso del diagnóstico">
+          <li class="is-active" data-progress-step="1" aria-current="step">
+            <span class="sim-progress__num mono">01</span>
+            <span>Simula</span>
+          </li>
+          <li data-progress-step="2">
+            <span class="sim-progress__num mono">02</span>
+            <span>Contacto</span>
+          </li>
+        </ol>
+      </div>
+
+      <form class="sim-form" data-diag-form novalidate>
+        <div class="sim-grid">
+          <section
+            class="sim-panel sim-panel--operator"
+            data-step-panel="simulator"
+            aria-labelledby="sim-operator-title"
+          >
+            <h3 class="sr-only" id="sim-operator-title">Simula tu operación</h3>
+
+            <fieldset class="sim-sector">
+              <legend class="sim-sector__legend">{sim.sectorLabel}</legend>
+              <div class="sim-sector__options">
+                {
+                  sim.sectors.map((sector) => (
+                    <label class="sim-sector__pill">
+                      <input
+                        type="radio"
+                        name="sector"
+                        value={sector.value}
+                        checked={sector.value === sim.defaults.sector}
+                        class="sr-only"
+                      />
+                      <span>{sector.label}</span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <div class="sim-rows">
+              {
+                sim.dimensions.map((dim) => (
+                  <div
+                    class="sim-row"
+                    data-dim={dim.id}
+                    role="radiogroup"
+                    aria-labelledby={`sim-dim-${dim.id}`}
+                  >
+                    <div class="sim-row__head">
+                      <span class="sim-row__icon" aria-hidden="true">
+                        <Icon name={dim.icon} class="h-4 w-4" />
+                      </span>
+                      <div class="sim-row__label">
+                        <p id={`sim-dim-${dim.id}`} class="sim-row__title">
+                          {dim.title}
+                        </p>
+                        <p class="sim-row__question">{dim.question}</p>
+                      </div>
+                      <span class="sim-row__state mono" data-row-state aria-hidden="true">
+                        Manual
+                      </span>
+                    </div>
+
+                    <div class="sim-scale">
+                      {sim.levels.map((level) => (
+                        <label class="sim-seg">
+                          <input
+                            type="radio"
+                            name={dim.id}
+                            value={level.value}
+                            checked={level.value === sim.defaults[dim.id]}
+                            data-level-score={level.score}
+                            class="sr-only"
+                          />
+                          <span class="sim-seg__dot" aria-hidden="true" />
+                          <span class="sim-seg__label">{level.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+          </section>
+
+          <section
+            class="sim-panel sim-panel--contact"
+            data-step-panel="contact"
+            aria-labelledby="contact-title"
+            hidden
+          >
+            <button type="button" class="sim-back" data-back-to-sim>
+              <Icon name="arrow-right" class="h-3.5 w-3.5 rotate-180" />
+              Volver al simulador
+            </button>
+
+            <div class="sim-contact-head">
+              <p class="sim-contact__kicker mono">Paso 2 · Tus datos</p>
+              <h3 id="contact-title" class="sim-contact__title" tabindex="-1">
+                Recibe tu lectura y el siguiente paso.
+              </h3>
+              <p class="sim-contact__desc">
+                Ya tenemos tu simulación. Solo dinos cómo contactarte; no necesitas llenar nada más.
+              </p>
+            </div>
+
+            <div class="sim-summary" data-contact-summary aria-live="polite"></div>
+
+            <div class="form-error-summary" data-error-summary role="alert" tabindex="-1" hidden>
+              Revisa los campos marcados antes de continuar.
+            </div>
+
+            <div class="form-alert" data-form-error role="alert" hidden>
+              <Icon name="alert" class="mt-0.5 h-5 w-5" />
+              <div>
+                <p class="form-alert__title">No pudimos enviar el diagnóstico.</p>
+                <p class="form-alert__message" data-error-message></p>
+                <p class="form-alert__fallback">
+                  También puedes escribirnos directamente a{" "}
+                  <a class="text-link" href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>{
+                    fallbackWhatsApp && (
+                      <span>
+                        {" "}o por <a class="text-link" href={fallbackWhatsApp} rel="noopener noreferrer">WhatsApp</a>
+                      </span>
+                    )
+                  }.
+                </p>
+              </div>
+            </div>
+
+            <div class="sim-contact-grid">
+              <div class="field" data-field="full_name">
+                <label for="diag-full_name">
+                  Nombre completo <span class="req" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="diag-full_name"
+                  name="full_name"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="120"
+                  required
+                  aria-describedby="error-full_name"
+                  placeholder="Nombre y apellido"
+                />
+                <p class="field-error" id="error-full_name" data-error-for="full_name"></p>
+              </div>
+
+              <div class="field" data-field="email">
+                <label for="diag-email">
+                  Correo electrónico <span class="req" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="diag-email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  maxlength="254"
+                  required
+                  aria-describedby="error-email"
+                  placeholder="nombre@empresa.com"
+                />
+                <p class="field-error" id="error-email" data-error-for="email"></p>
+              </div>
+
+              <div class="field" data-field="whatsapp">
+                <label for="diag-whatsapp">
+                  WhatsApp <span class="req" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="diag-whatsapp"
+                  name="whatsapp"
+                  type="tel"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  maxlength="30"
+                  required
+                  aria-describedby="error-whatsapp"
+                  placeholder="+57 300 000 0000"
+                />
+                <p class="field-error" id="error-whatsapp" data-error-for="whatsapp"></p>
+              </div>
+
+              <div class="field" data-field="company">
+                <label for="diag-company">
+                  Empresa o clínica <span class="optional">(opcional)</span>
+                </label>
+                <input
+                  id="diag-company"
+                  name="company"
+                  type="text"
+                  autocomplete="organization"
+                  maxlength="140"
+                  aria-describedby="error-company"
+                  placeholder="Nombre de tu negocio"
+                />
+                <p class="field-error" id="error-company" data-error-for="company"></p>
+              </div>
+
+              <div class="field field--check field--full" data-field="privacy_consent">
+                <div class="checkbox-row">
+                  <input
+                    id="diag-privacy"
+                    name="privacy_consent"
+                    type="checkbox"
+                    required
+                    aria-describedby="error-privacy_consent"
+                  />
+                  <label for="diag-privacy">
+                    Acepto la <a class="text-link" href="/privacidad">política de privacidad</a> y el
+                    tratamiento de mis datos para recibir respuesta a este diagnóstico.{" "}
+                    <span class="req" aria-hidden="true">*</span>
+                  </label>
+                </div>
+                <p class="field-error" id="error-privacy_consent" data-error-for="privacy_consent"></p>
+              </div>
+
+              {
+                turnstileSiteKey && (
+                  <div class="field field--turnstile field--full" data-field="turnstile">
+                    <div
+                      class="turnstile-box"
+                      data-turnstile-container
+                      data-sitekey={turnstileSiteKey}
+                      tabindex="-1"
+                    ></div>
+                    <p class="field-error" id="error-turnstile" data-error-for="turnstile"></p>
+                  </div>
+                )
+              }
+            </div>
+
+            <div class="honeypot" aria-hidden="true">
+              <label for="diag-website">No completes este campo</label>
+              <input id="diag-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="sim-actions">
+              <button type="submit" class="btn btn-blue sim-submit" data-submit>
+                <span class="sim-spinner" data-spinner aria-hidden="true" hidden></span>
+                <span data-submit-label>Enviar mi diagnóstico</span>
+                <Icon name="arrow-right" class="h-4 w-4" />
+              </button>
+              <p class="sim-actions__note">
+                Sin compromiso. Usamos tus datos solo para responder a este diagnóstico.
+              </p>
+            </div>
+
+            <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+          </section>
+
+          <aside class="sim-result" aria-labelledby="sim-result-title" data-sim-result>
+            <div class="sim-result__card glass-dark">
+              <div class="sim-result__head">
+                <p class="sim-result__kicker" id="sim-result-title">{sim.resultKicker}</p>
+                <span class="sim-result__tag mono" data-result-level>{initialLevel?.label ?? "Operación manual"}</span>
+              </div>
+
+              <div class="sim-result__score">
+                <div class="sim-ring" aria-hidden="true">
+                  <svg viewBox="0 0 120 120">
+                    <circle class="sim-ring__track" cx="60" cy="60" r="50" />
+                    <circle class="sim-ring__value" cx="60" cy="60" r="50" data-ring-value />
+                  </svg>
+                  <div class="sim-ring__num">
+                    <strong data-score-value>{initialPercent}</strong><span>%</span>
+                  </div>
+                </div>
+                <div class="sim-result__copy">
+                  <p class="sim-result__level" data-result-level-text>
+                    {initialLevel?.label ?? "Operación manual"}
+                  </p>
+                  <p class="sim-result__summary" data-result-summary>
+                    {initialLevel?.summary ?? ""}
+                  </p>
+                </div>
+              </div>
+
+              <div class="sim-bars" aria-hidden="true">
+                {
+                  sim.dimensions.map((dim) => (
+                    <div class="sim-bar" data-bar-row={dim.id}>
+                      <span>{dim.title}</span>
+                      <div class="sim-bar__track">
+                        <i data-bar-fill />
+                      </div>
+                    </div>
+                  ))
+                }
+              </div>
+
+              <div class="sim-priority">
+                <p class="sim-priority__label">
+                  <span aria-hidden="true"></span>
+                  <span data-priority-caption>{initialWeak?.priority ?? "Prioridad sugerida"}</span>
+                </p>
+                <h4 class="sim-priority__title" data-priority-title>
+                  {initialWeak?.title ?? "Fidelizar"}
+                </h4>
+                <p class="sim-priority__text" data-priority-text>
+                  {initialWeak ? `${initialWeak.weak} ${initialWeak.recommendation}` : ""}
+                </p>
+              </div>
+
+              <p class="sim-result__goal">
+                <span>Objetivo sugerido</span>
+                <strong data-priority-goal>{initialWeak?.goal ?? "Explorar IA para atención"}</strong>
+              </p>
+
+              <button type="button" class="btn btn-blue sim-result__cta" data-to-contact>
+                Recibir mi diagnóstico
+                <Icon name="arrow-right" class="h-4 w-4" />
+              </button>
+
+              <p class="sim-result__meta mono">Simulación orientativa · {demoData.label}</p>
+            </div>
+          </aside>
+        </div>
+      </form>
+
+      <div class="sim-success" data-form-success tabindex="-1" hidden>
+        <span class="sim-success__icon" aria-hidden="true">
+          <Icon name="check" class="h-5 w-5" />
+        </span>
+        <p class="sim-success__kicker mono">Diagnóstico registrado</p>
+        <h2 class="sim-success__title" data-success-title>Recibimos tu diagnóstico.</h2>
+        <p class="sim-success__message" data-success-message>
+          Te contactaremos para compartirte el siguiente paso.
+        </p>
+        <div class="sim-summary sim-summary--success" data-success-summary></div>
+        <div class="sim-success__actions">
+          <a
+            class="btn btn-blue"
+            data-booking-link
+            href={bookingBase}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Agendar cita ahora
+            <Icon name="arrow-up-right" class="h-4 w-4" />
+          </a>
+          <button type="button" class="btn btn-ghost-light" data-reset>
+            Enviar otro diagnóstico
+          </button>
+          <a href="/" class="sim-success__home">Volver al inicio</a>
+        </div>
+        <p class="sim-success__note">
+          Si prefieres que te contactemos primero, no necesitas agendar ahora. La agenda se abre con
+          tus datos precargados.
         </p>
       </div>
     </div>
-
-    <div class="form-error-summary" data-error-summary role="alert" tabindex="-1" hidden>
-      Revisa los campos marcados antes de continuar.
-    </div>
-
-    <div class="field-grid field-grid--two">
-      <div class="field" data-field="full_name">
-        <label for="diag-full_name">Nombre completo <span class="req" aria-hidden="true">*</span></label>
-        <input
-          id="diag-full_name"
-          name="full_name"
-          type="text"
-          autocomplete="name"
-          maxlength="120"
-          required
-          aria-describedby="error-full_name"
-          placeholder="Nombre y apellido"
-        />
-        <p class="field-error" id="error-full_name" data-error-for="full_name"></p>
-      </div>
-
-      <div class="field" data-field="email">
-        <label for="diag-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
-        <input
-          id="diag-email"
-          name="email"
-          type="email"
-          inputmode="email"
-          autocomplete="email"
-          maxlength="254"
-          required
-          aria-describedby="error-email"
-          placeholder="nombre@empresa.com"
-        />
-        <p class="field-error" id="error-email" data-error-for="email"></p>
-      </div>
-    </div>
-
-    <div class="field-grid field-grid--two">
-      <div class="field" data-field="whatsapp">
-        <label for="diag-whatsapp">WhatsApp <span class="req" aria-hidden="true">*</span></label>
-        <input
-          id="diag-whatsapp"
-          name="whatsapp"
-          type="tel"
-          inputmode="tel"
-          autocomplete="tel"
-          maxlength="30"
-          required
-          aria-describedby="error-whatsapp"
-          placeholder="+57 300 000 0000"
-        />
-        <p class="field-error" id="error-whatsapp" data-error-for="whatsapp"></p>
-      </div>
-
-      <div class="field" data-field="company">
-        <label for="diag-company">Empresa o clínica <span class="optional">(opcional)</span></label>
-        <input
-          id="diag-company"
-          name="company"
-          type="text"
-          autocomplete="organization"
-          maxlength="140"
-          aria-describedby="error-company"
-          placeholder="Nombre de tu negocio"
-        />
-        <p class="field-error" id="error-company" data-error-for="company"></p>
-      </div>
-    </div>
-
-    <div class="field-grid field-grid--two">
-      <div class="field" data-field="sector">
-        <label for="diag-sector">Sector <span class="req" aria-hidden="true">*</span></label>
-        <select id="diag-sector" name="sector" required aria-describedby="error-sector" data-select>
-          <option value="">Selecciona una opción</option>
-          {DIAGNOSTIC_SECTORS.map((sector) => <option value={sector}>{sector}</option>)}
-        </select>
-        <p class="field-error" id="error-sector" data-error-for="sector"></p>
-      </div>
-
-      <div class="field" data-field="primary_goal">
-        <label for="diag-primary_goal">Objetivo principal <span class="req" aria-hidden="true">*</span></label>
-        <select
-          id="diag-primary_goal"
-          name="primary_goal"
-          required
-          aria-describedby="error-primary_goal"
-          data-select
-        >
-          <option value="">Selecciona una opción</option>
-          {site.diagnostic.goals.map((goal) => <option value={goal.value}>{goal.label}</option>)}
-        </select>
-        <p class="field-error" id="error-primary_goal" data-error-for="primary_goal"></p>
-      </div>
-    </div>
-
-    <div class="field" data-field="message">
-      <label for="diag-message">Contexto adicional <span class="optional">(opcional)</span></label>
-      <textarea
-        id="diag-message"
-        name="message"
-        rows="4"
-        maxlength="1500"
-        aria-describedby="hint-message error-message"
-        placeholder="Cuéntanos qué proceso quieres mejorar o qué te gustaría resolver."
-      ></textarea>
-      <p class="field-hint" id="hint-message">
-        Dos o tres líneas son suficientes para preparar la conversación.
-      </p>
-      <p class="field-error" id="error-message" data-error-for="message"></p>
-    </div>
-
-    <div class="honeypot" aria-hidden="true">
-      <label for="diag-website">No completes este campo</label>
-      <input id="diag-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-    </div>
-
-    <div class="field field--check" data-field="privacy_consent">
-      <div class="checkbox-row">
-        <input
-          id="diag-privacy"
-          name="privacy_consent"
-          type="checkbox"
-          required
-          aria-describedby="error-privacy_consent"
-        />
-        <label for="diag-privacy">
-          Acepto la <a class="text-link" href="/privacidad">política de privacidad</a> y el tratamiento
-          de mis datos para recibir respuesta a este diagnóstico. <span class="req" aria-hidden="true">*</span>
-        </label>
-      </div>
-      <p class="field-error" id="error-privacy_consent" data-error-for="privacy_consent"></p>
-    </div>
-
-    {
-      turnstileSiteKey && (
-        <div class="field field--turnstile" data-field="turnstile">
-          <div
-            class="turnstile-box"
-            data-turnstile-container
-            data-sitekey={turnstileSiteKey}
-            tabindex="-1"
-          ></div>
-          <p class="field-error" id="error-turnstile" data-error-for="turnstile"></p>
-        </div>
-      )
-    }
-
-    <div class="form-actions">
-      <button type="submit" class="btn btn-primary diag-submit" data-submit>
-        <span class="diag-spinner" data-spinner aria-hidden="true" hidden></span>
-        <span data-submit-label>Enviar diagnóstico</span>
-        <Icon name="arrow-right" class="h-4 w-4" />
-      </button>
-      <p class="form-privacy-note">Sin compromiso. Usamos tus datos solo para responder a esta solicitud.</p>
-    </div>
-
-    <p class="form-status" data-form-status role="status" aria-live="polite"></p>
-  </form>
-
-  <div class="form-success" data-form-success tabindex="-1" hidden>
-    <span class="success-mark" aria-hidden="true">
-      <Icon name="check" class="h-5 w-5" />
-    </span>
-    <p class="success-kicker">Solicitud recibida</p>
-    <h2 class="type-h3 success-title" data-success-title>Diagnóstico enviado.</h2>
-    <p class="success-message" data-success-message>
-      Recibimos tu diagnóstico. Te contactaremos por correo o WhatsApp para coordinar el siguiente
-      paso.
-    </p>
-    <div class="success-actions">
-      <a href="/" class="btn btn-primary">Volver al inicio</a>
-      <button type="button" class="btn btn-secondary" data-reset>Enviar otro diagnóstico</button>
-    </div>
   </div>
+
+  <script type="application/json" id="diag-sim-config" set:html={configJson}></script>
 </div>
 
 <script>
-  import { DiagnosticError, readUtmParams, submitDiagnostic } from "../../lib/frappe";
-  import type { DiagnosticPayload, DiagnosticSector } from "../../lib/frappe";
+  import {
+    DIAGNOSTIC_SECTORS,
+    DiagnosticError,
+    readUtmParams,
+    submitDiagnostic,
+  } from "../../lib/frappe";
+  import type {
+    DiagnosticAnswers,
+    DiagnosticDimensionKey,
+    DiagnosticLevel,
+    DiagnosticPayload,
+    DiagnosticSector,
+  } from "../../lib/frappe";
+
+  type SimLevel = { value: string; label: string; short: string; score: number };
+  type SimDimension = {
+    id: DiagnosticDimensionKey;
+    title: string;
+    question: string;
+    weak: string;
+    recommendation: string;
+    goal: string;
+    priority: string;
+  };
+  type SimResultLevel = { min: number; max: number; label: string; tone: string; summary: string };
+  type SimConfig = {
+    levels: SimLevel[];
+    dimensions: SimDimension[];
+    resultLevels: SimResultLevel[];
+    defaults: Record<string, string>;
+    allAuto: { priority: string; recommendation: string; goal: string };
+    bookingBase: string;
+  };
 
   const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-diag-root]"));
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 50;
 
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const SECTORS: readonly DiagnosticSector[] = [
-    "Salud",
-    "Estética",
-    "Servicios especializados",
-    "Otro",
-  ];
+  for (const root of roots) {
+    if (root.dataset.enhanced === "true") continue;
 
-  const isSector = (value: string): value is DiagnosticSector =>
-    (SECTORS as readonly string[]).includes(value);
-
-  roots.forEach((root) => {
+    const configEl = root.querySelector<HTMLScriptElement>("#diag-sim-config");
     const form = root.querySelector<HTMLFormElement>("[data-diag-form]");
-    if (!form) return;
+    if (!configEl || !form) continue;
+
+    let config: SimConfig;
+    try {
+      config = JSON.parse(configEl.textContent || "{}") as SimConfig;
+    } catch {
+      continue;
+    }
+    if (!config.dimensions?.length || !config.levels?.length) continue;
+
+    root.dataset.enhanced = "true";
+    root.classList.add("is-enhanced");
 
     const endpoint = root.dataset.endpoint ?? "";
     const turnstileKey = root.dataset.turnstileKey ?? "";
-    const submitButton = form.querySelector<HTMLButtonElement>("[data-submit]");
-    const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]");
-    const spinner = form.querySelector<HTMLElement>("[data-spinner]");
-    const statusEl = form.querySelector<HTMLElement>("[data-form-status]");
-    const errorBox = form.querySelector<HTMLElement>("[data-form-error]");
-    const errorMessage = form.querySelector<HTMLElement>("[data-error-message]");
-    const errorSummary = form.querySelector<HTMLElement>("[data-error-summary]");
+    const slug = root.dataset.slug || "diagnostico-crecimiento";
+
+    const operatorPanel = root.querySelector<HTMLElement>('[data-step-panel="simulator"]');
+    const contactPanel = root.querySelector<HTMLElement>('[data-step-panel="contact"]');
+    const progressSteps = Array.from(root.querySelectorAll<HTMLElement>("[data-progress-step]"));
+    const stageEl = root.querySelector<HTMLElement>(".sim-stage");
+    const toContactButton = root.querySelector<HTMLButtonElement>("[data-to-contact]");
+    const backButton = root.querySelector<HTMLButtonElement>("[data-back-to-sim]");
+    const contactTitle = root.querySelector<HTMLElement>("#contact-title");
+    const submitButton = root.querySelector<HTMLButtonElement>("[data-submit]");
+    const submitLabel = root.querySelector<HTMLElement>("[data-submit-label]");
+    const spinner = root.querySelector<HTMLElement>("[data-spinner]");
+    const statusEl = root.querySelector<HTMLElement>("[data-form-status]");
+    const errorBox = root.querySelector<HTMLElement>("[data-form-error]");
+    const errorMessage = root.querySelector<HTMLElement>("[data-error-message]");
+    const errorSummary = root.querySelector<HTMLElement>("[data-error-summary]");
     const successPanel = root.querySelector<HTMLElement>("[data-form-success]");
     const successTitle = root.querySelector<HTMLElement>("[data-success-title]");
     const successMessage = root.querySelector<HTMLElement>("[data-success-message]");
+    const successSummary = root.querySelector<HTMLElement>("[data-success-summary]");
+    const bookingLink = root.querySelector<HTMLAnchorElement>("[data-booking-link]");
     const resetButton = root.querySelector<HTMLButtonElement>("[data-reset]");
+    const contactSummary = root.querySelector<HTMLElement>("[data-contact-summary]");
     const honeypot = form.querySelector<HTMLInputElement>('input[name="website"]');
     const turnstileContainer = root.querySelector<HTMLElement>("[data-turnstile-container]");
 
-    let turnstileWidgetId: string | undefined;
-    let turnstileToken = "";
-    let submitting = false;
-    let turnstileScriptRequested = false;
+    const scoreValue = root.querySelector<HTMLElement>("[data-score-value]");
+    const ringValue = root.querySelector<SVGCircleElement>("[data-ring-value]");
+    const levelTag = root.querySelector<HTMLElement>("[data-result-level]");
+    const levelText = root.querySelector<HTMLElement>("[data-result-level-text]");
+    const resultSummary = root.querySelector<HTMLElement>("[data-result-summary]");
+    const priorityCaption = root.querySelector<HTMLElement>("[data-priority-caption]");
+    const priorityTitle = root.querySelector<HTMLElement>("[data-priority-title]");
+    const priorityText = root.querySelector<HTMLElement>("[data-priority-text]");
+    const priorityGoal = root.querySelector<HTMLElement>("[data-priority-goal]");
 
-    const fieldInput = (name: string): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null =>
-      form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
-        `[name="${name}"]`,
-      );
+    const reducedMotion = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const fallbackLevel: SimLevel = { value: "A mano", label: "A mano", short: "Manual", score: 1 };
+    const getLevel = (value: string): SimLevel =>
+      config.levels.find((level) => level.value === value) ?? config.levels[1] ?? fallbackLevel;
+
+    const selectedValue = (name: string, fallback: string): string =>
+      form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? fallback;
+
+    const fieldInput = (name: string): HTMLInputElement | HTMLTextAreaElement | null =>
+      form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`);
 
     const fieldError = (name: string): HTMLElement | null =>
       form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
 
     const setFieldError = (name: string, message: string) => {
       const errorEl = fieldError(name);
-      const input = fieldInput(name) ?? form.querySelector<HTMLInputElement>("#diag-privacy");
+      const input = fieldInput(name);
       const wrapper = form.querySelector<HTMLElement>(`[data-field="${name}"]`);
       if (errorEl) errorEl.textContent = message;
       if (input) {
@@ -274,14 +578,6 @@ const fallbackWhatsApp = site.contact.whatsappUrl;
         else input.removeAttribute("aria-invalid");
       }
       wrapper?.classList.toggle("has-error", Boolean(message));
-      if (name === "turnstile") wrapper?.classList.toggle("has-error", Boolean(message));
-    };
-
-    const clearAllErrors = () => {
-      for (const name of ["full_name", "email", "whatsapp", "company", "sector", "primary_goal", "message", "privacy_consent", "turnstile"]) {
-        setFieldError(name, "");
-      }
-      if (errorSummary) errorSummary.hidden = true;
     };
 
     const hideErrorBox = () => {
@@ -294,136 +590,258 @@ const fallbackWhatsApp = site.contact.whatsappUrl;
       errorBox.hidden = false;
     };
 
+    const clearAllErrors = () => {
+      for (const name of [
+        "full_name",
+        "email",
+        "whatsapp",
+        "company",
+        "privacy_consent",
+        "turnstile",
+      ]) {
+        setFieldError(name, "");
+      }
+      if (errorSummary) errorSummary.hidden = true;
+    };
+
     const setStatus = (message: string) => {
       if (statusEl) statusEl.textContent = message;
     };
 
     const setSubmitting = (state: boolean) => {
-      submitting = state;
       if (submitButton) {
         submitButton.disabled = state;
         submitButton.classList.toggle("is-loading", state);
         submitButton.setAttribute("aria-busy", state ? "true" : "false");
       }
-      if (submitLabel) submitLabel.textContent = state ? "Enviando…" : "Enviar diagnóstico";
+      if (submitLabel) submitLabel.textContent = state ? "Enviando…" : "Enviar mi diagnóstico";
       if (spinner) spinner.hidden = !state;
       form.setAttribute("aria-busy", state ? "true" : "false");
     };
 
-    const validateField = (name: string): string => {
-      const input = fieldInput(name);
-      if (!input) return "";
-      const value = input.value.trim();
+    type ComputedState = {
+      score: number;
+      percent: number;
+      level: SimResultLevel;
+      weakId: string;
+      weakTitle: string;
+      weakShort: string;
+      priorityCaption: string;
+      priorityText: string;
+      goal: string;
+      dimensionLevels: Record<DiagnosticDimensionKey, SimLevel>;
+    };
 
-      switch (name) {
-        case "full_name":
-          if (!value) return "Escribe tu nombre completo.";
-          if (value.length < 2) return "El nombre debe tener al menos 2 caracteres.";
-          if (value.length > 120) return "El nombre es demasiado largo.";
-          return "";
-        case "email":
-          if (!value) return "Escribe tu correo electrónico.";
-          if (!EMAIL_RE.test(value) || value.length > 254) {
-            return "Ingresa un correo electrónico válido.";
-          }
-          return "";
-        case "whatsapp": {
-          if (!value) return "Escribe un número de WhatsApp.";
-          const digits = value.replace(/\D/g, "");
-          if (digits.length < 7 || digits.length > 15) {
-            return "Ingresa un número válido, con indicativo si aplica.";
-          }
-          return "";
+    const computeState = (): ComputedState => {
+      const dimensionLevels = {} as Record<DiagnosticDimensionKey, SimLevel>;
+      let score = 0;
+      for (const dim of config.dimensions) {
+        const level = getLevel(selectedValue(dim.id, config.defaults?.[dim.id] ?? "A mano"));
+        dimensionLevels[dim.id] = level;
+        score += level.score;
+      }
+      const maxScore = config.dimensions.length * 2;
+      const percent = Math.round((score / maxScore) * 100);
+      const level =
+        config.resultLevels.find((item) => score >= item.min && score <= item.max) ??
+        config.resultLevels[0] ?? {
+          min: 0,
+          max: 0,
+          label: "Operación en evaluación",
+          tone: "sky",
+          summary: "",
+        };
+      const allAuto = config.allAuto;
+      if (score >= maxScore) {
+        return {
+          score,
+          percent,
+          level,
+          weakId: "escala",
+          weakTitle: "Escalar con datos",
+          weakShort: "Siguiente salto",
+          priorityCaption: allAuto.priority,
+          priorityText: allAuto.recommendation,
+          goal: allAuto.goal,
+          dimensionLevels,
+        };
+      }
+      let weakest = config.dimensions[0];
+      let weakestLevel = weakest ? dimensionLevels[weakest.id] : getLevel("A mano");
+      for (const dim of config.dimensions) {
+        const levelForDim = dimensionLevels[dim.id];
+        if (weakest && levelForDim.score < weakestLevel.score) {
+          weakest = dim;
+          weakestLevel = levelForDim;
+        } else if (!weakest) {
+          weakest = dim;
+          weakestLevel = levelForDim;
         }
-        case "company":
-          if (value.length > 140) return "El nombre de la empresa es demasiado largo.";
-          return "";
-        case "sector":
-          if (!value || !isSector(value)) return "Selecciona un sector.";
-          return "";
-        case "primary_goal":
-          if (!value) return "Selecciona un objetivo principal.";
-          return "";
-        case "message":
-          if (value.length > 1500) return "El mensaje supera los 1500 caracteres.";
-          return "";
-        default:
-          return "";
+      }
+      const safeWeak = weakest ?? config.dimensions[0];
+      if (!safeWeak) {
+        return {
+          score,
+          percent,
+          level,
+          weakId: "general",
+          weakTitle: "Tu operación",
+          weakShort: "Revisar",
+          priorityCaption: "Prioridad sugerida",
+          priorityText: "",
+          goal: "Integrar datos y analítica",
+          dimensionLevels,
+        };
+      }
+      return {
+        score,
+        percent,
+        level,
+        weakId: safeWeak.id,
+        weakTitle: safeWeak.title,
+        weakShort: weakestLevel.short,
+        priorityCaption: safeWeak.priority,
+        priorityText: `${safeWeak.weak} ${safeWeak.recommendation}`,
+        goal: safeWeak.goal,
+        dimensionLevels,
+      };
+    };
+
+    let currentState = computeState();
+
+    const buildSummary = (container: HTMLElement | null, state: ComputedState) => {
+      if (!container) return;
+      container.replaceChildren();
+      const lead = document.createElement("strong");
+      lead.textContent = `${state.percent}% · ${state.level.label}`;
+      container.append(lead);
+      for (const dim of config.dimensions) {
+        const chip = document.createElement("span");
+        chip.className = "sim-summary__chip";
+        chip.textContent = `${dim.title}: ${state.dimensionLevels[dim.id].short}`;
+        container.append(chip);
+      }
+      const priority = document.createElement("span");
+      priority.className = "sim-summary__priority";
+      priority.textContent = `Prioridad: ${state.weakTitle}`;
+      container.append(priority);
+    };
+
+    const updateResult = () => {
+      const state = computeState();
+      currentState = state;
+
+      for (const dim of config.dimensions) {
+        const level = state.dimensionLevels[dim.id];
+        const row = root.querySelector<HTMLElement>(`[data-dim="${dim.id}"]`);
+        if (row) {
+          row.dataset.state = String(level.score);
+          const stateEl = row.querySelector<HTMLElement>("[data-row-state]");
+          if (stateEl) stateEl.textContent = level.short;
+        }
+        const bar = root.querySelector<HTMLElement>(`[data-bar-row="${dim.id}"]`);
+        if (bar) {
+          bar.dataset.score = String(level.score);
+          const fill = bar.querySelector<HTMLElement>("[data-bar-fill]");
+          if (fill) fill.style.width = `${(level.score / 2) * 100}%`;
+        }
+      }
+
+      if (scoreValue) scoreValue.textContent = String(state.percent);
+      if (ringValue) {
+        ringValue.style.strokeDashoffset = String(
+          RING_CIRCUMFERENCE * (1 - state.percent / 100),
+        );
+      }
+      if (levelTag) levelTag.textContent = state.level.label;
+      if (levelText) levelText.textContent = state.level.label;
+      if (resultSummary) resultSummary.textContent = state.level.summary;
+      if (priorityCaption) priorityCaption.textContent = state.priorityCaption;
+      if (priorityTitle) priorityTitle.textContent = state.weakTitle;
+      if (priorityText) priorityText.textContent = state.priorityText;
+      if (priorityGoal) priorityGoal.textContent = state.goal;
+      root.dataset.tone = state.level.tone;
+      buildSummary(contactSummary, state);
+    };
+
+    // ---------- Step navigation ----------
+    const setStep = (next: 1 | 2, focus = true) => {
+      root.dataset.step = next === 1 ? "simulator" : "contact";
+      if (operatorPanel) operatorPanel.hidden = next === 2;
+      if (contactPanel) contactPanel.hidden = next === 1;
+      progressSteps.forEach((el) => {
+        const active = Number(el.dataset.progressStep) === next;
+        el.classList.toggle("is-active", active);
+        if (active) el.setAttribute("aria-current", "step");
+        else el.removeAttribute("aria-current");
+      });
+
+      if (next === 2) {
+        updateResult();
+        if (turnstileKey) ensureTurnstile();
+        stageEl?.scrollIntoView({
+          behavior: reducedMotion() ? "auto" : "smooth",
+          block: "start",
+        });
+        if (focus) contactTitle?.focus({ preventScroll: true });
+      } else if (focus) {
+        toContactButton?.focus({ preventScroll: true });
       }
     };
 
-    const validateAll = (): { valid: boolean; firstInvalid: HTMLElement | null; errors: Record<string, string> } => {
-      const errors: Record<string, string> = {};
-      let firstInvalid: HTMLElement | null = null;
-
-      for (const name of ["full_name", "email", "whatsapp", "company", "sector", "primary_goal", "message"]) {
-        const message = validateField(name);
-        if (message) {
-          errors[name] = message;
-          setFieldError(name, message);
-          if (!firstInvalid) firstInvalid = fieldInput(name);
-        } else {
-          setFieldError(name, "");
-        }
-      }
-
-      const privacy = form.querySelector<HTMLInputElement>("#diag-privacy");
-      if (!privacy?.checked) {
-        errors.privacy_consent = "Debes aceptar la política de privacidad para continuar.";
-        setFieldError("privacy_consent", errors.privacy_consent);
-        if (!firstInvalid) firstInvalid = privacy;
-      } else {
-        setFieldError("privacy_consent", "");
-      }
-
-      if (turnstileKey && !turnstileToken) {
-        errors.turnstile = "Completa la verificación anti-bots para continuar.";
-        setFieldError("turnstile", errors.turnstile);
-        if (!firstInvalid) firstInvalid = turnstileContainer;
-      } else if (turnstileKey) {
-        setFieldError("turnstile", "");
-      }
-
-      return { valid: Object.keys(errors).length === 0, firstInvalid, errors };
-    };
-
-    const scrollBehavior = (): ScrollBehavior =>
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-
-    const showSuccess = (message: string, mock: boolean) => {
-      form.hidden = true;
-      if (successPanel) {
-        successPanel.hidden = false;
-        if (successTitle) {
-          successTitle.textContent = mock ? "Diagnóstico recibido en modo demo." : "Diagnóstico enviado.";
-        }
-        if (successMessage) successMessage.textContent = message;
-        successPanel.focus({ preventScroll: true });
-        successPanel.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
-      }
-      setStatus(mock ? "Envío simulado correctamente en modo demo." : "Diagnóstico enviado correctamente.");
-    };
-
-    const resetForm = () => {
-      form.reset();
-      clearAllErrors();
+    toContactButton?.addEventListener("click", () => {
       hideErrorBox();
-      setStatus("");
+      clearAllErrors();
+      setStep(2);
+    });
+
+    backButton?.addEventListener("click", () => setStep(1));
+
+    // ---------- Live simulation updates ----------
+    form.addEventListener("change", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (target.type === "radio") {
+        updateResult();
+      }
+      if (target.getAttribute("aria-invalid") === "true") {
+        const name = target.getAttribute("name");
+        if (name) setFieldError(name === "privacy_consent" ? "privacy_consent" : name, "");
+      }
+      if (errorSummary) errorSummary.hidden = true;
+      if (statusEl) statusEl.textContent = "";
+    });
+
+    form.querySelectorAll<HTMLInputElement>("input[type='text'], input[type='email'], input[type='tel']").forEach(
+      (input) => {
+        input.addEventListener("input", () => {
+          if (input.getAttribute("aria-invalid") === "true") {
+            const name = input.getAttribute("name");
+            if (name) setFieldError(name, "");
+          }
+          if (errorSummary) errorSummary.hidden = true;
+          if (statusEl) statusEl.textContent = "";
+        });
+      },
+    );
+
+    // ---------- Turnstile (lazy on contact step) ----------
+    let turnstileWidgetId: string | undefined;
+    let turnstileToken = "";
+    let turnstileScriptRequested = false;
+
+    const resetTurnstile = () => {
       turnstileToken = "";
-      if (turnstileKey && turnstileWidgetId && window.turnstile) {
+      if (turnstileWidgetId && window.turnstile) {
         try {
           window.turnstile.reset(turnstileWidgetId);
         } catch {
-          // Si el widget expiró, se puede volver a cargar al siguiente intento.
+          // El widget se reinicializa al siguiente intento.
         }
       }
-      if (successPanel) successPanel.hidden = true;
-      form.hidden = false;
-      const first = form.querySelector<HTMLInputElement>("#diag-full_name");
-      first?.focus();
     };
 
-    const setupTurnstile = () => {
+    const ensureTurnstile = () => {
       if (!turnstileKey || !turnstileContainer) return;
 
       const renderWidget = () => {
@@ -431,7 +849,7 @@ const fallbackWhatsApp = site.contact.whatsappUrl;
         try {
           turnstileWidgetId = window.turnstile.render(turnstileContainer, {
             sitekey: turnstileKey,
-            theme: "light",
+            theme: "dark",
             language: "es",
             callback: (token: string) => {
               turnstileToken = token;
@@ -460,7 +878,6 @@ const fallbackWhatsApp = site.contact.whatsappUrl;
         renderWidget();
         return;
       }
-
       if (turnstileScriptRequested) return;
       turnstileScriptRequested = true;
 
@@ -478,25 +895,126 @@ const fallbackWhatsApp = site.contact.whatsappUrl;
       document.head.appendChild(script);
     };
 
-    // Limpia el error de un campo cuando la persona empieza a corregirlo.
-    form.querySelectorAll<HTMLElement>("input, select, textarea").forEach((input) => {
-      const name = input.getAttribute("name");
-      if (!name || name === "website") return;
-      const eventName = input instanceof HTMLSelectElement || input instanceof HTMLInputElement && input.type === "checkbox"
-        ? "change"
-        : "input";
-      input.addEventListener(eventName, () => {
-        if (input.getAttribute("aria-invalid") === "true") {
-          setFieldError(name === "privacy_consent" ? "privacy_consent" : name, "");
-        }
-        if (errorSummary) errorSummary.hidden = true;
-        if (statusEl) statusEl.textContent = "";
-      });
-    });
+    // ---------- Contact validation ----------
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+    const validateContact = () => {
+      const errors: Record<string, string> = {};
+      let firstInvalid: HTMLElement | null = null;
+
+      const fullName = fieldInput("full_name")?.value.trim() ?? "";
+      if (!fullName) errors.full_name = "Escribe tu nombre completo.";
+      else if (fullName.length < 2) errors.full_name = "El nombre debe tener al menos 2 caracteres.";
+
+      const email = fieldInput("email")?.value.trim() ?? "";
+      if (!email) errors.email = "Escribe tu correo electrónico.";
+      else if (!EMAIL_RE.test(email) || email.length > 254) {
+        errors.email = "Ingresa un correo electrónico válido.";
+      }
+
+      const whatsapp = fieldInput("whatsapp")?.value.trim() ?? "";
+      const digits = whatsapp.replace(/\D/g, "");
+      if (!whatsapp) errors.whatsapp = "Escribe un número de WhatsApp.";
+      else if (digits.length < 7 || digits.length > 15) {
+        errors.whatsapp = "Ingresa un número válido, con indicativo si aplica.";
+      }
+
+      const company = fieldInput("company")?.value.trim() ?? "";
+      if (company.length > 140) errors.company = "El nombre de la empresa es demasiado largo.";
+
+      const privacy = form.querySelector<HTMLInputElement>("#diag-privacy");
+      if (!privacy?.checked) {
+        errors.privacy_consent = "Debes aceptar la política de privacidad para continuar.";
+      }
+
+      if (turnstileKey && !turnstileToken) {
+        errors.turnstile = "Completa la verificación anti-bots para continuar.";
+      }
+
+      for (const name of ["full_name", "email", "whatsapp", "company", "privacy_consent", "turnstile"]) {
+        const message = errors[name] ?? "";
+        setFieldError(name, message);
+        if (message && !firstInvalid) {
+          firstInvalid =
+            name === "turnstile"
+              ? turnstileContainer
+              : fieldInput(name) ?? form.querySelector<HTMLInputElement>("#diag-privacy");
+        }
+      }
+
+      if (Object.keys(errors).length) {
+        if (errorSummary) {
+          errorSummary.hidden = false;
+          errorSummary.textContent =
+            Object.keys(errors).length === 1
+              ? "Revisa el campo marcado antes de continuar."
+              : "Revisa los campos marcados antes de continuar.";
+          errorSummary.focus({ preventScroll: true });
+        }
+        setStatus("Hay campos por revisar.");
+        firstInvalid?.focus();
+      }
+
+      return { valid: Object.keys(errors).length === 0 };
+    };
+
+    // ---------- Success / error ----------
+    const buildBookingUrl = () => {
+      const params = new URLSearchParams();
+      const name = fieldInput("full_name")?.value.trim();
+      const email = fieldInput("email")?.value.trim();
+      const whatsapp = fieldInput("whatsapp")?.value.trim();
+      if (name) params.set("name", name);
+      if (email) params.set("email", email);
+      if (whatsapp) params.set("phone", whatsapp);
+      const query = params.toString();
+      return `${config.bookingBase}${query ? `?${query}` : ""}`;
+    };
+
+    const showSuccess = (message: string, mock: boolean) => {
+      form.hidden = true;
+      if (successPanel) {
+        successPanel.hidden = false;
+        if (successTitle) {
+          successTitle.textContent = mock
+            ? "Diagnóstico recibido en modo demo."
+            : "Recibimos tu diagnóstico.";
+        }
+        if (successMessage) successMessage.textContent = message;
+        buildSummary(successSummary, currentState);
+        if (bookingLink) bookingLink.href = buildBookingUrl();
+        successPanel.focus({ preventScroll: true });
+        successPanel.scrollIntoView({
+          behavior: reducedMotion() ? "auto" : "smooth",
+          block: "center",
+        });
+      }
+      setStatus(mock ? "Envío simulado correctamente en modo demo." : "Diagnóstico enviado correctamente.");
+    };
+
+    const resetAll = () => {
+      form.reset();
+      clearAllErrors();
+      hideErrorBox();
+      setStatus("");
+      resetTurnstile();
+      if (successPanel) successPanel.hidden = true;
+      form.hidden = false;
+      setStep(1, false);
+      updateResult();
+      stageEl?.scrollIntoView({
+        behavior: reducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
+      toContactButton?.focus({ preventScroll: true });
+    };
+
+    resetButton?.addEventListener("click", resetAll);
+
+    // ---------- Submit ----------
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (submitting) return;
+      if (submitButton?.disabled) return;
 
       hideErrorBox();
       clearAllErrors();
@@ -507,50 +1025,43 @@ const fallbackWhatsApp = site.contact.whatsappUrl;
         return;
       }
 
-      const validation = validateAll();
-      if (!validation.valid) {
-        if (errorSummary) {
-          errorSummary.hidden = false;
-          const count = Object.keys(validation.errors).length;
-          errorSummary.textContent =
-            count === 1
-              ? "Revisa el campo marcado antes de continuar."
-              : "Revisa los campos marcados antes de continuar.";
-          errorSummary.focus({ preventScroll: true });
-        }
-        setStatus("Hay campos por revisar.");
-        validation.firstInvalid?.focus();
-        return;
-      }
+      updateResult();
+      if (!validateContact().valid) return;
 
-      const getValue = (name: string) => fieldInput(name)?.value.trim() ?? "";
-      const sectorValue = getValue("sector");
-      if (!isSector(sectorValue)) {
-        setFieldError("sector", "Selecciona un sector.");
-        return;
-      }
-
-      const privacyChecked = form.querySelector<HTMLInputElement>("#diag-privacy")?.checked === true;
-      if (!privacyChecked) {
-        setFieldError("privacy_consent", "Debes aceptar la política de privacidad para continuar.");
+      const sectorValue = selectedValue("sector", "Salud");
+      if (!(DIAGNOSTIC_SECTORS as readonly string[]).includes(sectorValue)) {
+        setFieldError("sector", "Selecciona un sector válido.");
         return;
       }
 
       const utm = readUtmParams(window.location.search);
-      const payload: DiagnosticPayload = {
-        full_name: getValue("full_name"),
-        email: getValue("email").toLowerCase(),
-        whatsapp: getValue("whatsapp"),
-        company: getValue("company"),
-        sector: sectorValue,
-        primary_goal: getValue("primary_goal"),
-        message: getValue("message"),
+      const state = currentState;
+
+      const answers: DiagnosticAnswers = {
+        sector: sectorValue as DiagnosticSector,
+        captar: selectedValue("captar", "A mano") as DiagnosticLevel,
+        convertir: selectedValue("convertir", "A mano") as DiagnosticLevel,
+        gestionar: selectedValue("gestionar", "A mano") as DiagnosticLevel,
+        fidelizar: selectedValue("fidelizar", "A mano") as DiagnosticLevel,
+        full_name: fieldInput("full_name")?.value.trim() ?? "",
+        email: (fieldInput("email")?.value.trim() ?? "").toLowerCase(),
+        whatsapp: fieldInput("whatsapp")?.value.trim() ?? "",
+        company: fieldInput("company")?.value.trim() ?? "",
         privacy_consent: true,
-        website: honeypot?.value ?? "",
+        diagnostic_score: state.score,
+        diagnostic_level: state.level.label,
+        recommendation_key: state.weakId,
+        primary_goal: state.goal,
         page_path: window.location.pathname,
         ...(utm.utm_source ? { utm_source: utm.utm_source } : {}),
         ...(utm.utm_medium ? { utm_medium: utm.utm_medium } : {}),
         ...(utm.utm_campaign ? { utm_campaign: utm.utm_campaign } : {}),
+      };
+
+      const payload: DiagnosticPayload = {
+        slug,
+        answers,
+        website: honeypot?.value ?? "",
         ...(turnstileKey ? { turnstile_token: turnstileToken } : {}),
       };
 
@@ -574,164 +1085,1126 @@ const fallbackWhatsApp = site.contact.whatsappUrl;
             : "No pudimos enviar el diagnóstico. Inténtalo de nuevo en unos instantes.";
         showErrorBox(message);
         setStatus("No se pudo enviar el diagnóstico.");
-        if (turnstileKey && turnstileWidgetId && window.turnstile) {
-          turnstileToken = "";
-          try {
-            window.turnstile.reset(turnstileWidgetId);
-          } catch {
-            // La verificación se volverá a inicializar al recargar.
-          }
+        if (turnstileKey) {
+          resetTurnstile();
+          setFieldError("turnstile", "");
         }
-        if (errorBox) errorBox.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+        errorBox?.scrollIntoView({
+          behavior: reducedMotion() ? "auto" : "smooth",
+          block: "center",
+        });
       } finally {
         setSubmitting(false);
       }
     });
 
-    resetButton?.addEventListener("click", () => {
-      resetForm();
-      setupTurnstile();
-    });
-
-    setupTurnstile();
-    if (!endpoint) {
-      console.info(
-        "[Trazo] Modo demo local: PUBLIC_FRAPPE_API_ENDPOINT no está configurado; el diagnóstico no se envía a Frappe.",
-      );
-    }
-  });
+    // Asegura el estado inicial del simulador.
+    setStep(1, false);
+    updateResult();
+  }
 </script>
 
 <style>
-  .diag-form-wrap {
+  .diag-sim {
+    position: relative;
+    --focus-ring: var(--color-brand-sky);
+  }
+
+  .diag-sim [hidden] {
+    display: none !important;
+  }
+
+  .diag-demo {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    max-width: 54rem;
+    margin: 0 auto 1rem;
+    border: 1px solid rgba(186, 225, 250, 0.24);
+    border-radius: 1rem;
+    padding: 0.75rem 0.95rem;
+    background: linear-gradient(135deg, rgba(7, 21, 31, 0.94), rgba(10, 35, 53, 0.84));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 20px 42px -26px rgba(4, 16, 26, 0.65);
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: rgba(224, 239, 250, 0.84);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(18px) saturate(155%);
+  }
+
+  .diag-demo strong {
+    color: #ffffff;
+    font-weight: 650;
+  }
+
+  .diag-demo__dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    margin-top: 0.45rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.16);
+  }
+
+  .sim-stage {
+    position: relative;
+    isolation: isolate;
+    padding-top: clamp(3.1rem, 5vw, 4.5rem);
+    scroll-margin-top: 92px;
+  }
+
+  .sim-stage__aura {
+    position: absolute;
+    inset: 2% -6% -8% -6%;
+    z-index: -2;
+    border-radius: 50%;
+    background:
+      radial-gradient(42% 48% at 22% 28%, rgba(9, 104, 172, 0.32), transparent 72%),
+      radial-gradient(42% 48% at 82% 72%, rgba(186, 225, 250, 0.42), transparent 72%);
+    filter: blur(42px);
+    pointer-events: none;
+  }
+
+  .sim-stage__planet {
+    position: absolute;
+    top: -1.5rem;
+    right: 8%;
+    z-index: -1;
+    width: 7.5rem;
+    height: 7.5rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.32), transparent 34%),
+      radial-gradient(circle at 62% 68%, #0b4d7f, #08243b 62%, #061521 100%);
+    box-shadow:
+      0 24px 50px -22px rgba(4, 18, 28, 0.6),
+      inset -10px -12px 24px rgba(0, 0, 0, 0.42);
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  .sim-stage__orbit {
+    position: absolute;
+    top: 0.5rem;
+    right: -1rem;
+    z-index: -1;
+    width: 18rem;
+    height: 9rem;
+    border: 1px solid rgba(9, 104, 172, 0.18);
+    border-radius: 50%;
+    transform: rotate(-18deg);
+    pointer-events: none;
+  }
+
+  /* ---------- Floating glass cards ---------- */
+
+  .sim-float {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .sim-float--one {
+    top: 0;
+    left: 2.5%;
+  }
+
+  .sim-float--two {
+    top: 1.35rem;
+    left: 39%;
+  }
+
+  .sim-float--three {
+    top: 0.1rem;
+    right: 2.5%;
+  }
+
+  .sim-float__card {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.56rem 0.72rem;
+    border: 1px solid rgba(186, 225, 250, 0.26);
+    border-radius: 0.92rem;
+    background: linear-gradient(135deg, rgba(7, 21, 31, 0.92), rgba(10, 35, 53, 0.8));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 18px 40px -16px rgba(0, 0, 0, 0.6);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    color: #ffffff;
+    white-space: nowrap;
+    animation: sim-float 7.5s ease-in-out infinite;
+  }
+
+  .sim-float--one .sim-float__card {
+    transform: rotate(-3deg);
+  }
+
+  .sim-float--two .sim-float__card {
+    transform: rotate(2deg);
+    animation-delay: -2.4s;
+    animation-duration: 8.5s;
+  }
+
+  .sim-float--three .sim-float__card {
+    transform: rotate(4deg);
+    animation-delay: -4.4s;
+  }
+
+  .sim-float__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    flex: none;
+    border: 1px solid rgba(186, 225, 250, 0.16);
+    border-radius: 0.58rem;
+    background: rgba(9, 104, 172, 0.46);
+    color: var(--color-brand-sky);
+  }
+
+  .sim-float__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    line-height: 1.2;
+  }
+
+  .sim-float__label {
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(186, 225, 250, 0.76);
+  }
+
+  .sim-float__copy strong {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  @keyframes sim-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -7px;
+    }
+  }
+
+  /* ---------- Console ---------- */
+
+  .sim-console {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(186, 225, 250, 0.2);
+    border-radius: clamp(1.5rem, 2.6vw, 2.35rem);
+    padding: clamp(1.15rem, 2.6vw, 2.35rem);
+    background:
+      radial-gradient(56% 48% at 86% 0%, rgba(9, 104, 172, 0.48), transparent 68%),
+      radial-gradient(42% 44% at 2% 100%, rgba(186, 225, 250, 0.11), transparent 72%),
+      linear-gradient(150deg, #0a1b26 0%, #07141c 48%, #081721 100%);
+    color: #ffffff;
+    box-shadow:
+      0 46px 100px -42px rgba(4, 16, 26, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 0 90px -40px rgba(9, 104, 172, 0.55);
+    --focus-ring: var(--color-brand-sky);
+  }
+
+  .sim-console__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sim-console__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(186, 225, 250, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(186, 225, 250, 0.035) 1px, transparent 1px);
+    background-size: 78px 78px;
+    mask-image: radial-gradient(82% 78% at 50% 40%, #000 10%, transparent 82%);
+    -webkit-mask-image: radial-gradient(82% 78% at 50% 40%, #000 10%, transparent 82%);
+  }
+
+  .sim-console__glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(30px);
+  }
+
+  .sim-console__glow--one {
+    top: -12rem;
+    right: -8rem;
+    width: 32rem;
+    height: 32rem;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.48), transparent 72%);
+  }
+
+  .sim-console__glow--two {
+    bottom: -16rem;
+    left: -10rem;
+    width: 30rem;
+    height: 30rem;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.14), transparent 72%);
+  }
+
+  .sim-console__head,
+  .sim-form,
+  .sim-success {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sim-console__head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-bottom: clamp(1.25rem, 2.4vw, 1.9rem);
+  }
+
+  .sim-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .sim-kicker__dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.16);
+  }
+
+  .sim-title {
+    max-width: 16ch;
+    color: #ffffff;
+    font-size: clamp(2rem, 3.7vw, 3.2rem);
+  }
+
+  .sim-desc {
+    max-width: 56ch;
+    margin: 0.85rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.68;
+    color: rgba(224, 239, 250, 0.71);
+  }
+
+  .sim-progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0.3rem;
+    list-style: none;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid rgba(186, 225, 250, 0.14);
+    border-radius: 999px;
+    background: rgba(5, 16, 24, 0.45);
+    align-self: flex-start;
+  }
+
+  .sim-progress li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.42rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(212, 232, 246, 0.6);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .sim-progress li.is-active {
+    border-color: rgba(186, 225, 250, 0.28);
+    background: linear-gradient(135deg, rgba(18, 130, 208, 0.88), rgba(9, 104, 172, 0.88));
+    color: #ffffff;
+    box-shadow: 0 8px 20px -12px rgba(9, 104, 172, 0.9);
+  }
+
+  .sim-progress__num {
+    font-size: 0.48rem;
+    opacity: 0.72;
+  }
+
+  /* ---------- Layout ---------- */
+
+  .sim-grid {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .sim-panel {
+    min-width: 0;
+    border: 1px solid rgba(186, 225, 250, 0.12);
+    border-radius: 1.45rem;
+    padding: clamp(0.95rem, 2vw, 1.35rem);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(186, 225, 250, 0.02));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* ---------- Sector ---------- */
+
+  .sim-sector {
+    min-width: 0;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .sim-sector__legend {
+    margin-bottom: 0.55rem;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(186, 225, 250, 0.72);
+  }
+
+  .sim-sector__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .sim-sector__pill {
+    position: relative;
+    display: inline-flex;
+    border: 1px solid rgba(186, 225, 250, 0.15);
+    border-radius: 999px;
+    padding: 0.42rem 0.68rem;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: rgba(222, 238, 250, 0.75);
+    cursor: pointer;
+    transition:
+      border-color 0.22s ease,
+      background-color 0.22s ease,
+      color 0.22s ease;
+  }
+
+  .sim-sector__pill:hover {
+    border-color: rgba(186, 225, 250, 0.35);
+    color: #ffffff;
+  }
+
+  .sim-sector__pill:has(input:checked) {
+    border-color: rgba(130, 204, 255, 0.55);
+    background: linear-gradient(135deg, #1180cf, var(--color-brand-blue) 68%, #075b95);
+    color: #ffffff;
+    box-shadow: 0 8px 18px -12px rgba(9, 104, 172, 0.9);
+  }
+
+  .sim-sector__pill:has(input:focus-visible) {
+    outline: 2px solid var(--color-brand-sky);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Simulator rows ---------- */
+
+  .sim-rows {
+    display: grid;
+    gap: 0.58rem;
+  }
+
+  .sim-row {
+    display: grid;
+    gap: 0.55rem;
+    border: 1px solid rgba(186, 225, 250, 0.1);
+    border-radius: 1.05rem;
+    padding: 0.72rem 0.78rem 0.78rem;
+    background: rgba(4, 14, 21, 0.28);
+    transition:
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .sim-row:has(input:focus-visible) {
+    border-color: rgba(186, 225, 250, 0.35);
+  }
+
+  .sim-row__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.58rem;
+  }
+
+  .sim-row__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border: 1px solid rgba(186, 225, 250, 0.15);
+    border-radius: 0.65rem;
+    background: rgba(9, 104, 172, 0.28);
+    color: var(--color-brand-sky);
+  }
+
+  .sim-row__label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sim-row__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .sim-row__question {
+    margin: 0.15rem 0 0;
+    font-size: 0.69rem;
+    line-height: 1.45;
+    color: rgba(206, 228, 245, 0.62);
+  }
+
+  .sim-row__state {
+    flex: none;
+    border: 1px solid rgba(186, 225, 250, 0.16);
+    border-radius: 999px;
+    padding: 0.2rem 0.42rem;
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(220, 237, 250, 0.72);
+    white-space: nowrap;
+  }
+
+  .sim-row[data-state="0"] .sim-row__state {
+    border-color: rgba(238, 71, 81, 0.4);
+    background: rgba(238, 71, 81, 0.16);
+    color: #ffb4b9;
+  }
+
+  .sim-row[data-state="1"] .sim-row__state {
+    border-color: rgba(186, 225, 250, 0.26);
+    background: rgba(186, 225, 250, 0.08);
+    color: var(--color-brand-sky);
+  }
+
+  .sim-row[data-state="2"] .sim-row__state {
+    border-color: rgba(130, 204, 255, 0.52);
+    background: rgba(9, 104, 172, 0.55);
+    color: #ffffff;
+  }
+
+  .sim-scale {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.28rem;
+    padding: 0.24rem;
+    border: 1px solid rgba(186, 225, 250, 0.09);
+    border-radius: 0.88rem;
+    background: rgba(4, 14, 21, 0.5);
+  }
+
+  .sim-seg {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: 0.64rem;
+    padding: 0.48rem 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    color: rgba(214, 233, 247, 0.6);
+    cursor: pointer;
+    transition:
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .sim-seg:hover {
+    color: #ffffff;
+  }
+
+  .sim-seg:has(input:focus-visible) {
+    outline: 2px solid var(--color-brand-sky);
+    outline-offset: 2px;
+  }
+
+  .sim-seg__dot {
+    width: 0.32rem;
+    height: 0.32rem;
+    flex: none;
+    border-radius: 50%;
+    background: rgba(186, 225, 250, 0.32);
+  }
+
+  .sim-seg:has(input:checked) {
+    color: #ffffff;
+  }
+
+  .sim-seg:has(input[data-level-score="0"]:checked) {
+    border-color: rgba(238, 71, 81, 0.6);
+    background: linear-gradient(135deg, rgba(238, 71, 81, 0.42), rgba(238, 71, 81, 0.18));
+    box-shadow: 0 8px 16px -12px rgba(238, 71, 81, 0.7);
+  }
+
+  .sim-seg:has(input[data-level-score="0"]:checked) .sim-seg__dot {
+    background: #ff8e95;
+    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.18);
+  }
+
+  .sim-seg:has(input[data-level-score="1"]:checked) {
+    border-color: rgba(186, 225, 250, 0.5);
+    background: linear-gradient(135deg, rgba(186, 225, 250, 0.24), rgba(9, 104, 172, 0.24));
+  }
+
+  .sim-seg:has(input[data-level-score="1"]:checked) .sim-seg__dot {
+    background: var(--color-brand-sky);
+    box-shadow: 0 0 0 3px rgba(186, 225, 250, 0.14);
+  }
+
+  .sim-seg:has(input[data-level-score="2"]:checked) {
+    border-color: rgba(130, 204, 255, 0.72);
+    background: linear-gradient(135deg, #1384d4, #075c99);
+    box-shadow: 0 10px 20px -12px rgba(9, 104, 172, 0.9);
+  }
+
+  .sim-seg:has(input[data-level-score="2"]:checked) .sim-seg__dot {
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+  }
+
+  /* ---------- Result card ---------- */
+
+  .sim-result {
+    min-width: 0;
+  }
+
+  .sim-result__card {
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
+    height: 100%;
+    border-radius: 1.45rem;
+    padding: clamp(1rem, 2vw, 1.35rem);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(186, 225, 250, 0.045));
+    border-color: rgba(186, 225, 250, 0.17);
   }
 
-  .form-demo-banner {
+  .sim-result__head {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.45rem;
-    margin: 0;
-    border: 1px dashed rgba(9, 104, 172, 0.34);
-    border-radius: 0.95rem;
-    padding: 0.8rem 1rem;
-    background: rgba(186, 225, 250, 0.2);
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: #0b4b75;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
   }
 
-  .diag-form {
+  .sim-result__kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .sim-result__tag {
+    flex: none;
+    border: 1px solid rgba(186, 225, 250, 0.2);
+    border-radius: 999px;
+    padding: 0.24rem 0.46rem;
+    font-family: var(--font-mono);
+    font-size: 0.45rem;
+    letter-spacing: 0.04em;
+    color: rgba(228, 243, 253, 0.86);
+    background: rgba(5, 16, 24, 0.38);
+  }
+
+  .sim-result__score {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .sim-ring {
+    position: relative;
+    width: 5.7rem;
+    height: 5.7rem;
+    flex: none;
+  }
+
+  .sim-ring svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .sim-ring__track,
+  .sim-ring__value {
+    fill: none;
+    stroke-width: 8;
+  }
+
+  .sim-ring__track {
+    stroke: rgba(186, 225, 250, 0.13);
+  }
+
+  .sim-ring__value {
+    stroke: var(--color-brand-sky);
+    stroke-linecap: round;
+    stroke-dasharray: 314.159;
+    stroke-dashoffset: 195;
+    transition:
+      stroke-dashoffset 0.6s var(--ease-out-soft),
+      stroke 0.3s ease;
+  }
+
+  .diag-sim[data-tone="red"] .sim-ring__value {
+    stroke: #ff7b83;
+  }
+
+  .diag-sim[data-tone="blue"] .sim-ring__value {
+    stroke: #84ceff;
+  }
+
+  .sim-ring__num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    padding-top: 2.05rem;
+    font-family: var(--font-display);
+    line-height: 1;
+    color: #ffffff;
+  }
+
+  .sim-ring__num strong {
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.05em;
+  }
+
+  .sim-ring__num span {
+    margin-left: 0.12rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--color-brand-sky);
+  }
+
+  .sim-result__copy {
+    min-width: 0;
+  }
+
+  .sim-result__level {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+
+  .sim-result__summary {
+    margin: 0.35rem 0 0;
+    font-size: 0.7rem;
+    line-height: 1.55;
+    color: rgba(220, 237, 250, 0.7);
+  }
+
+  .sim-bars {
+    display: grid;
+    gap: 0.38rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(186, 225, 250, 0.1);
+  }
+
+  .sim-bar {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: rgba(212, 232, 246, 0.7);
+  }
+
+  .sim-bar__track {
+    height: 0.3rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(186, 225, 250, 0.12);
+  }
+
+  .sim-bar__track i {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--color-brand-sky), #2e9ae8);
+    transition: width 0.5s var(--ease-out-soft);
+  }
+
+  .sim-bar[data-score="0"] .sim-bar__track i {
+    background: linear-gradient(90deg, #ff8b92, var(--color-brand-red));
+  }
+
+  .sim-priority {
+    border: 1px solid rgba(186, 225, 250, 0.15);
+    border-radius: 1rem;
+    padding: 0.8rem 0.85rem;
+    background: linear-gradient(145deg, rgba(9, 104, 172, 0.25), rgba(4, 14, 21, 0.22));
+  }
+
+  .sim-priority__label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .sim-priority__label > span:first-child {
+    width: 0.32rem;
+    height: 0.32rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.14);
+  }
+
+  .sim-priority__title {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+  }
+
+  .sim-priority__text {
+    margin: 0.3rem 0 0;
+    font-size: 0.7rem;
+    line-height: 1.58;
+    color: rgba(224, 239, 250, 0.72);
+  }
+
+  .sim-result__goal {
     display: flex;
     flex-direction: column;
-    gap: 1.05rem;
+    gap: 0.12rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    line-height: 1.45;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(206, 228, 245, 0.58);
   }
 
-  .field-grid {
+  .sim-result__goal strong {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-brand-sky);
+  }
+
+  .sim-result__cta {
+    width: 100%;
+    margin-top: auto;
+  }
+
+  .diag-sim[data-step="contact"] .sim-result__cta {
+    display: none;
+  }
+
+  .sim-result__meta {
+    margin: 0;
+    text-align: center;
+    font-size: 0.48rem;
+    line-height: 1.5;
+    color: rgba(192, 218, 238, 0.48);
+  }
+
+  /* ---------- Contact step ---------- */
+
+  .sim-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 0.9rem;
+    border: 0;
+    border-radius: 0.4rem;
+    padding: 0.2rem 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.03em;
+    color: var(--color-brand-sky);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .sim-back:hover {
+    color: #ffffff;
+  }
+
+  .sim-contact__kicker {
+    margin: 0 0 0.35rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .sim-contact__title {
+    margin: 0;
+    max-width: 20ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    font-weight: 650;
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+
+  .sim-contact__title:focus {
+    outline: none;
+  }
+
+  .sim-contact__desc {
+    max-width: 50ch;
+    margin: 0.55rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.62;
+    color: rgba(220, 237, 250, 0.68);
+  }
+
+  .sim-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.32rem 0.4rem;
+    margin: 0.85rem 0 1rem;
+    border: 1px solid rgba(186, 225, 250, 0.14);
+    border-radius: 0.9rem;
+    padding: 0.6rem 0.68rem;
+    background: rgba(255, 255, 255, 0.045);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    line-height: 1.45;
+    color: rgba(220, 237, 250, 0.76);
+  }
+
+  .sim-summary:empty {
+    display: none;
+  }
+
+  .sim-summary strong {
+    width: 100%;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .sim-summary__chip {
+    border: 1px solid rgba(186, 225, 250, 0.14);
+    border-radius: 999px;
+    padding: 0.2rem 0.44rem;
+    background: rgba(4, 14, 21, 0.25);
+    white-space: nowrap;
+  }
+
+  .sim-summary__priority {
+    color: var(--color-brand-sky);
+  }
+
+  .sim-contact-grid {
     display: grid;
-    gap: 1.05rem;
+    gap: 0.72rem;
   }
 
   .field {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.34rem;
     min-width: 0;
   }
 
+  .field--full {
+    grid-column: 1 / -1;
+  }
+
   .field label {
-    font-size: 0.82rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 500;
     line-height: 1.4;
-    color: var(--color-ink);
+    color: rgba(228, 242, 252, 0.84);
   }
 
   .req {
-    color: var(--color-brand-blue);
+    color: var(--color-brand-sky);
     font-weight: 650;
   }
 
   .optional {
     font-weight: 400;
-    color: var(--color-ink-muted);
+    color: rgba(198, 222, 241, 0.55);
   }
 
-  .field input,
-  .field select,
-  .field textarea {
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"] {
     width: 100%;
-    border: 1px solid var(--hairline-strong);
-    border-radius: 0.85rem;
-    padding: 0.78rem 0.9rem;
-    background: #ffffff;
-    color: var(--color-ink);
+    border: 1px solid rgba(186, 225, 250, 0.17);
+    border-radius: 0.78rem;
+    padding: 0.7rem 0.78rem;
+    background: rgba(4, 14, 21, 0.48);
+    color: #ffffff;
     font-family: var(--font-sans);
-    font-size: 0.92rem;
+    font-size: 0.84rem;
     line-height: 1.4;
     transition:
       border-color 0.2s ease,
-      box-shadow 0.2s ease;
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
   }
 
-  .field input::placeholder,
-  .field textarea::placeholder {
-    color: #66757f;
+  .field input::placeholder {
+    color: rgba(186, 225, 250, 0.42);
     opacity: 1;
   }
 
-  .field input:hover,
-  .field select:hover,
-  .field textarea:hover {
-    border-color: rgba(27, 37, 43, 0.26);
+  .field input:hover {
+    border-color: rgba(186, 225, 250, 0.32);
   }
 
-  .field input:focus,
-  .field select:focus,
-  .field textarea:focus {
+  .field input:focus {
     outline: none;
-    border-color: var(--color-brand-blue);
-    box-shadow: 0 0 0 3px rgba(9, 104, 172, 0.14);
+    border-color: rgba(186, 225, 250, 0.7);
+    background: rgba(4, 14, 21, 0.62);
+    box-shadow: 0 0 0 3px rgba(9, 104, 172, 0.22);
   }
 
-  .field select {
-    appearance: none;
-    padding-right: 2.25rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352606A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.8rem center;
-    background-size: 1rem;
-  }
-
-  .field textarea {
-    min-height: 7.25rem;
-    resize: vertical;
-  }
-
-  .field.has-error input,
-  .field.has-error select,
-  .field.has-error textarea {
-    border-color: var(--color-brand-red);
-    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.1);
+  .field.has-error input[type="text"],
+  .field.has-error input[type="email"],
+  .field.has-error input[type="tel"] {
+    border-color: rgba(255, 126, 134, 0.8);
+    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.14);
   }
 
   .field-error {
     margin: 0;
-    font-size: 0.76rem;
+    font-size: 0.68rem;
     line-height: 1.45;
-    color: #9f2630;
+    color: #ffb1b7;
   }
 
   .field-error:empty {
     display: none;
   }
 
-  .field-hint {
-    margin: 0;
-    font-size: 0.75rem;
-    line-height: 1.45;
-    color: var(--color-ink-muted);
+  .field--check {
+    gap: 0.3rem;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.14rem;
+    flex: none;
+    accent-color: var(--color-brand-blue-bright);
+  }
+
+  .checkbox-row label {
+    font-size: 0.69rem;
+    font-weight: 400;
+    line-height: 1.55;
+    color: rgba(214, 233, 247, 0.72);
+  }
+
+  .checkbox-row a {
+    color: var(--color-brand-sky);
+    text-decoration-color: rgba(186, 225, 250, 0.45);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .turnstile-box {
+    min-height: 4.1rem;
+    overflow: hidden;
+    border: 1px solid rgba(186, 225, 250, 0.15);
+    border-radius: 0.82rem;
+    padding: 0.3rem;
+    background: rgba(4, 14, 21, 0.35);
+  }
+
+  .field--turnstile.has-error .turnstile-box {
+    border-color: rgba(255, 126, 134, 0.8);
+  }
+
+  .turnstile-box:focus {
+    outline: 2px solid var(--color-brand-sky);
+    outline-offset: 2px;
   }
 
   .honeypot {
@@ -742,214 +2215,311 @@ const fallbackWhatsApp = site.contact.whatsappUrl;
     overflow: hidden;
   }
 
-  .field--check {
-    gap: 0.35rem;
-  }
-
-  .checkbox-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.62rem;
-  }
-
-  .checkbox-row input[type="checkbox"] {
-    width: 1.05rem;
-    height: 1.05rem;
-    margin-top: 0.16rem;
-    flex: none;
-    accent-color: var(--color-brand-blue);
-  }
-
-  .checkbox-row label {
-    font-size: 0.8rem;
-    font-weight: 400;
-    line-height: 1.55;
-    color: var(--color-ink-muted);
-  }
-
-  .checkbox-row a {
-    word-break: break-word;
-  }
-
-  .turnstile-box {
-    min-height: 4.1rem;
-    border: 1px solid var(--hairline);
-    border-radius: 0.85rem;
-    padding: 0.35rem;
-    background: var(--color-bg-subtle);
-    overflow: hidden;
-  }
-
-  .field--turnstile.has-error .turnstile-box {
-    border-color: var(--color-brand-red);
-  }
-
-  .turnstile-box:focus {
-    outline: 2px solid var(--color-brand-blue);
-    outline-offset: 2px;
+  .form-error-summary,
+  .form-alert {
+    border: 1px solid rgba(238, 71, 81, 0.4);
+    background: rgba(238, 71, 81, 0.15);
+    color: #ffe1e4;
   }
 
   .form-error-summary {
-    border: 1px solid rgba(238, 71, 81, 0.3);
-    border-radius: 0.95rem;
-    padding: 0.75rem 0.9rem;
-    background: #fff7f7;
-    font-size: 0.82rem;
+    margin-bottom: 0.8rem;
+    border-radius: 0.9rem;
+    padding: 0.68rem 0.8rem;
+    font-size: 0.76rem;
     line-height: 1.5;
-    color: #8f222a;
   }
 
   .form-alert {
     display: flex;
     align-items: flex-start;
-    gap: 0.65rem;
-    border: 1px solid rgba(238, 71, 81, 0.3);
-    border-radius: 1rem;
-    padding: 0.9rem 1rem;
-    background: #fff7f7;
-    color: #8f222a;
-  }
-
-  .form-alert[hidden],
-  .form-error-summary[hidden],
-  .form-success[hidden],
-  .diag-form[hidden] {
-    display: none;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+    border-radius: 0.95rem;
+    padding: 0.8rem 0.9rem;
   }
 
   .form-alert__title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     font-weight: 650;
-    color: #7d1c24;
+    color: #ffffff;
   }
 
   .form-alert__message {
-    margin: 0.25rem 0 0;
-    font-size: 0.82rem;
+    margin: 0.22rem 0 0;
+    font-size: 0.78rem;
     line-height: 1.5;
   }
 
   .form-alert__fallback {
-    margin: 0.45rem 0 0;
-    font-size: 0.78rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.7rem;
     line-height: 1.55;
-    color: #6f2128;
+    color: rgba(255, 225, 228, 0.8);
   }
 
-  .form-actions {
+  .form-alert__fallback a {
+    color: var(--color-brand-sky);
+  }
+
+  .sim-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.85rem 1.25rem;
-    margin-top: 0.25rem;
+    gap: 0.7rem 1rem;
+    margin-top: 1rem;
   }
 
-  .diag-submit {
-    min-width: 11rem;
+  .sim-submit {
+    min-width: 11.5rem;
   }
 
-  .diag-submit .diag-spinner {
-    width: 0.95rem;
-    height: 0.95rem;
+  .sim-spinner {
+    width: 0.9rem;
+    height: 0.9rem;
     border: 2px solid rgba(255, 255, 255, 0.4);
     border-right-color: #ffffff;
     border-radius: 50%;
-    animation: diag-spin 0.7s linear infinite;
+    animation: sim-spin 0.7s linear infinite;
   }
 
-  .diag-submit .diag-spinner[hidden] {
+  .sim-submit.is-loading > :global(svg) {
     display: none;
   }
 
-  .diag-submit.is-loading .icon {
-    display: none;
-  }
-
-  .form-privacy-note {
-    max-width: 28ch;
+  .sim-actions__note {
+    max-width: 26ch;
     margin: 0;
-    font-size: 0.75rem;
+    font-size: 0.65rem;
     line-height: 1.5;
-    color: var(--color-ink-muted);
+    color: rgba(206, 228, 245, 0.6);
   }
 
   .form-status {
-    min-height: 1.2rem;
-    margin: 0;
-    font-size: 0.78rem;
+    min-height: 1.1rem;
+    margin: 0.2rem 0 0;
+    font-size: 0.68rem;
     line-height: 1.5;
-    color: var(--color-ink-muted);
+    color: rgba(206, 228, 245, 0.65);
   }
 
   .form-status:empty {
     display: none;
   }
 
-  .form-success {
+  /* ---------- Success ---------- */
+
+  .sim-success {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
-    border: 1px solid rgba(9, 104, 172, 0.18);
+    gap: 0.65rem;
+    border: 1px solid rgba(186, 225, 250, 0.24);
     border-radius: 1.4rem;
-    padding: clamp(1.4rem, 4vw, 2.35rem);
-    background:
-      radial-gradient(70% 70% at 100% 0%, rgba(186, 225, 250, 0.4), transparent 68%),
-      var(--color-bg-subtle);
+    padding: clamp(1.1rem, 2.6vw, 1.9rem);
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(186, 225, 250, 0.035));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .sim-success:focus {
     outline: none;
   }
 
-  .success-mark {
+  .sim-success__icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.55rem;
-    height: 2.55rem;
+    width: 2.6rem;
+    height: 2.6rem;
     border-radius: 50%;
-    background: var(--color-brand-blue);
+    background: linear-gradient(145deg, #1384d4, var(--color-brand-blue));
+    color: #ffffff;
+    box-shadow: 0 10px 24px -12px rgba(9, 104, 172, 0.9);
+  }
+
+  .sim-success__kicker {
+    margin: 0.1rem 0 0;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .sim-success__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
     color: #ffffff;
   }
 
-  .success-kicker {
-    margin: 0.2rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--color-brand-blue);
-  }
-
-  .success-title {
+  .sim-success__message {
+    max-width: 54ch;
     margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: rgba(224, 239, 250, 0.76);
   }
 
-  .success-message {
-    max-width: 52ch;
-    margin: 0;
-    font-size: 0.92rem;
-    line-height: 1.68;
-    color: var(--color-ink-muted);
+  .sim-summary--success {
+    width: 100%;
+    margin: 0.25rem 0 0;
+    border-color: rgba(186, 225, 250, 0.17);
+    background: rgba(4, 14, 21, 0.32);
+    font-size: 0.62rem;
   }
 
-  .success-actions {
+  .sim-success__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-top: 0.5rem;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    margin-top: 0.35rem;
   }
 
-  @keyframes diag-spin {
+  .sim-success__home {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(224, 239, 250, 0.75);
+    text-decoration: underline;
+    text-decoration-color: rgba(186, 225, 250, 0.32);
+    text-underline-offset: 4px;
+  }
+
+  .sim-success__home:hover {
+    color: #ffffff;
+  }
+
+  .sim-success__note {
+    max-width: 58ch;
+    margin: 0.2rem 0 0;
+    font-size: 0.66rem;
+    line-height: 1.55;
+    color: rgba(198, 223, 242, 0.58);
+  }
+
+  @keyframes sim-spin {
     to {
       transform: rotate(360deg);
     }
   }
 
   @media (min-width: 620px) {
-    .field-grid--two {
+    .sim-contact-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+  }
+
+  @media (min-width: 760px) {
+    .sim-console__head {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .sim-progress {
+      flex: none;
+      margin-top: 0.2rem;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .sim-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(1.1rem, 2vw, 1.6rem);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .sim-stage {
+      padding-top: 2.7rem;
+    }
+
+    .sim-float--two,
+    .sim-float--three {
+      display: none;
+    }
+
+    .sim-float--one {
+      top: 0;
+      right: 1rem;
+      left: auto;
+    }
+
+    .sim-stage__planet {
+      width: 5.5rem;
+      height: 5.5rem;
+      right: 4%;
+    }
+
+    .sim-stage__orbit {
+      width: 12rem;
+      height: 6rem;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .sim-console {
+      padding: 1rem;
+      border-radius: 1.5rem;
+    }
+
+    .sim-panel {
+      padding: 0.85rem;
+      border-radius: 1.2rem;
+    }
+
+    .sim-row {
+      padding: 0.68rem 0.62rem 0.7rem;
+    }
+
+    .sim-row__state {
+      display: none;
+    }
+
+    .sim-seg {
+      font-size: 0.62rem;
+      padding: 0.52rem 0.14rem;
+      gap: 0.2rem;
+    }
+
+    .sim-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .sim-submit {
+      width: 100%;
+    }
+
+    .sim-success__actions {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .sim-success__actions :global(.btn) {
+      width: 100%;
+    }
+
+    .sim-float--one {
+      right: 0.35rem;
+    }
+
+    .sim-float__card {
+      padding: 0.45rem 0.55rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sim-float__card {
+      animation: none;
     }
   }
 </style>

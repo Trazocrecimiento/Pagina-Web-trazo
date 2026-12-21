@@ -3,10 +3,42 @@ import Layout from "../layouts/Layout.astro";
 import PageIntro from "../components/layout/PageIntro.astro";
 import Button from "../components/ui/Button.astro";
 import Icon from "../components/ui/Icon.astro";
+import AppFrame from "../components/ui/AppFrame.astro";
 import FinalCta from "../components/home/FinalCta.astro";
 import { site } from "../data/site";
+import agendaImg from "../assets/app/app-agenda.webp";
+import crmImg from "../assets/app/app-crm.webp";
+import inboxImg from "../assets/app/app-inbox.webp";
+import dashboardImg from "../assets/app/app-dashboard.webp";
 
 const layers = site.systemLayers;
+
+const frames: Record<string, { src: typeof agendaImg; alt: string; label: string; caption: string }> = {
+  "captacion-conversion": {
+    src: agendaImg,
+    alt: "Agenda de citas de Trazo con servicios, estados y profesionales de demostración",
+    label: "Citas · Clínica Sonrisa",
+    caption: "Captación convertida en citas: agenda multi-sede con datos de demostración.",
+  },
+  "crm-agenda": {
+    src: crmImg,
+    alt: "Pipeline kanban del CRM de Trazo con negocios y responsables de demostración",
+    label: "CRM · Negocios",
+    caption: "Pipeline comercial y responsables trabajando sobre una sola memoria.",
+  },
+  "automatizacion-ia": {
+    src: inboxImg,
+    alt: "Bandeja omnicanal de Trazo con conversaciones y mensajes de demostración",
+    label: "Bandeja · Conversaciones",
+    caption: "Conversaciones y seguimiento centralizados en la app de demostración.",
+  },
+  "datos-analitica": {
+    src: dashboardImg,
+    alt: "Tablero comercial de Trazo con citas por estado y eventos de ingresos de demostración",
+    label: "Tablero comercial",
+    caption: "Indicadores del dataset de demostración · datos ficticios, no auditados.",
+  },
+};
 ---
 
 <Layout
@@ -43,63 +75,93 @@ const layers = site.systemLayers;
 
   <div class="system-stack">
     {
-      layers.map((layer, index) => (
-        <section
-          id={layer.id}
-          class:list={["system-layer", { "system-layer--soft": index % 2 === 1 }]}
-          aria-labelledby={`layer-title-${layer.id}`}
-        >
-          <div class="wrap system-layer__grid">
-            <div class="system-layer__intro" data-reveal>
-              <div class="system-layer__meta">
-                <span class="system-layer__icon">
-                  <Icon name={layer.icon} class="h-5 w-5" />
-                </span>
-                <span class="system-layer__index mono">{layer.index}</span>
-              </div>
-              <h2 id={`layer-title-${layer.id}`} class="type-h2 system-layer__name">
-                {layer.name}
-              </h2>
-              <p class="system-layer__summary">{layer.summary}</p>
-            </div>
-
-            <div class="system-layer__detail">
-              <div class="system-layer__block" data-reveal>
-                <h3 class="system-layer__label">El reto</h3>
-                <p class="system-layer__problem">{layer.problem}</p>
-              </div>
-
-              <div class="system-layer__block" data-reveal>
-                <h3 class="system-layer__label">Qué incluye</h3>
-                <ul class="system-layer__includes">
-                  {layer.includes.map((item) => (
-                    <li>
-                      <Icon name="check" class="h-4 w-4" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div class="system-layer__split">
-                <div class="system-layer__note" data-reveal>
-                  <h3 class="system-layer__label">Integración</h3>
-                  <p>{layer.integration}</p>
+      layers.map((layer, index) => {
+        const frame = frames[layer.id];
+        return (
+          <section
+            id={layer.id}
+            class:list={["system-layer", { "system-layer--soft": index % 2 === 1 }]}
+            aria-labelledby={`layer-title-${layer.id}`}
+          >
+            <div class="wrap system-layer__grid">
+              <div class="system-layer__intro" data-reveal>
+                <div class="system-layer__meta">
+                  <span class="system-layer__icon">
+                    <Icon name={layer.icon} class="h-5 w-5" />
+                  </span>
+                  <span class="system-layer__index mono">{layer.index}</span>
                 </div>
-                <div class="system-layer__note system-layer__note--outcome" data-reveal>
-                  <h3 class="system-layer__label">Resultado</h3>
-                  <p>{layer.outcome}</p>
+                <h2 id={`layer-title-${layer.id}`} class="type-h2 system-layer__name">
+                  {layer.name}
+                </h2>
+                <p class="system-layer__summary">{layer.summary}</p>
+
+                <div class="system-layer__visual">
+                  {frame ? (
+                    <AppFrame
+                      src={frame.src}
+                      alt={frame.alt}
+                      label={frame.label}
+                      caption={frame.caption}
+                      sizes="(min-width: 1024px) 480px, 90vw"
+                    />
+                  ) : (
+                    <div class="brand-board">
+                      <span class="brand-board__glow" aria-hidden="true" />
+                      <span class="brand-board__mark">
+                        <img src="/brand/trazo-simbolo.svg" alt="" width="42" height="42" />
+                      </span>
+                      <p class="brand-board__word">Trazo</p>
+                      <p class="brand-board__tag mono">Identidad · mensaje · recorrido</p>
+                      <div class="brand-board__swatches" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <a href="/diagnostico" class="link-arrow system-layer__cta">
-                Revisar esta capa en mi operación
-                <Icon name="arrow-right" class="h-4 w-4" />
-              </a>
+              <div class="system-layer__detail">
+                <div class="system-layer__block" data-reveal>
+                  <h3 class="system-layer__label">El reto</h3>
+                  <p class="system-layer__problem">{layer.problem}</p>
+                </div>
+
+                <div class="system-layer__block" data-reveal>
+                  <h3 class="system-layer__label">Qué incluye</h3>
+                  <ul class="system-layer__includes">
+                    {layer.includes.map((item) => (
+                      <li>
+                        <Icon name="check" class="h-4 w-4" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="system-layer__split">
+                  <div class="system-layer__note" data-reveal>
+                    <h3 class="system-layer__label">Integración</h3>
+                    <p>{layer.integration}</p>
+                  </div>
+                  <div class="system-layer__note system-layer__note--outcome" data-reveal>
+                    <h3 class="system-layer__label">Resultado</h3>
+                    <p>{layer.outcome}</p>
+                  </div>
+                </div>
+
+                <a href="/diagnostico" class="link-arrow system-layer__cta">
+                  Revisar esta capa en mi operación
+                  <Icon name="arrow-right" class="h-4 w-4" />
+                </a>
+              </div>
             </div>
-          </div>
-        </section>
-      ))
+          </section>
+        );
+      })
     }
   </div>
 
@@ -108,8 +170,10 @@ const layers = site.systemLayers;
 
 <style>
   .system-index {
-    border-bottom: 1px solid var(--hairline);
-    background: var(--color-bg);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.52);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
   }
 
   .system-index__list {
@@ -126,7 +190,7 @@ const layers = site.systemLayers;
     align-items: baseline;
     gap: 0.45rem;
     font-size: 0.8rem;
-    font-weight: 500;
+    font-weight: 550;
     color: var(--color-ink-muted);
     text-decoration: none;
     transition: color 0.2s ease;
@@ -142,13 +206,22 @@ const layers = site.systemLayers;
   }
 
   .system-layer {
-    padding-block: clamp(3.25rem, 6.5vw, 5.75rem);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: clamp(3.5rem, 6.5vw, 6rem);
     border-bottom: 1px solid var(--hairline);
-    background: var(--color-bg);
+    background:
+      radial-gradient(44% 46% at 96% 4%, rgba(186, 225, 250, 0.55), transparent 72%),
+      radial-gradient(40% 44% at 4% 96%, rgba(9, 104, 172, 0.09), transparent 72%),
+      linear-gradient(180deg, #f1f7fc 0%, #ebf4fb 52%, #f3f8fd 100%);
   }
 
   .system-layer--soft {
-    background: var(--color-bg-subtle);
+    background:
+      radial-gradient(42% 46% at 4% 6%, rgba(9, 104, 172, 0.13), transparent 72%),
+      radial-gradient(40% 44% at 96% 92%, rgba(186, 225, 250, 0.5), transparent 72%),
+      linear-gradient(180deg, #e9f3fb 0%, #eff7fd 100%);
   }
 
   .system-layer__grid {
@@ -160,7 +233,7 @@ const layers = site.systemLayers;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.1rem;
   }
 
   .system-layer__icon {
@@ -171,12 +244,13 @@ const layers = site.systemLayers;
     height: 2.55rem;
     border: 1px solid rgba(9, 104, 172, 0.14);
     border-radius: 0.85rem;
-    background: rgba(255, 255, 255, 0.8);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(186, 225, 250, 0.36));
     color: var(--color-brand-blue);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .system-layer__index {
-    font-size: 0.72rem;
+    font-size: 0.67rem;
     font-weight: 500;
     color: var(--color-ink-muted);
   }
@@ -189,24 +263,151 @@ const layers = site.systemLayers;
 
   .system-layer__summary {
     max-width: 36ch;
-    margin: 1.1rem 0 0;
-    font-size: 0.98rem;
+    margin: 1.05rem 0 0;
+    font-size: 0.96rem;
     line-height: 1.7;
     color: var(--color-ink-muted);
+  }
+
+  .system-layer__visual {
+    margin-top: clamp(1.5rem, 3vw, 2.15rem);
+  }
+
+  .brand-board {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    overflow: hidden;
+    min-height: 13.2rem;
+    border: 1px solid rgba(186, 225, 250, 0.25);
+    border-radius: 1.25rem;
+    padding: 1.35rem;
+    background:
+      radial-gradient(74% 80% at 92% 6%, rgba(186, 225, 250, 0.36), transparent 68%),
+      linear-gradient(145deg, #0e5f99 0%, #0a3d61 48%, #0a1c29 100%);
+    box-shadow:
+      0 28px 60px -30px rgba(4, 16, 26, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .brand-board::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(72% 76% at 50% 42%, #000 10%, transparent 82%);
+    -webkit-mask-image: radial-gradient(72% 76% at 50% 42%, #000 10%, transparent 82%);
+    pointer-events: none;
+  }
+
+  .brand-board__glow {
+    position: absolute;
+    right: -5rem;
+    bottom: -6rem;
+    width: 15rem;
+    height: 15rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.45), transparent 72%);
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  .brand-board__mark {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.8rem;
+    height: 3.8rem;
+    margin-bottom: 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 1.1rem;
+    background: rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .brand-board__word {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: #ffffff;
+  }
+
+  .brand-board__tag {
+    position: relative;
+    z-index: 1;
+    margin: 0.2rem 0 0;
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    color: rgba(226, 242, 253, 0.78);
+  }
+
+  .brand-board__swatches {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 0.42rem;
+    margin-top: auto;
+    padding-top: 1.2rem;
+  }
+
+  .brand-board__swatches span {
+    width: 1.4rem;
+    height: 1.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+  }
+
+  .brand-board__swatches span:nth-child(1) {
+    background: #ffffff;
+  }
+
+  .brand-board__swatches span:nth-child(2) {
+    background: var(--color-brand-sky);
+  }
+
+  .brand-board__swatches span:nth-child(3) {
+    background: var(--color-brand-blue);
+  }
+
+  .brand-board__swatches span:nth-child(4) {
+    background: var(--color-brand-red);
   }
 
   .system-layer__detail {
     display: flex;
     flex-direction: column;
-    gap: clamp(1.35rem, 2.8vw, 1.95rem);
+    gap: clamp(1.25rem, 2.6vw, 1.8rem);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    border-radius: 1.7rem;
+    padding: clamp(1.2rem, 2.5vw, 2rem);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.46));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 20px 50px -34px rgba(9, 104, 172, 0.34);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
   }
 
   .system-layer__label {
-    margin: 0 0 0.6rem;
+    margin: 0 0 0.58rem;
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.63rem;
     font-weight: 500;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-brand-blue);
   }
@@ -215,16 +416,16 @@ const layers = site.systemLayers;
     max-width: 56ch;
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+    font-size: clamp(1.12rem, 1.7vw, 1.32rem);
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.42;
     letter-spacing: -0.02em;
     color: var(--color-ink);
   }
 
   .system-layer__includes {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.58rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -234,7 +435,7 @@ const layers = site.systemLayers;
     display: flex;
     align-items: flex-start;
     gap: 0.55rem;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--color-ink-muted);
   }
@@ -246,33 +447,33 @@ const layers = site.systemLayers;
 
   .system-layer__split {
     display: grid;
-    gap: 1rem;
+    gap: 0.85rem;
   }
 
   .system-layer__note {
-    border: 1px solid var(--hairline);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 1rem;
-    padding: 1rem 1.1rem;
-    background: rgba(255, 255, 255, 0.68);
+    padding: 0.95rem 1rem;
+    background: rgba(255, 255, 255, 0.54);
   }
 
   .system-layer__note p {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: 0.83rem;
     line-height: 1.62;
     color: var(--color-ink-muted);
   }
 
   .system-layer__note--outcome {
     border-color: rgba(9, 104, 172, 0.16);
-    background: rgba(186, 225, 250, 0.2);
+    background: linear-gradient(145deg, rgba(186, 225, 250, 0.44), rgba(255, 255, 255, 0.5));
   }
 
   .system-layer__note--outcome p {
     font-family: var(--font-display);
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.42;
     color: var(--color-ink);
   }
 
@@ -288,14 +489,14 @@ const layers = site.systemLayers;
 
   @media (min-width: 1024px) {
     .system-layer__grid {
-      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-      gap: clamp(2.5rem, 6vw, 5.5rem);
+      grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+      gap: clamp(2.5rem, 5.5vw, 5rem);
       align-items: start;
     }
 
     .system-layer__intro {
       position: sticky;
-      top: calc(var(--nav-h) + 2.5rem);
+      top: calc(var(--nav-h) + 2.25rem);
     }
   }
 </style>

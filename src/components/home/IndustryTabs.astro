@@ -1,17 +1,59 @@
 ---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import { site } from "../../data/site";
 import Icon from "../ui/Icon.astro";
+import agendaImg from "../../assets/app/app-agenda.webp";
+import inboxImg from "../../assets/app/app-inbox.webp";
+import crmImg from "../../assets/app/app-crm.webp";
 
 const industries = site.industries;
+
+type IndustryId = (typeof industries)[number]["id"];
+
+const visuals: Record<
+  IndustryId,
+  { src: ImageMetadata; alt: string; label: string; tag: string }
+> = {
+  salud: {
+    src: agendaImg,
+    alt: "Agenda de citas de Trazo con servicios, estados y profesionales de demostración",
+    label: "Citas · Clínica Sonrisa",
+    tag: "Agenda multi-sede",
+  },
+  estetica: {
+    src: inboxImg,
+    alt: "Bandeja omnicanal de Trazo con conversaciones de WhatsApp de demostración",
+    label: "Bandeja · Conversaciones",
+    tag: "WhatsApp + seguimiento",
+  },
+  servicios: {
+    src: crmImg,
+    alt: "Pipeline kanban del CRM de Trazo con negocios de demostración",
+    label: "CRM · Pipeline comercial",
+    tag: "Oportunidades por etapa",
+  },
+};
 ---
 
 <section class="industries section-pad" aria-labelledby="industries-title">
+  <div class="industries__bg" aria-hidden="true">
+    <div class="industries__grid"></div>
+    <span class="industries__orb industries__orb--one" data-parallax="26"></span>
+    <span class="industries__orb industries__orb--two" data-parallax="-30"></span>
+  </div>
+
   <div class="wrap">
     <div class="industries__header" data-reveal>
-      <p class="industries__kicker">Sectores</p>
-      <h2 id="industries-title" class="type-h2 industries__title">
-        Un mismo sistema, adaptado a cómo trabaja tu sector.
-      </h2>
+      <div>
+        <p class="industries__kicker">
+          <span class="industries__kicker-dot" aria-hidden="true"></span>
+          Sectores
+        </p>
+        <h2 id="industries-title" class="type-h2 industries__title">
+          Un mismo sistema, adaptado a cómo trabaja tu sector.
+        </h2>
+      </div>
       <p class="type-lead industries__lead">
         No copiamos plantillas. Partimos de los retos reales de cada operación y diseñamos el
         recorrido que conecta captación, atención y continuidad.
@@ -41,73 +83,106 @@ const industries = site.industries;
 
       <div class="industry-panels">
         {
-          industries.map((industry, index) => (
-            <article
-              role="tabpanel"
-              id={`industry-panel-${industry.id}`}
-              aria-labelledby={`industry-tab-${industry.id}`}
-              class:list={["industry-panel", { "is-active": index === 0 }]}
-              data-panel={index}
-              tabindex="0"
-            >
-              <div class="industry-panel__intro">
-                <div>
-                  <p class="industry-panel__name">{industry.name}</p>
-                  <h3 class="type-h3 industry-panel__headline">{industry.headline}</h3>
-                </div>
-                <p class="industry-panel__description">{industry.description}</p>
-              </div>
+          industries.map((industry, index) => {
+            const visual = visuals[industry.id];
+            return (
+              <article
+                role="tabpanel"
+                id={`industry-panel-${industry.id}`}
+                aria-labelledby={`industry-tab-${industry.id}`}
+                class:list={["industry-panel", "glass-light", { "is-active": index === 0 }]}
+                data-panel={index}
+                tabindex="0"
+              >
+                <div class="industry-panel__grid">
+                  <div class="industry-panel__copy">
+                    <div class="industry-panel__intro">
+                      <p class="industry-panel__name">{industry.name}</p>
+                      <h3 class="type-h3 industry-panel__headline">{industry.headline}</h3>
+                      <p class="industry-panel__description">{industry.description}</p>
+                    </div>
 
-              <div class="industry-panel__grid">
-                <div class="industry-block">
-                  <h4 class="industry-block__heading">
-                    <span class="industry-block__dot industry-block__dot--red" aria-hidden="true"></span>
-                    Retos que frenan
-                  </h4>
-                  <ul class="industry-challenges">
-                    {industry.challenges.map((challenge) => (
-                      <li>{challenge}</li>
-                    ))}
-                  </ul>
-                </div>
+                    <div class="industry-panel__blocks">
+                      <div class="industry-block">
+                        <h4 class="industry-block__heading">
+                          <span class="industry-block__dot industry-block__dot--red" aria-hidden="true" />
+                          Retos que frenan
+                        </h4>
+                        <ul class="industry-challenges">
+                          {industry.challenges.map((challenge) => (
+                            <li>{challenge}</li>
+                          ))}
+                        </ul>
+                      </div>
 
-                <div class="industry-block industry-block--flow">
-                  <h4 class="industry-block__heading">
-                    <span class="industry-block__dot" aria-hidden="true"></span>
-                    Cómo lo ordena Trazo
-                  </h4>
-                  <ol class="industry-flow">
-                    {industry.flow.map((step, stepIndex) => (
-                      <li>
-                        <span class="mono">{String(stepIndex + 1).padStart(2, "0")}</span>
-                        <p>{step}</p>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
+                      <div class="industry-block industry-block--flow">
+                        <h4 class="industry-block__heading">
+                          <span class="industry-block__dot" aria-hidden="true" />
+                          Cómo lo ordena Trazo
+                        </h4>
+                        <ol class="industry-flow">
+                          {industry.flow.map((step, stepIndex) => (
+                            <li>
+                              <span class="mono">{String(stepIndex + 1).padStart(2, "0")}</span>
+                              <p>{step}</p>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
 
-              <div class="industry-panel__footer">
-                <div>
-                  <p class="industry-deliverables__label">Entregables típicos</p>
-                  <ul class="industry-deliverables">
-                    {industry.deliverables.map((item) => (
-                      <li>
-                        <Icon name="check" class="h-3.5 w-3.5" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <a href={`/industrias#${industry.id}`} class="link-arrow industry-panel__link">
-                  Ver enfoque del sector
-                  <Icon name="arrow-up-right" class="h-4 w-4" />
-                </a>
-              </div>
+                  <aside class="industry-panel__visual" aria-label={`Vista del sistema para ${industry.name}`}>
+                    <div class="industry-visual">
+                      <span class="industry-visual__halo" aria-hidden="true" />
+                      <div class="industry-visual__window">
+                        <div class="industry-visual__bar" aria-hidden="true">
+                          <span class="industry-visual__dots"><i></i><i></i><i></i></span>
+                          <span class="industry-visual__label mono">{visual.label}</span>
+                          <span class="industry-visual__tag mono">Demo</span>
+                        </div>
+                        <div class="industry-visual__screen">
+                          <Image
+                            src={visual.src}
+                            alt={visual.alt}
+                            widths={[480, 720, 1000]}
+                            sizes="(min-width: 1024px) 520px, 88vw"
+                            format="webp"
+                            quality={82}
+                            loading="lazy"
+                          />
+                          <span class="industry-visual__glare" aria-hidden="true"></span>
+                        </div>
+                      </div>
+                      <p class="industry-visual__caption">
+                        <span aria-hidden="true"></span>
+                        {visual.tag} · captura real con datos de demostración
+                      </p>
+                    </div>
 
-              {industry.note && <p class="industry-panel__note">{industry.note}</p>}
-            </article>
-          ))
+                    <div class="industry-deliverables-wrap">
+                      <p class="industry-deliverables__label">Entregables típicos</p>
+                      <ul class="industry-deliverables">
+                        {industry.deliverables.map((item) => (
+                          <li>
+                            <Icon name="check" class="h-3.5 w-3.5" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <a href={`/industrias#${industry.id}`} class="link-arrow industry-panel__link">
+                        Ver enfoque del sector
+                        <Icon name="arrow-up-right" class="h-4 w-4" />
+                      </a>
+
+                      {industry.note && <p class="industry-panel__note">{industry.note}</p>}
+                    </div>
+                  </aside>
+                </div>
+              </article>
+            );
+          })
         }
       </div>
     </div>
@@ -116,6 +191,9 @@ const industries = site.industries;
 
 <script>
   import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
 
   const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-tabs-root]"));
 
@@ -129,9 +207,12 @@ const industries = site.industries;
     root.classList.add("is-enhanced");
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let activeIndex = 0;
 
     const activate = (index: number, focusTab = false) => {
       const safeIndex = (index + tabs.length) % tabs.length;
+      activeIndex = safeIndex;
+
       tabs.forEach((tab, tabIndex) => {
         const active = tabIndex === safeIndex;
         tab.setAttribute("aria-selected", active ? "true" : "false");
@@ -163,6 +244,8 @@ const industries = site.industries;
           panel.classList.remove("is-active");
         }
       });
+
+      requestAnimationFrame(() => ScrollTrigger.refresh());
     };
 
     panels.forEach((panel, index) => {
@@ -194,36 +277,91 @@ const industries = site.industries;
         }
       });
     });
+
+    // Asegura que el primer panel quede activo tras la inicialización.
+    if (activeIndex !== 0) activate(0);
   }
 </script>
 
 <style>
   .industries {
-    background: var(--color-bg);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: linear-gradient(180deg, #f0f7fc 0%, #eaf4fb 48%, #f2f8fd 100%);
+  }
+
+  .industries__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(42% 40% at 94% 8%, rgba(186, 225, 250, 0.6), transparent 72%),
+      radial-gradient(38% 42% at 4% 72%, rgba(9, 104, 172, 0.1), transparent 72%);
+  }
+
+  .industries__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(9, 104, 172, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(9, 104, 172, 0.04) 1px, transparent 1px);
+    background-size: 90px 90px;
+    mask-image: radial-gradient(82% 75% at 50% 40%, #000 10%, transparent 80%);
+    -webkit-mask-image: radial-gradient(82% 75% at 50% 40%, #000 10%, transparent 80%);
+  }
+
+  .industries__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(10px);
+    will-change: transform;
+  }
+
+  .industries__orb--one {
+    top: -14rem;
+    right: -12rem;
+    width: 38rem;
+    height: 38rem;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.65), transparent 72%);
+  }
+
+  .industries__orb--two {
+    bottom: -16rem;
+    left: -14rem;
+    width: 36rem;
+    height: 36rem;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.16), transparent 72%);
   }
 
   .industries__header {
-    max-width: 48rem;
-    margin-bottom: clamp(1.8rem, 3.5vw, 2.75rem);
+    display: grid;
+    gap: 1.25rem;
+    align-items: end;
+    max-width: 74rem;
+    margin-bottom: clamp(2rem, 4.2vw, 3.25rem);
   }
 
   .industries__kicker {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     margin: 0 0 1rem;
     font-family: var(--font-mono);
-    font-size: 0.69rem;
+    font-size: 0.65rem;
     font-weight: 500;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-brand-blue);
   }
 
-  .industries__kicker::before {
-    content: "";
-    width: 1.3rem;
-    height: 1px;
-    background: currentColor;
+  .industries__kicker-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.12);
   }
 
   .industries__title {
@@ -231,50 +369,74 @@ const industries = site.industries;
   }
 
   .industries__lead {
-    max-width: 54ch;
-    margin-top: 1.15rem;
+    max-width: 50ch;
+    margin: 0;
+  }
+
+  .industry-tabs {
+    position: relative;
   }
 
   .industry-tabs__list {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1.1rem;
+    gap: 0.25rem;
+    max-width: 100%;
+    margin-bottom: 1.15rem;
+    border-radius: 1.4rem;
+    padding: 0.34rem;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 14px 34px -26px rgba(9, 104, 172, 0.4);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
   }
 
   .industry-tab {
     display: inline-flex;
     align-items: center;
-    gap: 0.48rem;
-    border: 1px solid var(--hairline-strong);
-    border-radius: 999px;
-    padding: 0.68rem 1rem;
+    gap: 0.44rem;
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    padding: 0.68rem 0.95rem;
     background: transparent;
     color: var(--color-ink-muted);
     font-family: var(--font-sans);
-    font-size: 0.84rem;
-    font-weight: 550;
+    font-size: 0.82rem;
+    font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
     transition:
-      background-color 0.25s ease,
-      border-color 0.25s ease,
-      color 0.25s ease;
+      background-color 0.24s var(--ease-out-soft),
+      border-color 0.24s var(--ease-out-soft),
+      color 0.24s ease,
+      box-shadow 0.24s var(--ease-out-soft);
   }
 
   .industry-tab:hover {
-    border-color: rgba(27, 37, 43, 0.26);
     color: var(--color-ink);
   }
 
   .industry-tab.is-active {
-    border-color: var(--color-ink);
-    background: var(--color-ink);
+    border-color: rgba(186, 225, 250, 0.4);
+    background: linear-gradient(135deg, #1180cf, var(--color-brand-blue) 64%, #075a94);
     color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 12px 26px -14px rgba(9, 104, 172, 0.75);
   }
 
   .industry-tab__index {
+    font-family: var(--font-mono);
     font-size: 0.62rem;
+    font-weight: 500;
+    color: var(--color-brand-blue);
+  }
+
+  .industry-tab.is-active .industry-tab__index {
+    color: var(--color-brand-sky);
   }
 
   .industry-panels {
@@ -284,12 +446,12 @@ const industries = site.industries;
 
   .industry-panel {
     overflow: hidden;
-    border: 1px solid var(--hairline);
-    border-radius: 1.75rem;
+    border-radius: 1.85rem;
+    padding: clamp(1.2rem, 2.8vw, 2.35rem);
     background:
-      radial-gradient(65% 85% at 100% 0%, rgba(186, 225, 250, 0.3), transparent 62%),
-      var(--color-bg-subtle);
-    padding: clamp(1.25rem, 3vw, 2.35rem);
+      radial-gradient(58% 64% at 100% 0%, rgba(186, 225, 250, 0.36), transparent 68%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.52));
+    color: var(--color-ink);
   }
 
   .industry-tabs:not(.is-enhanced) .industry-tabs__list {
@@ -300,68 +462,81 @@ const industries = site.industries;
     display: none;
   }
 
-  .industry-panel__intro {
+  .industry-panel__grid {
     display: grid;
-    gap: 0.7rem;
-    padding-bottom: clamp(1.25rem, 2.5vw, 1.85rem);
-    border-bottom: 1px solid var(--hairline);
+    gap: clamp(1.6rem, 3.5vw, 3rem);
+    align-items: start;
+  }
+
+  .industry-panel__copy {
+    min-width: 0;
+    max-width: 40rem;
+  }
+
+  .industry-panel__intro {
+    padding-bottom: clamp(1.15rem, 2.2vw, 1.6rem);
+    margin-bottom: clamp(1.15rem, 2.2vw, 1.6rem);
+    border-bottom: 1px solid rgba(27, 37, 43, 0.1);
   }
 
   .industry-panel__name {
-    margin: 0 0 0.42rem;
+    margin: 0 0 0.48rem;
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.61rem;
     font-weight: 500;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-brand-blue);
   }
 
   .industry-panel__headline {
-    max-width: 17ch;
+    max-width: 18ch;
+    font-size: clamp(1.55rem, 2.7vw, 2.35rem);
+    line-height: 1.08;
   }
 
   .industry-panel__description {
-    max-width: 46ch;
-    margin: 0;
-    font-size: 0.94rem;
-    line-height: 1.65;
+    max-width: 50ch;
+    margin: 0.8rem 0 0;
+    font-size: 0.91rem;
+    line-height: 1.68;
     color: var(--color-ink-muted);
   }
 
-  .industry-panel__grid {
+  .industry-panel__blocks {
     display: grid;
-    gap: 1.6rem;
-    padding-block: clamp(1.35rem, 2.8vw, 2rem);
+    gap: 1.55rem;
   }
 
   .industry-block__heading {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 1rem;
+    gap: 0.48rem;
+    margin: 0 0 0.85rem;
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.61rem;
     font-weight: 500;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-ink-muted);
   }
 
   .industry-block__dot {
-    width: 0.38rem;
-    height: 0.38rem;
+    width: 0.36rem;
+    height: 0.36rem;
     border-radius: 50%;
     background: var(--color-brand-blue);
+    box-shadow: 0 0 0 3px rgba(9, 104, 172, 0.12);
   }
 
   .industry-block__dot--red {
     background: var(--color-brand-red);
+    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.12);
   }
 
   .industry-challenges {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.62rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -370,8 +545,8 @@ const industries = site.industries;
   .industry-challenges li {
     position: relative;
     padding-left: 1rem;
-    font-size: 0.88rem;
-    line-height: 1.58;
+    font-size: 0.86rem;
+    line-height: 1.6;
     color: var(--color-ink-muted);
   }
 
@@ -379,16 +554,16 @@ const industries = site.industries;
     content: "";
     position: absolute;
     left: 0;
-    top: 0.62rem;
-    width: 0.32rem;
-    height: 0.32rem;
+    top: 0.6rem;
+    width: 0.28rem;
+    height: 0.28rem;
     border-radius: 50%;
-    background: rgba(238, 71, 81, 0.8);
+    background: rgba(238, 71, 81, 0.82);
   }
 
   .industry-flow {
     display: grid;
-    gap: 0.72rem;
+    gap: 0.68rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -397,36 +572,167 @@ const industries = site.industries;
   .industry-flow li {
     display: flex;
     align-items: flex-start;
-    gap: 0.65rem;
+    gap: 0.62rem;
   }
 
   .industry-flow .mono {
     flex: none;
-    margin-top: 0.1rem;
-    font-size: 0.62rem;
+    margin-top: 0.18rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
     color: var(--color-brand-blue);
   }
 
   .industry-flow p {
     margin: 0;
-    font-size: 0.88rem;
-    line-height: 1.55;
+    font-size: 0.86rem;
+    line-height: 1.58;
     color: var(--color-ink);
   }
 
-  .industry-panel__footer {
+  .industry-panel__visual {
+    position: relative;
+    min-width: 0;
+  }
+
+  .industry-visual {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .industry-visual__halo {
+    position: absolute;
+    inset: 2% -4% -6% -4%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.34), transparent 72%);
+    filter: blur(26px);
+    pointer-events: none;
+  }
+
+  .industry-visual__window {
+    overflow: hidden;
+    border: 1px solid rgba(186, 225, 250, 0.28);
+    border-radius: 1.15rem;
+    background: #0d1b24;
+    box-shadow:
+      0 30px 62px -32px rgba(4, 16, 26, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 0 48px -26px rgba(9, 104, 172, 0.55);
+    transform: perspective(1100px) rotateY(-2.2deg) rotateX(0.8deg);
+  }
+
+  .industry-visual__bar {
     display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    padding-top: clamp(1.15rem, 2.4vw, 1.65rem);
-    border-top: 1px solid var(--hairline);
+    align-items: center;
+    gap: 0.55rem;
+    height: 2rem;
+    padding-inline: 0.72rem;
+    border-bottom: 1px solid rgba(186, 225, 250, 0.1);
+    background: linear-gradient(180deg, rgba(24, 43, 55, 0.96), rgba(11, 25, 34, 0.96));
+  }
+
+  .industry-visual__dots {
+    display: inline-flex;
+    gap: 0.25rem;
+    flex: none;
+  }
+
+  .industry-visual__dots i {
+    width: 0.32rem;
+    height: 0.32rem;
+    border-radius: 50%;
+    background: rgba(186, 225, 250, 0.26);
+  }
+
+  .industry-visual__dots i:first-child {
+    background: rgba(238, 71, 81, 0.82);
+  }
+
+  .industry-visual__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.02em;
+    color: rgba(214, 234, 248, 0.68);
+  }
+
+  .industry-visual__tag {
+    flex: none;
+    border: 1px solid rgba(186, 225, 250, 0.18);
+    border-radius: 999px;
+    padding: 0.16rem 0.36rem;
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .industry-visual__screen {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .industry-visual__screen :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  .industry-visual__glare {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      116deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      transparent 26%,
+      transparent 78%,
+      rgba(186, 225, 250, 0.08) 100%
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .industry-visual__caption {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.42rem;
+    margin: 0.72rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .industry-visual__caption span {
+    width: 0.3rem;
+    height: 0.3rem;
+    margin-top: 0.32rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+  }
+
+  .industry-deliverables-wrap {
+    margin-top: 1.35rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(27, 37, 43, 0.1);
   }
 
   .industry-deliverables__label {
-    margin: 0 0 0.65rem;
+    margin: 0 0 0.62rem;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.05em;
+    font-size: 0.63rem;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-ink-muted);
   }
@@ -434,7 +740,7 @@ const industries = site.industries;
   .industry-deliverables {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 0.5rem;
+    gap: 0.36rem 0.42rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -443,56 +749,59 @@ const industries = site.industries;
   .industry-deliverables li {
     display: inline-flex;
     align-items: center;
-    gap: 0.32rem;
-    border: 1px solid var(--hairline);
+    gap: 0.3rem;
+    border: 1px solid rgba(9, 104, 172, 0.11);
     border-radius: 999px;
-    padding: 0.38rem 0.65rem;
-    background: rgba(255, 255, 255, 0.72);
-    font-size: 0.75rem;
-    line-height: 1.2;
+    padding: 0.34rem 0.58rem;
+    background: rgba(255, 255, 255, 0.66);
+    font-size: 0.7rem;
+    line-height: 1.25;
     color: var(--color-ink);
   }
 
-  .industry-deliverables li svg {
+  .industry-deliverables li :global(svg) {
     color: var(--color-brand-blue);
   }
 
   .industry-panel__link {
-    align-self: flex-start;
-    flex: none;
+    margin-top: 1rem;
   }
 
   .industry-panel__note {
-    margin: 1.15rem 0 0;
-    padding-top: 0.95rem;
-    border-top: 1px dashed var(--hairline-strong);
-    font-size: 0.78rem;
-    line-height: 1.55;
+    margin: 1.05rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px dashed rgba(27, 37, 43, 0.18);
+    font-size: 0.72rem;
+    line-height: 1.6;
     color: var(--color-ink-muted);
   }
 
-  @media (min-width: 860px) {
-    .industry-panel__intro {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-      align-items: end;
-      gap: 2rem;
-    }
-
-    .industry-panel__grid {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: clamp(2rem, 5vw, 4.5rem);
+  @media (min-width: 760px) {
+    .industry-panel__blocks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1.4rem, 3vw, 2.25rem);
     }
 
     .industry-block--flow {
-      border-left: 1px solid var(--hairline);
-      padding-left: 2rem;
+      padding-left: clamp(1.2rem, 2.4vw, 1.8rem);
+      border-left: 1px solid rgba(27, 37, 43, 0.1);
+    }
+  }
+
+  @media (min-width: 980px) {
+    .industries__header {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
     }
 
-    .industry-panel__footer {
-      flex-direction: row;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 2rem;
+    .industries__lead {
+      justify-self: end;
+      padding-bottom: 0.3rem;
+    }
+
+    .industry-panel__grid {
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: clamp(2rem, 4vw, 3.6rem);
     }
   }
 </style>

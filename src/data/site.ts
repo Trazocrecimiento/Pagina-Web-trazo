@@ -1,3 +1,5 @@
+import type { DiagnosticDimensionKey } from "../lib/frappe";
+
 export type IconName =
   | "brand"
   | "layers"
@@ -28,14 +30,6 @@ export type NavItem = {
   href: string;
 };
 
-export type NarrativeLayer = {
-  index: string;
-  id: string;
-  title: string;
-  description: string;
-  signals: string[];
-};
-
 export type BentoSystem = {
   id: string;
   index: string;
@@ -46,6 +40,7 @@ export type BentoSystem = {
   href: string;
   span: "7" | "5" | "4";
   tone: "white" | "soft" | "sky";
+  visual: "booking" | "reservation" | "crm" | "reactivation" | "analytics";
 };
 
 export type FlowStep = {
@@ -92,15 +87,64 @@ export type MethodStep = {
   output: string;
 };
 
-export type Metric = {
-  value: string;
-  label: string;
-  description: string;
-};
-
 export type DiagnosticGoal = {
   value: string;
   label: string;
+};
+
+export type StageWidgetTone = "blue" | "sky" | "red" | "white";
+
+export type StageWidget = {
+  value: string;
+  label: string;
+  icon: IconName;
+  tone: StageWidgetTone;
+  position: "top-left" | "top-right" | "bottom-left" | "bottom-right" | "mid-right";
+};
+
+export type ShowcaseStep = {
+  id: string;
+  index: string;
+  tab: string;
+  title: string;
+  description: string;
+  screenshot: "inbox" | "agenda" | "crm" | "dashboard";
+  kpis: Array<{
+    value: string;
+    label: string;
+    icon: IconName;
+    tone: StageWidgetTone;
+  }>;
+  signals: string[];
+};
+
+export type DemoMetric = {
+  value: number;
+  decimals: number;
+  prefix: string;
+  suffix: string;
+  label: string;
+  description: string;
+  icon: IconName;
+  tone: "blue" | "sky" | "red";
+};
+
+export type SimulatorDimension = {
+  id: DiagnosticDimensionKey;
+  title: string;
+  question: string;
+  icon: IconName;
+  weak: string;
+  recommendation: string;
+  goal: string;
+  priority: string;
+};
+
+export type SimulatorFloat = {
+  label: string;
+  value: string;
+  icon: IconName;
+  position: "one" | "two" | "three";
 };
 
 const env = import.meta.env;
@@ -171,11 +215,36 @@ export const site = {
     title: "De la improvisación a un sistema que crece.",
     titleLines: ["De la improvisación", "a un sistema", "que crece."],
     subtitle:
-      "Estrategia, marca, tecnología, automatización e IA diseñadas para clínicas, centros de estética y servicios especializados.",
+      "Conectamos captación, WhatsApp, agenda, CRM, automatización e IA en una sola operación. Tecnología de producto para clínicas, estética y servicios especializados.",
     primaryCta: { label: "Agendar diagnóstico", href: "/diagnostico" },
-    secondaryCta: { label: "Ver cómo funciona", href: "#sistema" },
-    mockupLabel:
-      "Representación del sistema Trazo: un lead entra por WhatsApp, la IA lo califica, se confirma una cita y se registra en analítica.",
+    secondaryCta: { label: "Ver el sistema en acción", href: "#sistema" },
+    stageLabel: "app.trazocrecimiento.digital/desk",
+    stagePhoneLabel: "Reserva en línea, vista móvil",
+    stageNote:
+      "Capturas reales de la app con datos de demostración. No corresponden a información de clientes reales.",
+    widgets: [
+      {
+        value: "16",
+        label: "citas en agenda",
+        icon: "calendar",
+        tone: "sky",
+        position: "top-right",
+      },
+      {
+        value: "5",
+        label: "conversaciones activas",
+        icon: "message",
+        tone: "blue",
+        position: "bottom-right",
+      },
+      {
+        value: "$4,13 M",
+        label: "COP en citas atendidas",
+        icon: "chart",
+        tone: "red",
+        position: "mid-right",
+      },
+    ] satisfies StageWidget[],
   },
   trust: {
     items: [
@@ -197,44 +266,98 @@ export const site = {
       },
     ],
   },
-  narrative: {
-    quote: "Crecer no es avanzar sin rumbo. Es trazar el camino correcto.",
+  demoData: {
+    label: "Datos de demostración",
+    source: "Entorno local de demostración · Clínica Sonrisa (datos ficticios)",
+    disclaimer:
+      "Estas cifras provienen del dataset de demostración usado para mostrar el producto. No representan clientes reales ni resultados auditados.",
+    appointmentsTotal: 16,
+    attended: 5,
+    confirmed: 4,
+    scheduled: 5,
+    noShow: 1,
+    cancelled: 1,
+    leads: 16,
+    deals: 8,
+    conversations: 5,
+    messages: 20,
+    revenueEvents: 22,
+    automationSuccess: 9,
+    services: 8,
+    locations: 2,
+    attendedRevenue: 4130000,
+    statusBars: [
+      { label: "Agendada", value: 5, tone: "blue" },
+      { label: "Atendida", value: 5, tone: "sky" },
+      { label: "Confirmada", value: 4, tone: "skySoft" },
+      { label: "No asistió", value: 1, tone: "muted" },
+      { label: "Cancelada", value: 1, tone: "red" },
+    ],
+  },
+  showcase: {
+    kicker: "El sistema en acción",
+    title: "Así se ve una operación que dejó de improvisar.",
     intro:
-      "Conectamos estrategia, marca, tecnología, automatización e IA para convertir oportunidades en resultados. No sumamos herramientas aisladas: diseñamos un sistema que responde, agenda y aprende.",
-    layers: [
+      "No es una suma de herramientas: es un recorrido continuo donde cada conversación, cita, oportunidad y dato alimenta el siguiente paso.",
+    note: "Recorrido ilustrativo sobre el entorno de demostración de Trazo (Clínica Sonrisa, datos ficticios).",
+    steps: [
       {
-        index: "01",
-        id: "estrategia",
-        title: "Estrategia y marca",
-        description:
-          "Antes de automatizar, definimos a dónde vamos y cómo queremos que nos elijan. La marca y la oferta ordenan cada punto de contacto.",
-        signals: ["Propuesta de valor", "Identidad aplicada", "Recorrido del cliente"],
-      },
-      {
-        index: "02",
         id: "captacion",
-        title: "Captación",
+        index: "01",
+        tab: "Captación y conversación",
+        title: "Capta y conversa sin perder el contexto.",
         description:
-          "Cada canal tiene un propósito. Diseñamos la presencia digital y los puntos de entrada para que el interés llegue ordenado y con contexto.",
-        signals: ["Sitio y landings", "Contenido y pauta", "Formularios y diagnóstico"],
+          "Los mensajes de WhatsApp, web y formularios llegan a una sola bandeja. La conversación conserva el historial, el interés y el siguiente paso.",
+        screenshot: "inbox",
+        kpis: [
+          { value: "5", label: "conversaciones activas", icon: "message", tone: "sky" },
+          { value: "20", label: "mensajes registrados", icon: "layers", tone: "blue" },
+        ],
+        signals: ["Bandeja omnicanal", "Canal WhatsApp", "Historial por contacto"],
       },
       {
+        id: "agenda",
+        index: "02",
+        tab: "Agenda y citas",
+        title: "La disponibilidad real se convierte en citas.",
+        description:
+          "Sedes, servicios, profesionales y reglas de horario trabajan juntos. La agenda evita cruces y hace visible cada estado: agendada, confirmada, atendida o cancelada.",
+        screenshot: "agenda",
+        kpis: [
+          { value: "16", label: "citas en agenda", icon: "calendar", tone: "sky" },
+          { value: "4", label: "confirmadas", icon: "check", tone: "blue" },
+        ],
+        signals: ["Multi-sede", "Reglas de disponibilidad", "Estados de cita"],
+      },
+      {
+        id: "crm",
         index: "03",
-        id: "automatizacion",
-        title: "Automatización e IA",
+        tab: "CRM y seguimiento",
+        title: "Cada oportunidad avanza en un solo pipeline.",
         description:
-          "La operación responde incluso cuando el equipo no puede. La IA sugiere, las reglas autorizan y las personas mantienen el control.",
-        signals: ["WhatsApp y correo conectados", "Agente IA con aprobación", "Citas y seguimiento"],
+          "Leads, contactos, organizaciones y negocios comparten una memoria comercial. El equipo sabe qué sigue, quién es responsable y en qué etapa está cada oportunidad.",
+        screenshot: "crm",
+        kpis: [
+          { value: "8", label: "negocios en pipeline", icon: "pipeline", tone: "sky" },
+          { value: "16", label: "leads registrados", icon: "target", tone: "blue" },
+        ],
+        signals: ["Pipeline comercial", "Responsables y tareas", "Historial unificado"],
       },
       {
+        id: "analitica",
         index: "04",
-        id: "datos",
-        title: "Datos y retención",
+        tab: "Datos y analítica",
+        title: "Los datos cierran el ciclo y guían la decisión.",
         description:
-          "Cada interacción deja una señal útil. El CRM, la agenda y la analítica convierten conversaciones en decisiones y relaciones que continúan.",
-        signals: ["CRM y pipeline", "Seguimiento y reactivación", "Analítica de conversión"],
+          "Citas, conversiones y eventos de ingresos se reflejan en tableros claros. El equipo revisa qué canal y qué acción producen valor real.",
+        screenshot: "dashboard",
+        kpis: [
+          { value: "$4,13 M", label: "COP en citas atendidas", icon: "chart", tone: "sky" },
+          { value: "22", label: "eventos de ingresos", icon: "sparkles", tone: "blue" },
+        ],
+        signals: ["Tablero comercial", "Eventos de ingresos", "Lectura por estado"],
       },
-    ] satisfies NarrativeLayer[],
+    ] satisfies ShowcaseStep[],
   },
   bento: {
     title: "Una arquitectura modular para todo el recorrido.",
@@ -256,6 +379,7 @@ export const site = {
         href: "/sistemas#estrategia-marca",
         span: "7",
         tone: "soft",
+        visual: "booking",
       },
       {
         id: "conversion-reservas",
@@ -268,6 +392,7 @@ export const site = {
         href: "/sistemas#captacion-conversion",
         span: "5",
         tone: "sky",
+        visual: "reservation",
       },
       {
         id: "crm-gestion",
@@ -280,6 +405,7 @@ export const site = {
         href: "/sistemas#crm-agenda",
         span: "4",
         tone: "white",
+        visual: "crm",
       },
       {
         id: "fidelizacion",
@@ -292,6 +418,7 @@ export const site = {
         href: "/sistemas#automatizacion-ia",
         span: "4",
         tone: "soft",
+        visual: "reactivation",
       },
       {
         id: "analitica",
@@ -304,6 +431,7 @@ export const site = {
         href: "/sistemas#datos-analitica",
         span: "4",
         tone: "white",
+        visual: "analytics",
       },
     ] satisfies BentoSystem[],
   },
@@ -466,34 +594,71 @@ export const site = {
     },
   ] satisfies Industry[],
   metrics: {
-    title: "Una arquitectura pensada para operar, no solo para presentarse.",
-    note: "Indicadores de arquitectura y enfoque. No son métricas de clientes ni promesas comerciales.",
+    kicker: "Datos en movimiento",
+    title: "Los datos ya están ahí. Trazo los convierte en decisiones.",
+    note: "Métricas del dataset de demostración · Clínica Sonrisa (datos ficticios).",
+    disclaimer:
+      "Cifras del entorno local de demostración de Trazo. No son resultados de clientes reales ni métricas auditadas.",
+    chart: {
+      title: "Citas por estado",
+      subtitle: "Dataset demo · 16 citas registradas",
+      max: 5,
+      bars: [
+        { label: "Agendada", value: 5, tone: "blue" },
+        { label: "Atendida", value: 5, tone: "sky" },
+        { label: "Confirmada", value: 4, tone: "skySoft" },
+        { label: "No asistió", value: 1, tone: "muted" },
+        { label: "Cancelada", value: 1, tone: "red" },
+      ],
+    },
     items: [
       {
-        value: "4",
-        label: "capas",
-        description:
-          "Estrategia, captación, operación y datos trabajando como una sola arquitectura.",
+        value: 16,
+        decimals: 0,
+        prefix: "",
+        suffix: "",
+        label: "citas en agenda",
+        description: "Agenda demo con 2 sedes, 8 servicios y 2 profesionales.",
+        icon: "calendar",
+        tone: "blue",
       },
       {
-        value: "3",
-        label: "sectores",
-        description:
-          "Salud, estética y servicios especializados; mismos principios, soluciones a medida.",
+        value: 5,
+        decimals: 0,
+        prefix: "",
+        suffix: "",
+        label: "citas atendidas",
+        description: "Atenciones registradas que generaron evento de ingresos.",
+        icon: "check",
+        tone: "sky",
       },
       {
-        value: "24/7",
-        label: "atención automatizada",
-        description:
-          "Reglas y agentes preparados para responder y ordenar oportunidades fuera de horario.",
+        value: 4.13,
+        decimals: 2,
+        prefix: "$",
+        suffix: " M",
+        label: "COP en citas atendidas",
+        description: "Suma de ingresos asociada a las citas atendidas del demo.",
+        icon: "chart",
+        tone: "sky",
       },
       {
-        value: "Modular",
-        label: "de servicio a producto",
-        description:
-          "Cada implementación se apoya en componentes reutilizables que evolucionan con el negocio.",
+        value: 9,
+        decimals: 0,
+        prefix: "",
+        suffix: "",
+        label: "automatizaciones exitosas",
+        description: "Ejecuciones correctas que generaron tareas de seguimiento.",
+        icon: "workflow",
+        tone: "blue",
       },
-    ] satisfies Metric[],
+    ] satisfies DemoMetric[],
+    capabilities: [
+      { value: "4", label: "capas integradas" },
+      { value: "3", label: "sectores base" },
+      { value: "24/7", label: "reglas y automatización" },
+      { value: "Modular", label: "de servicio a producto" },
+    ],
   },
   method: {
     title: "Método Trazo: cuatro pasos para pasar de la intención a la operación.",
@@ -632,9 +797,120 @@ export const site = {
     },
   ] satisfies SystemLayer[],
   diagnostic: {
-    title: "Cuéntanos dónde está tu operación hoy.",
+    title: "Mide tu ciclo comercial. Recibe una ruta clara.",
     description:
-      "Unas preguntas concretas nos permiten entender tu contexto y preparar una primera conversación útil. Sin compromiso y sin formularios interminables.",
+      "Simula cómo funciona hoy tu operación en cuatro etapas y recibe una lectura inicial con el siguiente paso sugerido. Sin compromiso y sin formularios interminables.",
+    slug: "diagnostico-crecimiento",
+    bookingPath: "/book/agenda-clinica",
+    simulator: {
+      kicker: "Simulador de crecimiento",
+      title: "Mide tu ciclo de cliente",
+      description:
+        "Ajusta cómo funciona hoy cada etapa de tu operación. El resultado y la prioridad sugerida se actualizan al instante.",
+      sectorLabel: "Tu negocio",
+      resultKicker: "Tu lectura inicial",
+      levels: [
+        { value: "No lo tengo", label: "No lo tengo", short: "Brecha", score: 0 },
+        { value: "A mano", label: "A mano", short: "Manual", score: 1 },
+        { value: "Automatizado", label: "Automatizado", short: "Conectado", score: 2 },
+      ],
+      defaults: {
+        sector: "Salud",
+        captar: "A mano",
+        convertir: "A mano",
+        gestionar: "A mano",
+        fidelizar: "No lo tengo",
+      },
+      dimensions: [
+        {
+          id: "captar",
+          title: "Captar",
+          question: "¿Cómo llegan hoy tus oportunidades?",
+          icon: "target",
+          weak: "Hoy dependes de que el cliente te encuentre o te escriba primero.",
+          recommendation:
+            "Conecta web, formularios y WhatsApp en una sola entrada con contexto y respuesta oportuna.",
+          goal: "Captar y convertir más oportunidades",
+          priority: "Prioridad en captación",
+        },
+        {
+          id: "convertir",
+          title: "Convertir",
+          question: "¿Qué pasa cuando alguien pregunta?",
+          icon: "message",
+          weak: "Las oportunidades se enfrían porque la respuesta y la calificación dependen de alguien disponible.",
+          recommendation:
+            "Automatiza la primera respuesta, ordena la calificación y propone el siguiente paso sin fricción.",
+          goal: "Automatizar WhatsApp y agenda",
+          priority: "Prioridad en conversión",
+        },
+        {
+          id: "gestionar",
+          title: "Gestionar",
+          question: "¿Dónde vive la información del cliente?",
+          icon: "pipeline",
+          weak: "La información se dispersa entre chats, agenda y hojas de cálculo.",
+          recommendation:
+            "Unifica CRM, agenda, tareas y seguimiento en una sola memoria comercial.",
+          goal: "Ordenar CRM y seguimiento",
+          priority: "Prioridad en gestión",
+        },
+        {
+          id: "fidelizar",
+          title: "Fidelizar",
+          question: "¿Qué pasa después de la cita o venta?",
+          icon: "loop",
+          weak: "Hoy se te escapan clientes que ya confían en ti.",
+          recommendation:
+            "Activa seguimiento post-servicio, recordatorios y reactivación respetando el tono de marca.",
+          goal: "Explorar IA para atención",
+          priority: "Prioridad en fidelización",
+        },
+      ] satisfies SimulatorDimension[],
+      sectors: [
+        { value: "Salud", label: "Salud y clínicas" },
+        { value: "Estética", label: "Estética y spas" },
+        { value: "Servicios especializados", label: "Servicios especializados" },
+        { value: "Otro", label: "Otro" },
+      ],
+      resultLevels: [
+        {
+          min: 0,
+          max: 2,
+          label: "Operación reactiva",
+          tone: "red",
+          summary:
+            "Hay mucho margen: ordenar y conectar las etapas críticas evita oportunidades perdidas.",
+        },
+        {
+          min: 3,
+          max: 5,
+          label: "Operación manual",
+          tone: "sky",
+          summary:
+            "El negocio ya funciona, pero depende del esfuerzo humano. Conectar las etapas es el siguiente salto.",
+        },
+        {
+          min: 6,
+          max: 8,
+          label: "Operación conectada",
+          tone: "blue",
+          summary:
+            "Buena base. El siguiente paso es unificar datos y sumar automatización e IA con reglas claras.",
+        },
+      ],
+      allAuto: {
+        priority: "Siguiente salto: escalar",
+        recommendation:
+          "Conecta analítica y agentes de IA con reglas claras para escalar sin perder control humano.",
+        goal: "Integrar datos y analítica",
+      },
+      floaters: [
+        { label: "Lead con contexto", value: "WhatsApp → CRM", icon: "message", position: "one" },
+        { label: "Cita confirmada", value: "09:15 · Sede Chapinero", icon: "calendar", position: "two" },
+        { label: "Seguimiento activo", value: "Post-cita · automático", icon: "loop", position: "three" },
+      ] satisfies SimulatorFloat[],
+    },
     steps: [
       {
         index: "01",

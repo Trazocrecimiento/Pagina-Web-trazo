@@ -3,10 +3,35 @@ import Layout from "../layouts/Layout.astro";
 import PageIntro from "../components/layout/PageIntro.astro";
 import Button from "../components/ui/Button.astro";
 import Icon from "../components/ui/Icon.astro";
+import AppFrame from "../components/ui/AppFrame.astro";
 import FinalCta from "../components/home/FinalCta.astro";
 import { site } from "../data/site";
+import agendaImg from "../assets/app/app-agenda.webp";
+import inboxImg from "../assets/app/app-inbox.webp";
+import crmImg from "../assets/app/app-crm.webp";
 
 const industries = site.industries;
+
+const frames: Record<string, { src: typeof agendaImg; alt: string; label: string; caption: string }> = {
+  salud: {
+    src: agendaImg,
+    alt: "Agenda de citas de Trazo con servicios, estados y profesionales de demostración",
+    label: "Citas · Clínica Sonrisa",
+    caption: "Agenda multi-sede con datos de demostración · captura real de la app.",
+  },
+  estetica: {
+    src: inboxImg,
+    alt: "Bandeja omnicanal de Trazo con conversaciones de WhatsApp de demostración",
+    label: "Bandeja · Conversaciones",
+    caption: "Conversaciones y seguimiento con datos de demostración · captura real de la app.",
+  },
+  servicios: {
+    src: crmImg,
+    alt: "Pipeline kanban del CRM de Trazo con negocios de demostración",
+    label: "CRM · Negocios",
+    caption: "Pipeline comercial con datos de demostración · captura real de la app.",
+  },
+};
 ---
 
 <Layout
@@ -71,32 +96,44 @@ const industries = site.industries;
               <p class="type-lead sector-section__desc">{industry.description}</p>
             </div>
 
-            <div class="sector-section__grid">
-              <div class="sector-block" data-reveal>
-                <h3 class="sector-block__label">
-                  <span class="sector-dot sector-dot--red" aria-hidden="true"></span>
-                  Retos típicos
-                </h3>
-                <ul class="sector-challenges">
-                  {industry.challenges.map((challenge) => (
-                    <li>{challenge}</li>
-                  ))}
-                </ul>
+            <div class="sector-section__body">
+              <div class="sector-section__visual" data-reveal>
+                <AppFrame
+                  src={frames[industry.id]?.src ?? agendaImg}
+                  alt={frames[industry.id]?.alt ?? ""}
+                  label={frames[industry.id]?.label ?? "Vista de la app"}
+                  caption={frames[industry.id]?.caption}
+                  sizes="(min-width: 960px) 480px, 90vw"
+                />
               </div>
 
-              <div class="sector-block" data-reveal>
-                <h3 class="sector-block__label">
-                  <span class="sector-dot" aria-hidden="true"></span>
-                  Flujo recomendado
-                </h3>
-                <ol class="sector-flow">
-                  {industry.flow.map((step, stepIndex) => (
-                    <li>
-                      <span class="mono">{String(stepIndex + 1).padStart(2, "0")}</span>
-                      <p>{step}</p>
-                    </li>
-                  ))}
-                </ol>
+              <div class="sector-section__grid">
+                <div class="sector-block" data-reveal>
+                  <h3 class="sector-block__label">
+                    <span class="sector-dot sector-dot--red" aria-hidden="true"></span>
+                    Retos típicos
+                  </h3>
+                  <ul class="sector-challenges">
+                    {industry.challenges.map((challenge) => (
+                      <li>{challenge}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="sector-block" data-reveal>
+                  <h3 class="sector-block__label">
+                    <span class="sector-dot" aria-hidden="true"></span>
+                    Flujo recomendado
+                  </h3>
+                  <ol class="sector-flow">
+                    {industry.flow.map((step, stepIndex) => (
+                      <li>
+                        <span class="mono">{String(stepIndex + 1).padStart(2, "0")}</span>
+                        <p>{step}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
             </div>
 
@@ -129,8 +166,10 @@ const industries = site.industries;
 
 <style>
   .sector-nav {
-    border-bottom: 1px solid var(--hairline);
-    background: var(--color-bg);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.52);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
   }
 
   .sector-nav__inner {
@@ -143,7 +182,7 @@ const industries = site.industries;
 
   .sector-nav__label {
     font-size: 0.64rem;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-ink-muted);
   }
@@ -159,7 +198,7 @@ const industries = site.industries;
     align-items: baseline;
     gap: 0.42rem;
     font-size: 0.82rem;
-    font-weight: 500;
+    font-weight: 550;
     color: var(--color-ink);
     text-decoration: none;
     transition: color 0.2s ease;
@@ -170,24 +209,33 @@ const industries = site.industries;
   }
 
   .sector-nav__links .mono {
-    font-size: 0.6rem;
+    font-size: 0.62rem;
     color: var(--color-brand-blue);
   }
 
   .sector-section {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     padding-block: clamp(3.5rem, 7vw, 6.25rem);
     border-bottom: 1px solid var(--hairline);
-    background: var(--color-bg);
+    background:
+      radial-gradient(44% 46% at 96% 4%, rgba(186, 225, 250, 0.58), transparent 72%),
+      radial-gradient(40% 42% at 4% 96%, rgba(9, 104, 172, 0.09), transparent 72%),
+      linear-gradient(180deg, #f1f7fc 0%, #ebf4fb 52%, #f3f8fd 100%);
   }
 
   .sector-section--soft {
-    background: var(--color-bg-subtle);
+    background:
+      radial-gradient(42% 46% at 4% 6%, rgba(9, 104, 172, 0.13), transparent 72%),
+      radial-gradient(40% 44% at 96% 92%, rgba(186, 225, 250, 0.52), transparent 72%),
+      linear-gradient(180deg, #e9f3fb 0%, #eff7fd 100%);
   }
 
   .sector-section__head {
     display: grid;
     gap: 1.1rem;
-    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.7rem);
   }
 
   .sector-section__kicker {
@@ -196,9 +244,9 @@ const industries = site.industries;
     gap: 0.55rem;
     margin: 0 0 0.95rem;
     font-family: var(--font-mono);
-    font-size: 0.67rem;
+    font-size: 0.64rem;
     font-weight: 500;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-brand-blue);
   }
@@ -217,45 +265,62 @@ const industries = site.industries;
     margin: 0;
   }
 
+  .sector-section__body {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    align-items: start;
+  }
+
+  .sector-section__visual {
+    min-width: 0;
+  }
+
   .sector-section__grid {
     display: grid;
-    gap: 1.25rem;
+    gap: 0.95rem;
   }
 
   .sector-block {
-    border: 1px solid var(--hairline);
+    border: 1px solid rgba(255, 255, 255, 0.88);
     border-radius: 1.4rem;
-    padding: clamp(1.2rem, 2.4vw, 1.8rem);
-    background: rgba(255, 255, 255, 0.76);
+    padding: clamp(1.15rem, 2.3vw, 1.65rem);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 20px 46px -34px rgba(9, 104, 172, 0.34);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
   }
 
   .sector-block__label {
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    margin: 0 0 1rem;
+    margin: 0 0 0.9rem;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.62rem;
     font-weight: 500;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-ink-muted);
   }
 
   .sector-dot {
-    width: 0.38rem;
-    height: 0.38rem;
+    width: 0.36rem;
+    height: 0.36rem;
     border-radius: 50%;
     background: var(--color-brand-blue);
+    box-shadow: 0 0 0 3px rgba(9, 104, 172, 0.12);
   }
 
   .sector-dot--red {
     background: var(--color-brand-red);
+    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.12);
   }
 
   .sector-challenges {
     display: grid;
-    gap: 0.7rem;
+    gap: 0.65rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -264,7 +329,7 @@ const industries = site.industries;
   .sector-challenges li {
     position: relative;
     padding-left: 1rem;
-    font-size: 0.9rem;
+    font-size: 0.87rem;
     line-height: 1.6;
     color: var(--color-ink-muted);
   }
@@ -273,16 +338,16 @@ const industries = site.industries;
     content: "";
     position: absolute;
     left: 0;
-    top: 0.64rem;
-    width: 0.32rem;
-    height: 0.32rem;
+    top: 0.62rem;
+    width: 0.3rem;
+    height: 0.3rem;
     border-radius: 50%;
     background: rgba(238, 71, 81, 0.85);
   }
 
   .sector-flow {
     display: grid;
-    gap: 0.85rem;
+    gap: 0.78rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -291,20 +356,20 @@ const industries = site.industries;
   .sector-flow li {
     display: flex;
     align-items: flex-start;
-    gap: 0.65rem;
+    gap: 0.62rem;
   }
 
   .sector-flow .mono {
     flex: none;
-    margin-top: 0.1rem;
-    font-size: 0.62rem;
+    margin-top: 0.16rem;
+    font-size: 0.6rem;
     color: var(--color-brand-blue);
   }
 
   .sector-flow p {
     margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.55;
+    font-size: 0.87rem;
+    line-height: 1.56;
     color: var(--color-ink);
   }
 
@@ -330,10 +395,10 @@ const industries = site.industries;
     display: inline-flex;
     align-items: center;
     gap: 0.32rem;
-    border: 1px solid var(--hairline);
+    border: 1px solid rgba(9, 104, 172, 0.13);
     border-radius: 999px;
     padding: 0.38rem 0.65rem;
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.68);
     font-size: 0.75rem;
     color: var(--color-ink);
   }
@@ -345,16 +410,9 @@ const industries = site.industries;
   .sector-section__note {
     max-width: 60ch;
     margin: 1.1rem 0 0;
-    font-size: 0.78rem;
+    font-size: 0.79rem;
     line-height: 1.6;
     color: var(--color-ink-muted);
-  }
-
-  @media (min-width: 760px) {
-    .sector-section__grid {
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-      gap: clamp(1.25rem, 2.6vw, 2rem);
-    }
   }
 
   @media (min-width: 900px) {
@@ -366,6 +424,11 @@ const industries = site.industries;
 
     .sector-section__desc {
       justify-self: end;
+    }
+
+    .sector-section__body {
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      gap: clamp(1.8rem, 3.5vw, 3.2rem);
     }
 
     .sector-section__footer {

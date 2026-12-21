@@ -1,57 +1,237 @@
 ---
+import { Image } from "astro:assets";
 import { site } from "../../data/site";
 import Icon from "../ui/Icon.astro";
+import bookingMobile from "../../assets/app/app-booking-mobile.webp";
+import crmImg from "../../assets/app/app-crm.webp";
+import dashboardImg from "../../assets/app/app-dashboard.webp";
+
+const { bento } = site;
 ---
 
-<section class="bento-section section-pad" aria-labelledby="bento-title">
+<section class="bento-section texture-noise" aria-labelledby="bento-title">
+  <div class="bento__bg" aria-hidden="true">
+    <div class="bento__grid-lines"></div>
+    <span class="bento__orb bento__orb--blue" data-parallax="26"></span>
+    <span class="bento__orb bento__orb--sky" data-parallax="-30"></span>
+  </div>
+
   <div class="wrap">
     <div class="bento-header">
-      <div>
-        <p class="bento-kicker">Arquitectura modular</p>
-        <h2 id="bento-title" class="type-h2 bento-title">{site.bento.title}</h2>
-        <p class="type-lead bento-intro">{site.bento.description}</p>
+      <div class="bento-header__main" data-reveal>
+        <p class="bento-kicker">
+          <span class="bento-kicker__dot" aria-hidden="true"></span>
+          Arquitectura modular
+        </p>
+        <h2 id="bento-title" class="type-h2 bento-title">{bento.title}</h2>
       </div>
-      <a href="/sistemas" class="link-arrow bento-all">
-        Ver la arquitectura completa
-        <Icon name="arrow-right" class="h-4 w-4" />
-      </a>
+      <div class="bento-header__aside" data-reveal>
+        <p class="bento-intro">{bento.description}</p>
+        <a href="/sistemas" class="link-arrow bento-all">
+          Ver la arquitectura completa
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
     </div>
 
     <div class="bento-grid">
       {
-        site.bento.items.map((item) => (
+        bento.items.map((item) => (
           <a
             href={item.href}
-            class:list={["bento-card", "spotlight", `tone-${item.tone}`]}
+            class:list={["bento-card", "glass-dark", "spotlight", `bento-card--${item.visual}`]}
             style={`--bento-span:${item.span}`}
             data-spotlight
             data-reveal
           >
-            <div class="bento-card__top">
-              <span class="bento-icon">
-                <Icon name={item.icon} class="h-5 w-5" />
-              </span>
-              <span class="bento-index mono">{item.index}</span>
+            <div class="bento-card__visual">
+              {item.visual === "booking" && (
+                <div class="visual-booking">
+                  <span class="visual-glow" aria-hidden="true" />
+                  <div class="mini-phone">
+                    <Image
+                      src={bookingMobile}
+                      alt="Reserva en línea en móvil con sede, servicio, profesional y horario de demostración"
+                      widths={[180, 260, 380]}
+                      sizes="(min-width: 1024px) 150px, 160px"
+                      format="webp"
+                      quality={82}
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mini-float mini-float--top glass-dark">
+                    <span class="mini-float__icon" aria-hidden="true">
+                      <Icon name="calendar" class="h-3.5 w-3.5" />
+                    </span>
+                    <span>
+                      <strong>Reserva en línea</strong>
+                      <span>Disponibilidad real · demo</span>
+                    </span>
+                  </div>
+                  <div class="mini-float mini-float--bottom glass-dark">
+                    <span class="mini-float__icon mini-float__icon--sky" aria-hidden="true">
+                      <Icon name="check" class="h-3.5 w-3.5" />
+                    </span>
+                    <span>
+                      <strong>Limpieza Dental</strong>
+                      <span>09:15 · Sede Chapinero</span>
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {item.visual === "reservation" && (
+                <div class="visual-reservation">
+                  <span class="visual-glow" aria-hidden="true" />
+                  <div class="mini-ui">
+                    <div class="mini-ui__head">
+                      <span class="mini-ui__brand">
+                        <i aria-hidden="true" />
+                        Clínica Sonrisa
+                      </span>
+                      <span class="mini-ui__status">En línea</span>
+                    </div>
+                    <div class="mini-ui__chips">
+                      <span>Sede Chapinero</span>
+                      <span>Limpieza Dental</span>
+                    </div>
+                    <div class="mini-ui__slots" aria-hidden="true">
+                      <span>08:00</span>
+                      <span class="is-selected">09:15</span>
+                      <span>10:30</span>
+                    </div>
+                    <div class="mini-ui__foot">
+                      <span class="mini-ui__confirmed">
+                        <Icon name="check" class="h-3 w-3" />
+                        Cita confirmada
+                      </span>
+                      <span class="mono">Demo</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {item.visual === "crm" && (
+                <div class="visual-browser">
+                  <span class="visual-glow" aria-hidden="true" />
+                  <div class="mini-browser">
+                    <div class="mini-browser__bar" aria-hidden="true">
+                      <span class="mini-browser__dots"><i /><i /><i /></span>
+                      <span class="mono">CRM · Negocios</span>
+                    </div>
+                    <div class="mini-browser__screen">
+                      <Image
+                        src={crmImg}
+                        alt="Pipeline kanban de negocios de demostración en el CRM de Trazo"
+                        widths={[360, 540, 760]}
+                        sizes="(min-width: 1024px) 340px, 86vw"
+                        format="webp"
+                        quality={82}
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+                  <div class="mini-float mini-float--crm glass-dark">
+                    <span class="mini-float__icon" aria-hidden="true">
+                      <Icon name="pipeline" class="h-3.5 w-3.5" />
+                    </span>
+                    <span>
+                      <strong>8 negocios</strong>
+                      <span>en pipeline · demo</span>
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {item.visual === "reactivation" && (
+                <div class="visual-flow">
+                  <span class="visual-glow" aria-hidden="true" />
+                  <svg class="mini-flow__lines" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+                    <path d="M160 90 C120 68 92 48 58 36" />
+                    <path d="M160 90 C200 68 228 48 262 36" />
+                    <path d="M160 90 C118 112 92 132 58 144" />
+                    <path d="M160 90 C202 112 228 132 262 144" />
+                  </svg>
+                  <span class="mini-flow__core" aria-hidden="true">
+                    <Icon name="sparkles" class="h-4 w-4" />
+                  </span>
+                  <div class="flow-node flow-node--tl glass-dark">
+                    <span class="flow-node__dot" aria-hidden="true" />
+                    Cita atendida
+                  </div>
+                  <div class="flow-node flow-node--tr glass-dark">
+                    <span class="flow-node__dot" aria-hidden="true" />
+                    Seguimiento
+                  </div>
+                  <div class="flow-node flow-node--bl glass-dark">
+                    <span class="flow-node__dot" aria-hidden="true" />
+                    Respuesta
+                  </div>
+                  <div class="flow-node flow-node--br glass-dark">
+                    <span class="flow-node__dot" aria-hidden="true" />
+                    Reactivación
+                  </div>
+                </div>
+              )}
+
+              {item.visual === "analytics" && (
+                <div class="visual-browser visual-browser--analytics">
+                  <span class="visual-glow" aria-hidden="true" />
+                  <div class="mini-browser">
+                    <div class="mini-browser__bar" aria-hidden="true">
+                      <span class="mini-browser__dots"><i /><i /><i /></span>
+                      <span class="mono">Tablero comercial</span>
+                    </div>
+                    <div class="mini-browser__screen mini-browser__screen--charts">
+                      <Image
+                        src={dashboardImg}
+                        alt="Tablero comercial de demostración con citas por estado y eventos de ingresos"
+                        widths={[360, 540, 760]}
+                        sizes="(min-width: 1024px) 340px, 86vw"
+                        format="webp"
+                        quality={82}
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+                  <div class="mini-float mini-float--analytics glass-dark">
+                    <span class="mini-float__icon mini-float__icon--sky" aria-hidden="true">
+                      <Icon name="chart" class="h-3.5 w-3.5" />
+                    </span>
+                    <span>
+                      <strong>16 citas</strong>
+                      <span>dataset demo</span>
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div class="bento-card__body">
+            <div class="bento-card__copy">
+              <div class="bento-card__meta">
+                <span class="bento-icon" aria-hidden="true">
+                  <Icon name={item.icon} class="h-5 w-5" />
+                </span>
+                <span class="bento-index mono" aria-hidden="true">{item.index}</span>
+              </div>
+
               <h3 class="bento-card__title">{item.title}</h3>
               <p class="bento-card__desc">{item.description}</p>
+
+              <ul class="bento-card__list">
+                {item.bullets.map((bullet) => (
+                  <li>
+                    <span class="bento-bullet" aria-hidden="true" />
+                    {bullet}
+                  </li>
+                ))}
+              </ul>
+
+              <span class="bento-card__link">
+                Explorar capa
+                <Icon name="arrow-up-right" class="h-4 w-4" />
+              </span>
             </div>
-
-            <ul class="bento-card__list">
-              {item.bullets.map((bullet) => (
-                <li>
-                  <span class="bento-bullet" aria-hidden="true"></span>
-                  {bullet}
-                </li>
-              ))}
-            </ul>
-
-            <span class="bento-card__link">
-              Explorar capa
-              <Icon name="arrow-up-right" class="h-4 w-4" />
-            </span>
           </a>
         ))
       }
@@ -62,164 +242,241 @@ import Icon from "../ui/Icon.astro";
 <style>
   .bento-section {
     position: relative;
-    background: var(--color-bg);
+    isolation: isolate;
+    overflow: clip;
+    background: #09141b;
+    color: #ffffff;
+    padding-block: clamp(4.5rem, 8.5vw, 8.25rem);
+    --focus-ring: var(--color-brand-sky);
+  }
+
+  .bento__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(48% 42% at 12% 8%, rgba(9, 104, 172, 0.34), transparent 72%),
+      radial-gradient(42% 46% at 92% 48%, rgba(186, 225, 250, 0.1), transparent 72%),
+      linear-gradient(180deg, #081219 0%, #0b1821 48%, #08131a 100%);
+  }
+
+  .bento__grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(186, 225, 250, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(186, 225, 250, 0.035) 1px, transparent 1px);
+    background-size: 88px 88px;
+    mask-image: radial-gradient(74% 66% at 50% 38%, #000 12%, transparent 80%);
+    -webkit-mask-image: radial-gradient(74% 66% at 50% 38%, #000 12%, transparent 80%);
+  }
+
+  .bento__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(10px);
+    will-change: transform;
+  }
+
+  .bento__orb--blue {
+    top: -16rem;
+    right: -10rem;
+    width: 40rem;
+    height: 40rem;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.48), transparent 72%);
+  }
+
+  .bento__orb--sky {
+    bottom: -18rem;
+    left: -12rem;
+    width: 38rem;
+    height: 38rem;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.16), transparent 72%);
   }
 
   .bento-header {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+    display: grid;
+    gap: 1.35rem;
+    align-items: end;
+    margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
   }
 
   .bento-kicker {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     margin: 0 0 1rem;
     font-family: var(--font-mono);
-    font-size: 0.69rem;
+    font-size: 0.65rem;
     font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--color-brand-blue);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
   }
 
-  .bento-kicker::before {
-    content: "";
-    width: 1.3rem;
-    height: 1px;
-    background: currentColor;
+  .bento-kicker__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.14);
   }
 
   .bento-title {
-    max-width: 17ch;
+    max-width: 18ch;
+    color: #ffffff;
+  }
+
+  .bento-header__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
   }
 
   .bento-intro {
-    max-width: 56ch;
-    margin-top: 1.15rem;
+    max-width: 49ch;
+    margin: 0;
+    font-size: clamp(0.96rem, 1.25vw, 1.06rem);
+    line-height: 1.7;
+    color: rgba(224, 239, 250, 0.7);
   }
 
   .bento-all {
-    flex: none;
-    align-self: flex-start;
-    margin-top: 0.15rem;
+    color: var(--color-brand-sky);
+  }
+
+  .bento-all:hover {
+    color: #ffffff;
   }
 
   .bento-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.9rem;
+    gap: 1rem;
   }
 
   .bento-card {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 15.5rem;
+    min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--hairline);
     border-radius: 1.65rem;
-    padding: clamp(1.25rem, 2.3vw, 1.8rem);
-    color: var(--color-ink);
+    color: #ffffff;
     text-decoration: none;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(186, 225, 250, 0.035));
     transition:
-      transform 0.3s var(--ease-out-soft),
-      box-shadow 0.3s var(--ease-out-soft),
-      border-color 0.3s ease;
+      transform 0.32s var(--ease-out-soft),
+      border-color 0.32s ease,
+      box-shadow 0.32s var(--ease-out-soft);
   }
 
   .bento-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(27, 37, 43, 0.11);
-    box-shadow: var(--shadow-soft);
+    border-color: rgba(186, 225, 250, 0.36);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 32px 70px -34px rgba(0, 0, 0, 0.85),
+      0 0 50px -26px rgba(9, 104, 172, 0.6);
   }
 
-  .tone-white {
-    background: #ffffff;
+  @media (hover: hover) and (pointer: fine) {
+    .bento-card:hover {
+      transform: translateY(-4px);
+    }
   }
 
-  .tone-soft {
-    background: var(--color-bg-subtle);
-  }
-
-  .tone-sky {
+  .bento-card__visual {
+    position: relative;
+    min-height: 13.2rem;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(186, 225, 250, 0.09);
     background:
-      radial-gradient(70% 85% at 100% 0%, rgba(186, 225, 250, 0.72), transparent 70%),
-      #ffffff;
+      radial-gradient(65% 78% at 50% 44%, rgba(9, 104, 172, 0.24), transparent 72%),
+      linear-gradient(180deg, rgba(186, 225, 250, 0.055), transparent 100%);
   }
 
-  .bento-card__top {
+  .bento-card__copy {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.1rem clamp(1.15rem, 2vw, 1.55rem) 1.35rem;
+  }
+
+  .bento-card__meta {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1.4rem;
+    margin-bottom: 0.95rem;
   }
 
   .bento-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.55rem;
-    height: 2.55rem;
-    border: 1px solid rgba(9, 104, 172, 0.13);
-    border-radius: 0.9rem;
-    background: rgba(255, 255, 255, 0.8);
-    color: var(--color-brand-blue);
-    box-shadow: 0 10px 24px -22px rgba(27, 37, 43, 0.45);
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid rgba(186, 225, 250, 0.16);
+    border-radius: 0.82rem;
+    background: rgba(186, 225, 250, 0.1);
+    color: var(--color-brand-sky);
   }
 
   .bento-index {
-    font-size: 0.67rem;
-    color: var(--color-ink-muted);
-  }
-
-  .bento-card__body {
-    max-width: 35rem;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    color: rgba(186, 225, 250, 0.52);
   }
 
   .bento-card__title {
+    max-width: 23ch;
+    color: #ffffff;
     font-family: var(--font-display);
-    font-size: clamp(1.35rem, 2vw, 1.72rem);
+    font-size: clamp(1.25rem, 1.7vw, 1.5rem);
     font-weight: 650;
-    line-height: 1.15;
+    line-height: 1.17;
     letter-spacing: -0.03em;
-    color: var(--color-ink);
   }
 
   .bento-card__desc {
-    margin: 0.65rem 0 0;
     max-width: 46ch;
-    font-size: 0.9rem;
+    margin: 0.58rem 0 0;
+    font-size: 0.84rem;
     line-height: 1.65;
-    color: var(--color-ink-muted);
+    color: rgba(224, 239, 250, 0.7);
   }
 
   .bento-card__list {
-    display: grid;
-    gap: 0.42rem;
-    margin: 1.15rem 0 1.45rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.34rem 0.55rem;
+    margin: 0.9rem 0 1.15rem;
     padding: 0;
     list-style: none;
   }
 
   .bento-card__list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: var(--color-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    border: 1px solid rgba(186, 225, 250, 0.11);
+    border-radius: 999px;
+    padding: 0.28rem 0.52rem;
+    background: rgba(255, 255, 255, 0.035);
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    line-height: 1.3;
+    color: rgba(214, 232, 246, 0.74);
   }
 
   .bento-bullet {
-    width: 0.32rem;
-    height: 0.32rem;
-    margin-top: 0.42rem;
+    width: 0.26rem;
+    height: 0.26rem;
     flex: none;
     border-radius: 50%;
-    background: var(--color-brand-blue);
+    background: var(--color-brand-sky);
   }
 
   .bento-card__link {
@@ -227,9 +484,9 @@ import Icon from "../ui/Icon.astro";
     align-items: center;
     gap: 0.35rem;
     margin-top: auto;
-    font-size: 0.77rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--color-brand-blue);
+    color: var(--color-brand-sky);
   }
 
   .bento-card__link svg {
@@ -240,38 +497,480 @@ import Icon from "../ui/Icon.astro";
     transform: translate(2px, -2px);
   }
 
-  @media (min-width: 700px) {
+  /* ---------- Visual wells ---------- */
+
+  .visual-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 82%;
+    height: 80%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.5), transparent 72%);
+    filter: blur(22px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .mini-phone {
+    position: absolute;
+    left: 18%;
+    top: 0.95rem;
+    z-index: 2;
+    width: 8.3rem;
+    aspect-ratio: 390 / 520;
+    padding: 0.24rem;
+    border: 1px solid rgba(186, 225, 250, 0.36);
+    border-radius: 1.35rem;
+    background: linear-gradient(145deg, #3e5a6b 0%, #0b151d 45%, #1a303e 100%);
+    box-shadow:
+      0 26px 48px -20px rgba(0, 0, 0, 0.86),
+      inset 0 1px 1px rgba(255, 255, 255, 0.34),
+      0 0 34px -12px rgba(9, 104, 172, 0.55);
+    transform: rotate(-4deg);
+  }
+
+  .mini-phone::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    z-index: 2;
+    width: 34%;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: #081118;
+    transform: translateX(-50%);
+  }
+
+  .mini-phone :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 52%;
+    border-radius: 1.12rem;
+  }
+
+  .mini-float {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    max-width: 11.5rem;
+    border: 1px solid rgba(186, 225, 250, 0.25);
+    border-radius: 0.9rem;
+    padding: 0.55rem 0.65rem;
+    background: linear-gradient(135deg, rgba(7, 21, 31, 0.91), rgba(10, 34, 51, 0.78));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 16px 32px -16px rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
+    backdrop-filter: blur(16px) saturate(155%);
+    font-size: 0.62rem;
+    line-height: 1.35;
+    color: rgba(224, 239, 250, 0.78);
+  }
+
+  .mini-float strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .mini-float__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    border: 1px solid rgba(186, 225, 250, 0.14);
+    border-radius: 0.58rem;
+    background: rgba(9, 104, 172, 0.42);
+    color: var(--color-brand-sky);
+  }
+
+  .mini-float__icon--sky {
+    background: rgba(186, 225, 250, 0.13);
+  }
+
+  .mini-float--top {
+    top: 1.35rem;
+    right: 7%;
+  }
+
+  .mini-float--bottom {
+    right: 4%;
+    bottom: 1.35rem;
+  }
+
+  .visual-reservation {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.15rem;
+  }
+
+  .mini-ui {
+    position: relative;
+    z-index: 2;
+    width: min(90%, 19.5rem);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 1.05rem;
+    padding: 0.8rem 0.85rem 0.75rem;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.97), rgba(232, 244, 253, 0.93));
+    color: var(--color-ink);
+    box-shadow:
+      0 26px 50px -24px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 #ffffff;
+    transform: rotate(1.4deg);
+  }
+
+  .mini-ui__head,
+  .mini-ui__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .mini-ui__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    font-family: var(--font-display);
+    font-size: 0.73rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .mini-ui__brand i {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 0.2rem;
+    background: linear-gradient(145deg, #1283d2, var(--color-brand-blue));
+  }
+
+  .mini-ui__status {
+    border-radius: 999px;
+    padding: 0.18rem 0.42rem;
+    background: rgba(9, 104, 172, 0.1);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    color: var(--color-brand-blue);
+  }
+
+  .mini-ui__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.65rem;
+  }
+
+  .mini-ui__chips span {
+    border: 1px solid rgba(9, 104, 172, 0.12);
+    border-radius: 0.48rem;
+    padding: 0.28rem 0.44rem;
+    background: #ffffff;
+    font-size: 0.62rem;
+    line-height: 1.2;
+    color: #33414b;
+  }
+
+  .mini-ui__slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.34rem;
+    margin-top: 0.42rem;
+  }
+
+  .mini-ui__slots span {
+    border: 1px solid rgba(9, 104, 172, 0.14);
+    border-radius: 0.48rem;
+    padding: 0.34rem 0.2rem;
+    background: #ffffff;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    color: #3d4a54;
+  }
+
+  .mini-ui__slots span.is-selected {
+    border-color: rgba(9, 104, 172, 0.85);
+    background: var(--color-brand-blue);
+    color: #ffffff;
+    box-shadow: 0 6px 14px -8px rgba(9, 104, 172, 0.9);
+  }
+
+  .mini-ui__foot {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid rgba(9, 104, 172, 0.12);
+  }
+
+  .mini-ui__confirmed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: #0b5d9a;
+  }
+
+  .mini-ui__foot .mono {
+    font-size: 0.54rem;
+    color: #64727d;
+  }
+
+  .visual-browser {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1.1rem 0.85rem;
+  }
+
+  .mini-browser {
+    position: relative;
+    z-index: 2;
+    width: 92%;
+    overflow: hidden;
+    border: 1px solid rgba(186, 225, 250, 0.24);
+    border-radius: 0.9rem;
+    background: #0e1c25;
+    box-shadow:
+      0 24px 46px -22px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transform: perspective(900px) rotateY(-5deg) rotateX(1.5deg);
+    transition: transform 0.4s var(--ease-out-soft);
+  }
+
+  .bento-card:hover .mini-browser {
+    transform: perspective(900px) rotateY(-1.5deg) rotateX(0deg) translateY(-2px);
+  }
+
+  .mini-browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 1.65rem;
+    padding-inline: 0.55rem;
+    border-bottom: 1px solid rgba(186, 225, 250, 0.1);
+    background: linear-gradient(180deg, rgba(25, 45, 58, 0.95), rgba(11, 25, 34, 0.95));
+  }
+
+  .mini-browser__dots {
+    display: inline-flex;
+    gap: 0.22rem;
+  }
+
+  .mini-browser__dots i {
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: rgba(186, 225, 250, 0.28);
+  }
+
+  .mini-browser__dots i:first-child {
+    background: rgba(238, 71, 81, 0.82);
+  }
+
+  .mini-browser__bar .mono {
+    margin-left: auto;
+    font-size: 0.54rem;
+    letter-spacing: 0.03em;
+    color: rgba(211, 232, 246, 0.62);
+  }
+
+  .mini-browser__screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .mini-browser__screen :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  .mini-browser__screen--charts :global(img) {
+    object-position: 10% 20%;
+  }
+
+  .mini-float--crm {
+    right: 0.55rem;
+    bottom: 0.55rem;
+    max-width: 8.8rem;
+    padding: 0.48rem 0.55rem;
+  }
+
+  .mini-float--analytics {
+    left: 0.55rem;
+    bottom: 0.55rem;
+    max-width: 8.8rem;
+    padding: 0.48rem 0.55rem;
+  }
+
+  .visual-flow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .mini-flow__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem 1.2rem 1.3rem;
+  }
+
+  .mini-flow__lines path {
+    stroke: rgba(186, 225, 250, 0.38);
+    stroke-width: 1.1;
+    stroke-dasharray: 4 6;
+    animation: flow-dash 5s linear infinite;
+  }
+
+  .mini-flow__lines path:nth-child(2) {
+    animation-delay: -1.2s;
+  }
+
+  .mini-flow__lines path:nth-child(3) {
+    animation-delay: -2.4s;
+  }
+
+  .mini-flow__lines path:nth-child(4) {
+    animation-delay: -3.4s;
+  }
+
+  .mini-flow__core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.55rem;
+    height: 2.55rem;
+    border: 1px solid rgba(186, 225, 250, 0.45);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #1c8edb, #07558f);
+    color: #ffffff;
+    box-shadow:
+      0 0 0 7px rgba(9, 104, 172, 0.14),
+      0 0 30px rgba(9, 104, 172, 0.7);
+    transform: translate(-50%, -50%);
+  }
+
+  .flow-node {
+    position: absolute;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    border-radius: 0.68rem;
+    padding: 0.42rem 0.52rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    line-height: 1.2;
+    color: rgba(234, 246, 255, 0.88);
+    white-space: nowrap;
+  }
+
+  .flow-node__dot {
+    width: 0.34rem;
+    height: 0.34rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-brand-sky);
+    box-shadow: 0 0 0 3px rgba(186, 225, 250, 0.12);
+  }
+
+  .flow-node--tl {
+    top: 1.2rem;
+    left: 1.05rem;
+  }
+
+  .flow-node--tr {
+    top: 1.2rem;
+    right: 1.05rem;
+  }
+
+  .flow-node--bl {
+    bottom: 1.2rem;
+    left: 1.05rem;
+  }
+
+  .flow-node--br {
+    right: 1.05rem;
+    bottom: 1.2rem;
+  }
+
+  @keyframes flow-dash {
+    to {
+      stroke-dashoffset: -40;
+    }
+  }
+
+  @media (min-width: 760px) {
     .bento-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .bento-header {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
     }
 
-    .bento-card:last-child {
-      grid-column: 1 / -1;
+    .bento-header__aside {
+      justify-self: end;
+      padding-bottom: 0.3rem;
     }
   }
 
   @media (min-width: 1024px) {
-    .bento-header {
-      flex-direction: row;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 2rem;
-    }
-
-    .bento-all {
-      margin-bottom: 0.35rem;
-    }
-
     .bento-grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 1.1rem;
+      gap: 1.05rem;
     }
 
-    .bento-card,
-    .bento-card:last-child {
+    .bento-card {
       grid-column: span var(--bento-span, 4);
-      min-height: 17.25rem;
+    }
+
+    .bento-card--booking .bento-card__visual,
+    .bento-card--reservation .bento-card__visual {
+      min-height: 14rem;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .bento-card--analytics {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mini-flow__lines path {
+      animation: none;
     }
   }
 </style>

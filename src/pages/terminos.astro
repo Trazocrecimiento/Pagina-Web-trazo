@@ -199,4 +199,40 @@ const updated = "Diciembre de 2026";
       gap: clamp(2.5rem, 6vw, 5rem);
     }
   }
+
+  /* ---------- Refresh: atmospheric legal surface ---------- */
+
+  .legal-section {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      radial-gradient(42% 38% at 96% 4%, rgba(186, 225, 250, 0.54), transparent 72%),
+      radial-gradient(38% 40% at 4% 92%, rgba(9, 104, 172, 0.08), transparent 72%),
+      linear-gradient(180deg, #f1f7fc 0%, #ebf4fb 52%, #f3f8fd 100%);
+  }
+
+  .legal-copy {
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 1.65rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.55));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.94),
+      0 26px 60px -42px rgba(9, 104, 172, 0.36);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .legal-aside__card {
+    border-color: rgba(255, 255, 255, 0.88);
+    background:
+      radial-gradient(70% 64% at 100% 0%, rgba(186, 225, 250, 0.34), transparent 72%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.52));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 22px 50px -34px rgba(9, 104, 172, 0.34);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
 </style>

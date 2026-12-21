@@ -1,64 +1,187 @@
 ---
 import { getCollection } from "astro:content";
 import { site } from "../../data/site";
-import Badge from "../ui/Badge.astro";
 import Icon from "../ui/Icon.astro";
 
 const casos = (await getCollection("casos"))
   .sort((a, b) => a.data.orden - b.data.orden)
   .slice(0, 2);
+
+const { metrics } = site;
+const chart = metrics.chart;
+
+const formatterFor = (decimals: number) =>
+  new Intl.NumberFormat("es-CO", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
 ---
 
-<section class="pillars section-pad" aria-labelledby="pillars-title">
+<section class="metrics texture-noise section-pad" aria-labelledby="pillars-title">
+  <div class="metrics__bg" aria-hidden="true">
+    <div class="metrics__grid-lines"></div>
+    <span class="metrics__orb metrics__orb--one" data-parallax="28"></span>
+    <span class="metrics__orb metrics__orb--two" data-parallax="-32"></span>
+  </div>
+
   <div class="wrap">
-    <div class="pillars__head" data-reveal>
-      <h2 id="pillars-title" class="type-h2 pillars__title">{site.metrics.title}</h2>
-      <p class="pillars__note">{site.metrics.note}</p>
+    <div class="metrics__head">
+      <div data-reveal>
+        <p class="metrics__kicker">
+          <span class="metrics__kicker-dot" aria-hidden="true"></span>
+          {metrics.kicker}
+        </p>
+        <h2 id="pillars-title" class="type-h2 metrics__title">{metrics.title}</h2>
+      </div>
+      <div class="metrics__head-aside" data-reveal>
+        <p class="metrics__note">{metrics.note}</p>
+        <span class="metrics__data-badge glass-dark">
+          <span aria-hidden="true"></span>
+          Dataset de demostración
+        </span>
+      </div>
     </div>
 
-    <div class="pillars__grid">
+    <div class="metrics__grid">
+      <div class="metrics-chart glass-dark" data-reveal>
+        <div class="metrics-chart__head">
+          <div>
+            <p class="metrics-chart__title">{chart.title}</p>
+            <p class="metrics-chart__subtitle mono">{chart.subtitle}</p>
+          </div>
+          <span class="metrics-chart__badge mono">Demo</span>
+        </div>
+
+        <div
+          class="metrics-chart__bars"
+          role="img"
+          aria-label={`Citas del dataset de demostración por estado: ${chart.bars
+            .map((bar) => `${bar.value} ${bar.label.toLowerCase()}`)
+            .join(", ")}.`}
+          data-bar-chart
+        >
+          {
+            chart.bars.map((bar) => (
+              <div class="bar">
+                <div class="bar__plot">
+                  <div
+                    class:list={["bar__fill", `bar__fill--${bar.tone}`]}
+                    style={`--bar-value:${Math.max(6, (bar.value / chart.max) * 100)}%`}
+                    data-bar
+                  />
+                </div>
+                <div class="bar__meta">
+                  <span class="bar__label">{bar.label}</span>
+                  <span class="bar__count tabular">{bar.value}</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="metrics-chart__foot">
+          <span class="mono">16 citas registradas</span>
+          <span class="metrics-chart__foot-dot" aria-hidden="true"></span>
+          <span class="mono">5 atendidas</span>
+          <span class="metrics-chart__foot-dot" aria-hidden="true"></span>
+          <span class="mono">4,13 M COP en citas atendidas</span>
+        </div>
+      </div>
+
+      <div class="metrics__cards">
+        {
+          metrics.items.map((metric) => (
+            <article class="metric-card glass-dark spotlight" data-spotlight data-reveal>
+              <div class="metric-card__top">
+                <span class="metric-card__icon" aria-hidden="true">
+                  <Icon name={metric.icon} class="h-4 w-4" />
+                </span>
+                <span class="metric-card__tag mono">Demo</span>
+              </div>
+              <p class="metric-card__value tabular">
+                {metric.prefix && <span class="metric-card__prefix">{metric.prefix}</span>}
+                <span
+                  data-count={metric.value}
+                  data-decimals={metric.decimals}
+                >{formatterFor(metric.decimals).format(metric.value)}</span>
+                {metric.suffix && <span class="metric-card__suffix">{metric.suffix}</span>}
+              </p>
+              <p class="metric-card__label">{metric.label}</p>
+              <p class="metric-card__desc">{metric.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <p class="metrics__disclaimer mono">
+      <span aria-hidden="true"></span>
+      {metrics.disclaimer}
+    </p>
+
+    <div class="metrics__capabilities" aria-label="Capacidades de la arquitectura Trazo">
       {
-        site.metrics.items.map((metric) => (
-          <div class="metric" data-reveal>
-            <p class="metric__value tabular">{metric.value}</p>
-            <p class="metric__label">{metric.label}</p>
-            <p class="metric__desc">{metric.description}</p>
+        metrics.capabilities.map((capability) => (
+          <div class="capability glass-dark">
+            <strong class="tabular">{capability.value}</strong>
+            <span>{capability.label}</span>
           </div>
         ))
       }
     </div>
 
-    <div class="cases-preview" aria-labelledby="cases-preview-title">
-      <div class="cases-preview__head" data-reveal>
+    <div class="metrics__cases" aria-labelledby="cases-preview-title">
+      <div class="metrics__cases-head" data-reveal>
         <div>
-          <p class="cases-preview__kicker">Casos y arquitecturas de referencia</p>
-          <h2 id="cases-preview-title" class="type-h3 cases-preview__title">
+          <p class="metrics__cases-kicker">Casos y arquitecturas de referencia</p>
+          <h3 id="cases-preview-title" class="type-h3 metrics__cases-title">
             Mapas de cómo se conecta un sistema Trazo.
-          </h2>
+          </h3>
         </div>
-        <a href="/casos" class="link-arrow">
+        <a href="/casos" class="link-arrow metrics__cases-link">
           Ver todos los casos
           <Icon name="arrow-right" class="h-4 w-4" />
         </a>
       </div>
 
-      <div class="cases-preview__grid">
+      <div class="metrics__cases-grid">
         {
-          casos.map((entry) => (
+          casos.map((entry, index) => (
             <a
               href={`/casos/${entry.id}`}
-              class="case-card spotlight"
+              class:list={["case-card", "glass-dark", "spotlight", { "case-card--alt": index === 1 }]}
               data-spotlight
               data-reveal
             >
-              <div class="case-card__badges">
-                <Badge tone="neutral">{entry.data.sector}</Badge>
-                <Badge tone={entry.data.tipo === "Caso real" ? "blue" : "sky"}>
-                  {entry.data.tipo}
-                </Badge>
+              <div class="case-card__art" aria-hidden="true">
+                <svg class="case-card__lines" viewBox="0 0 320 96" fill="none">
+                  <path d="M40 62 C100 20 142 26 160 48 C178 70 224 74 280 36" />
+                  <path d="M40 62 C94 84 210 82 280 36" />
+                </svg>
+                <span class="case-card__orbit" />
+                <span class="case-card__core">
+                  <Icon name="sparkles" class="h-4 w-4" />
+                </span>
+                <span class="case-node case-node--one">
+                  <Icon name="message" class="h-3.5 w-3.5" />
+                </span>
+                <span class="case-node case-node--two">
+                  <Icon name="calendar" class="h-3.5 w-3.5" />
+                </span>
+                <span class="case-node case-node--three">
+                  <Icon name="chart" class="h-3.5 w-3.5" />
+                </span>
               </div>
-              <h3 class="type-h4 case-card__title">{entry.data.title}</h3>
+
+              <div class="case-card__badges">
+                <span class="case-badge">{entry.data.sector}</span>
+                <span class="case-badge case-badge--type">{entry.data.tipo}</span>
+              </div>
+
+              <h4 class="case-card__title">{entry.data.title}</h4>
               <p class="case-card__summary">{entry.data.resumen}</p>
+
               <span class="case-card__link">
                 Leer ficha
                 <Icon name="arrow-up-right" class="h-4 w-4" />
@@ -72,97 +195,458 @@ const casos = (await getCollection("casos"))
 </section>
 
 <style>
-  .pillars {
-    background: var(--color-bg-subtle);
-    border-top: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
+  .metrics {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: #08141b;
+    color: #ffffff;
+    --focus-ring: var(--color-brand-sky);
   }
 
-  .pillars__head {
+  .metrics__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(48% 42% at 8% 12%, rgba(9, 104, 172, 0.36), transparent 72%),
+      radial-gradient(42% 44% at 94% 36%, rgba(186, 225, 250, 0.11), transparent 72%),
+      linear-gradient(180deg, #09151d 0%, #0a1821 52%, #07121a 100%);
+  }
+
+  .metrics__grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(186, 225, 250, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(186, 225, 250, 0.035) 1px, transparent 1px);
+    background-size: 90px 90px;
+    mask-image: radial-gradient(76% 68% at 50% 36%, #000 10%, transparent 80%);
+    -webkit-mask-image: radial-gradient(76% 68% at 50% 36%, #000 10%, transparent 80%);
+  }
+
+  .metrics__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(12px);
+    will-change: transform;
+  }
+
+  .metrics__orb--one {
+    top: -16rem;
+    left: -12rem;
+    width: 42rem;
+    height: 42rem;
+    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.46), transparent 72%);
+  }
+
+  .metrics__orb--two {
+    right: -14rem;
+    bottom: -18rem;
+    width: 40rem;
+    height: 40rem;
+    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.16), transparent 72%);
+  }
+
+  .metrics__head {
+    display: grid;
+    gap: 1.35rem;
+    align-items: end;
+    margin-bottom: clamp(2.25rem, 4.5vw, 3.4rem);
+  }
+
+  .metrics__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .metrics__kicker-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.14);
+  }
+
+  .metrics__title {
+    max-width: 17ch;
+    color: #ffffff;
+  }
+
+  .metrics__head-aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .metrics__note {
+    max-width: 44ch;
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.7;
+    color: rgba(224, 239, 250, 0.7);
+  }
+
+  .metrics__data-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.46rem;
+    border-radius: 999px;
+    padding: 0.42rem 0.72rem;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    letter-spacing: 0.04em;
+    color: var(--color-brand-sky);
+  }
+
+  .metrics__data-badge > span {
+    width: 0.34rem;
+    height: 0.34rem;
+    border-radius: 50%;
+    background: var(--color-brand-sky);
+  }
+
+  .metrics__grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .metrics-chart {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 1.55rem;
+    padding: clamp(1.1rem, 2.2vw, 1.6rem);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(186, 225, 250, 0.03));
+  }
+
+  .metrics-chart__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .metrics-chart__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.08rem, 1.5vw, 1.28rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+  }
+
+  .metrics-chart__subtitle {
+    margin: 0.32rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+    color: rgba(202, 227, 245, 0.7);
+  }
+
+  .metrics-chart__badge {
+    flex: none;
+    border: 1px solid rgba(186, 225, 250, 0.18);
+    border-radius: 999px;
+    padding: 0.26rem 0.52rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .metrics-chart__bars {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.45rem, 1.4vw, 0.9rem);
+    align-items: end;
+    flex: 1;
+    padding: 0.4rem 0.2rem 0;
+  }
+
+  .bar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .bar__plot {
+    position: relative;
+    height: clamp(9.5rem, 16vw, 13rem);
+    overflow: hidden;
+    border-bottom: 1px solid rgba(186, 225, 250, 0.16);
+    background-image: repeating-linear-gradient(
+      to top,
+      rgba(186, 225, 250, 0.075) 0 1px,
+      transparent 1px 25%
+    );
+  }
+
+  .bar__fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: min(2.65rem, 72%);
+    height: var(--bar-value, 40%);
+    margin-inline: auto;
+    border-radius: 0.62rem 0.62rem 0.28rem 0.28rem;
+    transform-origin: bottom center;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 12px 24px -14px rgba(0, 0, 0, 0.55);
+  }
+
+  .bar__fill--blue {
+    background: linear-gradient(180deg, #42adf5 0%, var(--color-brand-blue) 100%);
+  }
+
+  .bar__fill--sky {
+    background: linear-gradient(180deg, #9bd9ff 0%, #4ea9e7 100%);
+  }
+
+  .bar__fill--skySoft {
+    background: linear-gradient(180deg, #d4eeff 0%, #8fc9ee 100%);
+  }
+
+  .bar__fill--muted {
+    background: linear-gradient(180deg, #7c8e9b 0%, #485965 100%);
+  }
+
+  .bar__fill--red {
+    background: linear-gradient(180deg, #ff8189 0%, var(--color-brand-red) 100%);
+  }
+
+  .bar__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.16rem;
+    padding-top: 0.62rem;
+    text-align: center;
+  }
+
+  .bar__label {
+    font-size: 0.66rem;
+    line-height: 1.3;
+    color: rgba(224, 239, 250, 0.72);
+  }
+
+  .bar__count {
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    font-weight: 650;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+
+  .metrics-chart__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin-top: 1.15rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(186, 225, 250, 0.11);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1.5;
+    color: rgba(202, 227, 245, 0.72);
+  }
+
+  .metrics-chart__foot-dot {
+    width: 0.24rem;
+    height: 0.24rem;
+    border-radius: 50%;
+    background: rgba(186, 225, 250, 0.4);
+  }
+
+  .metrics__cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .metric-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 1.4rem;
+    padding: 1.05rem 1.05rem 1.1rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(186, 225, 250, 0.03));
+  }
+
+  .metric-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .metric-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.05rem;
+    height: 2.05rem;
+    border: 1px solid rgba(186, 225, 250, 0.15);
+    border-radius: 0.68rem;
+    background: rgba(186, 225, 250, 0.09);
+    color: var(--color-brand-sky);
+  }
+
+  .metric-card__tag {
+    border: 1px solid rgba(186, 225, 250, 0.14);
+    border-radius: 999px;
+    padding: 0.2rem 0.42rem;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(186, 225, 250, 0.7);
+  }
+
+  .metric-card__value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.2vw, 2.65rem);
+    font-weight: 650;
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+    color: #ffffff;
+  }
+
+  .metric-card__prefix,
+  .metric-card__suffix {
+    font-size: 0.66em;
+    font-weight: 550;
+    letter-spacing: -0.03em;
+    color: var(--color-brand-sky);
+  }
+
+  .metric-card__label {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-display);
+    font-size: 0.83rem;
+    font-weight: 600;
+    line-height: 1.32;
+    color: #ffffff;
+  }
+
+  .metric-card__desc {
+    margin: 0.36rem 0 0;
+    font-size: 0.76rem;
+    line-height: 1.58;
+    color: rgba(220, 236, 248, 0.7);
+  }
+
+  .metrics__disclaimer {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.48rem;
+    max-width: 82ch;
+    margin: 1rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1.65;
+    color: rgba(192, 219, 239, 0.72);
+  }
+
+  .metrics__disclaimer span {
+    width: 0.3rem;
+    height: 0.3rem;
+    margin-top: 0.36rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+  }
+
+  .metrics__capabilities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 1.35rem;
+  }
+
+  .capability {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    border-radius: 1rem;
+    padding: 0.78rem 0.85rem;
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  }
+
+  .capability strong {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-brand-sky);
+  }
+
+  .capability span {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: rgba(224, 239, 250, 0.72);
+  }
+
+  .metrics__cases {
+    margin-top: clamp(3.25rem, 6.5vw, 5.25rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid rgba(186, 225, 250, 0.12);
+  }
+
+  .metrics__cases-head {
     display: flex;
     flex-direction: column;
     gap: 1.1rem;
-    margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+    margin-bottom: clamp(1.5rem, 3vw, 2.2rem);
   }
 
-  .pillars__title {
-    max-width: 20ch;
-  }
-
-  .pillars__note {
-    max-width: 38ch;
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    line-height: 1.65;
-    color: var(--color-ink-muted);
-  }
-
-  .pillars__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .metric {
-    padding: 1.4rem 0 1.65rem;
-    border-top: 1px solid var(--hairline-strong);
-  }
-
-  .metric__value {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.75rem, 5vw, 4.5rem);
-    font-weight: 650;
-    line-height: 0.95;
-    letter-spacing: -0.055em;
-    color: var(--color-ink);
-  }
-
-  .metric__label {
-    margin: 0.55rem 0 0;
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 650;
-    line-height: 1.3;
-    color: var(--color-ink);
-  }
-
-  .metric__desc {
-    max-width: 31ch;
-    margin: 0.55rem 0 0;
-    font-size: 0.83rem;
-    line-height: 1.62;
-    color: var(--color-ink-muted);
-  }
-
-  .cases-preview {
-    margin-top: clamp(3.25rem, 7vw, 5.75rem);
-    padding-top: clamp(2.25rem, 4vw, 3.25rem);
-    border-top: 1px solid var(--hairline);
-  }
-
-  .cases-preview__head {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-  }
-
-  .cases-preview__kicker {
+  .metrics__cases-kicker {
     margin: 0 0 0.7rem;
     font-family: var(--font-mono);
-    font-size: 0.67rem;
+    font-size: 0.65rem;
     font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--color-brand-blue);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
   }
 
-  .cases-preview__title {
-    max-width: 19ch;
+  .metrics__cases-title {
+    max-width: 20ch;
+    color: #ffffff;
   }
 
-  .cases-preview__grid {
+  .metrics__cases-link {
+    color: var(--color-brand-sky);
+    align-self: flex-start;
+  }
+
+  .metrics__cases-link:hover {
+    color: #ffffff;
+  }
+
+  .metrics__cases-grid {
     display: grid;
     gap: 1rem;
   }
@@ -170,51 +654,183 @@ const casos = (await getCollection("casos"))
   .case-card {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--hairline);
-    border-radius: 1.6rem;
-    padding: clamp(1.25rem, 2.3vw, 1.85rem);
-    background: #ffffff;
-    color: var(--color-ink);
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    padding: 0;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(186, 225, 250, 0.03));
+    color: #ffffff;
     text-decoration: none;
     transition:
       transform 0.3s var(--ease-out-soft),
+      border-color 0.3s ease,
       box-shadow 0.3s var(--ease-out-soft);
   }
 
   .case-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-soft);
+    border-color: rgba(186, 225, 250, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 30px 64px -36px rgba(0, 0, 0, 0.9);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .case-card:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  .case-card__art {
+    position: relative;
+    height: 6.4rem;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(186, 225, 250, 0.09);
+    background:
+      radial-gradient(60% 90% at 50% 50%, rgba(9, 104, 172, 0.34), transparent 72%),
+      linear-gradient(180deg, rgba(186, 225, 250, 0.06), transparent);
+    transform: translateZ(0);
+  }
+
+  .case-card--alt .case-card__art {
+    background:
+      radial-gradient(60% 90% at 50% 50%, rgba(9, 104, 172, 0.28), transparent 72%),
+      radial-gradient(50% 80% at 82% 12%, rgba(186, 225, 250, 0.14), transparent 72%),
+      linear-gradient(180deg, rgba(186, 225, 250, 0.05), transparent);
+  }
+
+  .case-card__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .case-card__lines path {
+    stroke: rgba(186, 225, 250, 0.42);
+    stroke-width: 1;
+    stroke-dasharray: 4 5;
+  }
+
+  .case-card__orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7rem;
+    height: 7rem;
+    border: 1px solid rgba(186, 225, 250, 0.18);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 1.35rem rgba(186, 225, 250, 0.035);
+  }
+
+  .case-card__core,
+  .case-node {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(186, 225, 250, 0.25);
+    background: rgba(9, 104, 172, 0.36);
+    color: var(--color-brand-sky);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .case-card__core {
+    top: 50%;
+    left: 50%;
+    width: 2.45rem;
+    height: 2.45rem;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1282d0, #07558f);
+    color: #ffffff;
+    box-shadow: 0 0 28px rgba(9, 104, 172, 0.7);
+    transform: translate(-50%, -50%);
+  }
+
+  .case-node {
+    width: 1.95rem;
+    height: 1.95rem;
+    border-radius: 0.65rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .case-node--one {
+    top: 1.15rem;
+    left: 14%;
+  }
+
+  .case-node--two {
+    right: 17%;
+    bottom: 0.95rem;
+  }
+
+  .case-node--three {
+    top: 1.05rem;
+    right: 22%;
+  }
+
+  .case-card--alt .case-node--one {
+    left: 21%;
+  }
+
+  .case-card--alt .case-node--two {
+    right: 14%;
   }
 
   .case-card__badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 1.1rem;
+    gap: 0.38rem;
+    padding: 1.1rem 1.25rem 0;
+  }
+
+  .case-badge {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(186, 225, 250, 0.18);
+    border-radius: 999px;
+    padding: 0.3rem 0.56rem;
+    background: rgba(255, 255, 255, 0.04);
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    line-height: 1.2;
+    color: rgba(228, 242, 252, 0.84);
+  }
+
+  .case-badge--type {
+    border-color: rgba(9, 104, 172, 0.38);
+    background: rgba(9, 104, 172, 0.24);
+    color: var(--color-brand-sky);
   }
 
   .case-card__title {
-    max-width: 25ch;
-    font-size: clamp(1.18rem, 1.7vw, 1.42rem);
-    line-height: 1.28;
+    max-width: 27ch;
+    margin: 0.8rem 1.25rem 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.08rem, 1.45vw, 1.26rem);
+    font-weight: 650;
+    line-height: 1.26;
+    letter-spacing: -0.025em;
+    color: #ffffff;
   }
 
   .case-card__summary {
-    max-width: 48ch;
-    margin: 0.7rem 0 1.4rem;
-    font-size: 0.88rem;
+    max-width: 52ch;
+    margin: 0.55rem 1.25rem 0;
+    font-size: 0.82rem;
     line-height: 1.65;
-    color: var(--color-ink-muted);
+    color: rgba(220, 236, 248, 0.72);
   }
 
   .case-card__link {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    margin-top: auto;
-    font-size: 0.8rem;
+    gap: 0.32rem;
+    margin: 1rem 1.25rem 1.25rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--color-brand-blue);
+    color: var(--color-brand-sky);
   }
 
   .case-card__link svg {
@@ -225,58 +841,60 @@ const casos = (await getCollection("casos"))
     transform: translate(2px, -2px);
   }
 
-  @media (min-width: 720px) {
-    .pillars__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .metric:nth-child(2n + 1) {
-      padding-right: 1.5rem;
-    }
-
-    .metric:nth-child(2n) {
-      padding-left: 1.5rem;
-      border-left: 1px solid var(--hairline);
-    }
-
-    .cases-preview__grid {
+  @media (min-width: 560px) {
+    .metrics__cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (min-width: 1024px) {
-    .pillars__head {
-      flex-direction: row;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 3rem;
-    }
-
-    .pillars__note {
-      text-align: right;
-    }
-
-    .pillars__grid {
+  @media (min-width: 760px) {
+    .metrics__capabilities {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .metric,
-    .metric:nth-child(2n + 1),
-    .metric:nth-child(2n) {
-      padding: 1.6rem 1.5rem 1.85rem 0;
-      border-left: 0;
-    }
-
-    .metric:not(:first-child) {
-      padding-left: 1.5rem;
-      border-left: 1px solid var(--hairline);
-    }
-
-    .cases-preview__head {
+    .metrics__cases-head {
       flex-direction: row;
       align-items: flex-end;
       justify-content: space-between;
       gap: 2rem;
+    }
+
+    .metrics__cases-link {
+      margin-bottom: 0.28rem;
+      flex: none;
+    }
+
+    .metrics__cases-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .metrics__head {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .metrics__head-aside {
+      justify-self: end;
+      padding-bottom: 0.3rem;
+    }
+  }
+
+  @media (min-width: 1060px) {
+    .metrics__grid {
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.94fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .metrics__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .metric-card {
+      padding: 1.05rem 1rem 1.15rem;
     }
   }
 </style>

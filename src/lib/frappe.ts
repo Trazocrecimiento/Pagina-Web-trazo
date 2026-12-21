@@ -7,28 +7,54 @@ export const DIAGNOSTIC_SECTORS = [
 
 export type DiagnosticSector = (typeof DIAGNOSTIC_SECTORS)[number];
 
+export const DIAGNOSTIC_LEVELS = ["No lo tengo", "A mano", "Automatizado"] as const;
+
+export type DiagnosticLevel = (typeof DIAGNOSTIC_LEVELS)[number];
+
+export const DIAGNOSTIC_DIMENSIONS = [
+  "captar",
+  "convertir",
+  "gestionar",
+  "fidelizar",
+] as const;
+
+export type DiagnosticDimensionKey = (typeof DIAGNOSTIC_DIMENSIONS)[number];
+
+export const DIAGNOSTIC_SLUG = "diagnostico-crecimiento";
+
 export type UtmParams = {
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
 };
 
-export type DiagnosticPayload = {
+export type DiagnosticAnswers = {
+  sector: DiagnosticSector;
+  captar: DiagnosticLevel;
+  convertir: DiagnosticLevel;
+  gestionar: DiagnosticLevel;
+  fidelizar: DiagnosticLevel;
   full_name: string;
   email: string;
   whatsapp: string;
   company: string;
-  sector: DiagnosticSector;
-  primary_goal: string;
-  message: string;
   privacy_consent: boolean;
-  /** Campo honeypot: debe viajar vacío. */
-  website: string;
-  turnstile_token?: string;
+  diagnostic_score: number;
+  diagnostic_level: string;
+  recommendation_key: string;
+  primary_goal: string;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
   page_path: string;
+};
+
+export type DiagnosticPayload = {
+  slug: string;
+  answers: DiagnosticAnswers;
+  /** Campo honeypot: debe viajar vacío. */
+  website: string;
+  turnstile_token?: string;
 };
 
 export type DiagnosticSuccess = {
@@ -252,6 +278,6 @@ export async function submitDiagnostic(
     ok: true,
     message:
       responseMessage(data) ||
-      "Recibimos tu diagnóstico. Te contactaremos por correo o WhatsApp para coordinar el siguiente paso.",
+      "Recibimos tu diagnóstico. Te contactaremos para compartirte el siguiente paso.",
   };
 }

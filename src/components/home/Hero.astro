@@ -11,18 +11,16 @@ const { hero } = site;
 <section class="hero texture-noise" data-hero aria-labelledby="hero-title">
   <div class="hero__bg" aria-hidden="true">
     <div class="hero__grid"></div>
-    <div class="hero__dots"></div>
-    <div class="hero__orb hero__orb--blue" data-parallax="32"></div>
-    <div class="hero__orb hero__orb--sky" data-parallax="-36"></div>
-    <div class="hero__beam"></div>
+    <svg class="hero__trazo" viewBox="0 0 1440 920" fill="none" preserveAspectRatio="xMidYMid slice">
+      <path d="M-80 800C250 640 390 320 700 420C950 500 1090 230 1540 160" />
+      <path d="M-40 850C320 690 470 490 760 535C1030 578 1160 505 1540 430" />
+      <path d="M880 920C1010 760 1180 690 1480 660" />
+    </svg>
   </div>
 
   <div class="wrap hero__inner">
     <div class="hero__copy">
-      <p class="hero__badge glass-dark" data-hero-reveal>
-        <span class="hero__badge-dot" aria-hidden="true"></span>
-        {hero.badge}
-      </p>
+      <p class="hero__badge" data-hero-reveal>{hero.badge}</p>
 
       <h1 id="hero-title" class="type-hero hero__title" data-hero-reveal aria-label={hero.title}>
         <span class="hero__title-lines" aria-hidden="true">
@@ -95,9 +93,26 @@ const { hero } = site;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background:
-      radial-gradient(58% 46% at 50% -8%, rgba(9, 104, 172, 0.42), transparent 68%),
-      linear-gradient(180deg, #0a141c 0%, #0b1822 52%, #0c1a24 100%);
+    background: linear-gradient(180deg, #08141c 0%, #0a1923 50%, #0c1b25 100%);
+  }
+
+  .hero__trazo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.55;
+  }
+
+  .hero__trazo path {
+    stroke: rgba(186, 225, 250, 0.22);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+
+  .hero__trazo path:nth-child(2) {
+    stroke-dasharray: 5 10;
+    opacity: 0.7;
   }
 
   .hero__grid {
@@ -109,67 +124,6 @@ const { hero } = site;
     background-size: 92px 92px;
     mask-image: radial-gradient(78% 66% at 50% 32%, #000 18%, transparent 78%);
     -webkit-mask-image: radial-gradient(78% 66% at 50% 32%, #000 18%, transparent 78%);
-  }
-
-  .hero__dots {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(186, 225, 250, 0.2) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(60% 40% at 50% 46%, #000 10%, transparent 72%);
-    -webkit-mask-image: radial-gradient(60% 40% at 50% 46%, #000 10%, transparent 72%);
-    opacity: 0.4;
-  }
-
-  .hero__orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(10px);
-    will-change: transform;
-  }
-
-  .hero__orb--blue {
-    top: -18rem;
-    left: -12rem;
-    width: min(48rem, 90vw);
-    height: min(48rem, 90vw);
-    background: radial-gradient(
-      closest-side,
-      rgba(9, 104, 172, 0.64),
-      rgba(9, 104, 172, 0.16) 52%,
-      transparent 76%
-    );
-  }
-
-  .hero__orb--sky {
-    top: 4rem;
-    right: -18rem;
-    width: min(44rem, 86vw);
-    height: min(44rem, 86vw);
-    background: radial-gradient(
-      closest-side,
-      rgba(186, 225, 250, 0.3),
-      rgba(186, 225, 250, 0.06) 48%,
-      transparent 74%
-    );
-  }
-
-  .hero__beam {
-    position: absolute;
-    top: -18rem;
-    left: 50%;
-    width: min(44rem, 100vw);
-    height: 52rem;
-    border-radius: 50%;
-    background: linear-gradient(
-      120deg,
-      transparent 15%,
-      rgba(9, 104, 172, 0.28) 46%,
-      rgba(186, 225, 250, 0.13) 58%,
-      transparent 82%
-    );
-    filter: blur(60px);
-    transform: translateX(-38%) rotate(18deg);
   }
 
   .hero__inner {
@@ -187,27 +141,14 @@ const { hero } = site;
   }
 
   .hero__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.56rem;
-    margin: 0 0 clamp(1.05rem, 2vw, 1.55rem);
-    border-radius: 999px;
-    padding: 0.48rem 0.9rem;
+    margin: 0 0 clamp(1.05rem, 2vw, 1.5rem);
     font-family: var(--font-mono);
-    font-size: 0.63rem;
+    font-size: 0.65rem;
     font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.08em;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(228, 243, 253, 0.82);
-  }
-
-  .hero__badge-dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.16);
+    color: var(--color-brand-sky);
   }
 
   .hero__title {
@@ -303,9 +244,8 @@ const { hero } = site;
     }
 
     .hero__badge {
-      font-size: 0.55rem;
-      letter-spacing: 0.06em;
-      padding: 0.42rem 0.72rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
     }
 
     .hero__subtitle {

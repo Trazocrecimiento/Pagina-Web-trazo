@@ -124,6 +124,13 @@ bench --site <tenant> set-config -p allow_cors '["https://trazocrecimiento.digit
 
 Se renderizan con `<Image/>` de `astro:assets` en `DeviceStage3D`, showcase, bento, industrias, sistemas, casos, nosotros y CTA final, siempre etiquetadas como **datos de demostración**. No provienen de clientes reales ni contienen información de pacientes. Para regenerarlas: `cd ../app-trazo && make demo-seed` y capturar de nuevo desde `http://localhost:8081` con datos ficticios.
 
+### Fotografías humanas
+`src/assets/photos/` contiene dos fotos de stock de Pexels (licencia Pexels, uso comercial gratuito) usadas en la sección “Lo humano primero” del home:
+- `human-reception.webp` — foto de Cedric Fauntleroy, Pexels #4269203.
+- `human-dentist.webp` — foto de Andrea Piacquadio / Olly, Pexels #3884101.
+
+Se recomienda reemplazarlas por fotografía propia del equipo/cliente cuando exista, manteniendo el mismo encuadre.
+
 ## Editar contenido y marca
 
 - **Textos, navegación, sistemas, industrias, pasos, métricas y enlaces de
@@ -145,7 +152,7 @@ Se renderizan con `<Image/>` de `astro:assets` en `DeviceStage3D`, showcase, ben
   `public/fonts/` y declarar `@font-face` con `font-display: swap` en
   `src/styles/global.css` (reemplazando Plus Jakarta Sans en `--font-display`).
 - **Contacto:** `site.contact.email` usa el buzón conocido
-  `ceomiguel@trazocrecimiento.digital`. Cambiarlo si se crea un alias comercial.
+  `contacto@trazocrecimiento.digital` (buzón oficial estandarizado).
   `site.contact.whatsappUrl` está vacío: si se agrega una URL, aparece como
   fallback del formulario y en el footer.
 - **Legal:** privacidad y términos son una base clara para revisión legal del
@@ -159,12 +166,14 @@ Se renderizan con `<Image/>` de `astro:assets` en `DeviceStage3D`, showcase, ben
 src/
 ├── components/
 │   ├── layout/    BaseHead, Navbar, Footer, PageIntro
-│   ├── home/      Hero, TrustStrip, AppShowcase, BentoSystems,
-│   │              AiDarkSection, IndustryTabs, PillarsMetrics, MethodSteps, FinalCta
+│   ├── home/      Hero, TrustStrip, AppShowcase, HumanTouch, BentoSystems,
+│   │              AiDarkSection, IndustryTabs, DiagnosticHome, PillarsMetrics,
+│   │              MethodSteps, FinalCta
 │   ├── ui/        Button, Badge, Icon, DeviceStage3D, AppFrame, FlowSimulator
 │   └── forms/     DiagnosticForm (simulador + contacto + Turnstile)
 ├── content/casos/ Markdown con frontmatter validado
 ├── assets/app/    Capturas reales demo optimizadas (WebP)
+├── assets/photos/ Fotografías humanas de stock (WebP, Pexels)
 ├── data/site.ts   Fuente única de contenido, simulador y datos demo
 ├── layouts/       Layout.astro
 ├── lib/           motion.ts (Lenis + GSAP + parallax/tilt/contadores),
@@ -213,7 +222,7 @@ src/
    son ficticios).
 4. Revisión legal de privacidad y términos; añadir datos registrales/contacto
    definitivos si se requieren.
-5. Reemplazar/confirmar correo de contacto y agregar WhatsApp si aplica.
+5. Confirmar el buzón `contacto@trazocrecimiento.digital` en el proveedor de correo y agregar WhatsApp si aplica. Reemplazar las fotos de stock por fotografía propia cuando exista.
 6. Publicar casos reales con autorización y métricas verificables; mantener
    `tipo: "Caso real"` solo cuando corresponda.
 7. Si se entrega Lufga en `.woff2`, integrarla y retirar Plus Jakarta Sans.
@@ -225,6 +234,7 @@ src/
 - `npm run check`: 0 errores, 0 warnings, 0 hints.
 - `npm run build`: 11 páginas + `sitemap-index.xml` (10 URLs indexables) + `robots.txt`; 0 enlaces internos/anchors/assets roto(s).
 - Pruebas headless (Chromium 1440 y 390 px): sin overflow horizontal ni errores de consola en las 11 rutas; hero 3D, showcase pinned con tabs/teclado, menú móvil (focus trap/Escape/scroll lock), tabs de industrias, filtros de casos, `prefers-reduced-motion`.
+- Home: simulador de diagnóstico embebido (misma lógica y contrato que `/diagnostico`), sección humana con fotos locales optimizadas, limpieza de orbes/“bolitas” decorativas y kickers simplificados.
 - Simulador de diagnóstico: valores por defecto, cambios en vivo de score/nivel/prioridad/objetivo, paso 1↔2, validación accesible, doble envío bloqueado, éxito, reset, honeypot, carga y enlace de agenda con datos precargados.
 - Backend `app-trazo`: `bench --site frontend run-tests --module trazo_platform.tests.test_forms` → 9 tests OK (incluye Turnstile mockeado, honeypot, consentimiento, metadatos permitidos y creación de Submission/Contact/Lead).
 - Integración local real contra Frappe: CORS/preflight OK, POST a `submit_diagnostic`, `Trazo Form Submission` + `Contact` + `CRM Lead` creados y `answers_json` con simulador + UTM + `page_path`; agenda pública con prefill por query params verificada.

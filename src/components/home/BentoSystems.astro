@@ -12,17 +12,12 @@ const { bento } = site;
 <section class="bento-section texture-noise" aria-labelledby="bento-title">
   <div class="bento__bg" aria-hidden="true">
     <div class="bento__grid-lines"></div>
-    <span class="bento__orb bento__orb--blue" data-parallax="26"></span>
-    <span class="bento__orb bento__orb--sky" data-parallax="-30"></span>
   </div>
 
   <div class="wrap">
     <div class="bento-header">
       <div class="bento-header__main" data-reveal>
-        <p class="bento-kicker">
-          <span class="bento-kicker__dot" aria-hidden="true"></span>
-          Arquitectura modular
-        </p>
+        <p class="bento-kicker">Arquitectura modular</p>
         <h2 id="bento-title" class="type-h2 bento-title">{bento.title}</h2>
       </div>
       <div class="bento-header__aside" data-reveal>
@@ -255,10 +250,7 @@ const { bento } = site;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(48% 42% at 12% 8%, rgba(9, 104, 172, 0.34), transparent 72%),
-      radial-gradient(42% 46% at 92% 48%, rgba(186, 225, 250, 0.1), transparent 72%),
-      linear-gradient(180deg, #081219 0%, #0b1821 48%, #08131a 100%);
+    background: linear-gradient(180deg, #0a161e 0%, #0c1b25 50%, #09151c 100%);
   }
 
   .bento__grid-lines {
@@ -270,29 +262,6 @@ const { bento } = site;
     background-size: 88px 88px;
     mask-image: radial-gradient(74% 66% at 50% 38%, #000 12%, transparent 80%);
     -webkit-mask-image: radial-gradient(74% 66% at 50% 38%, #000 12%, transparent 80%);
-  }
-
-  .bento__orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(10px);
-    will-change: transform;
-  }
-
-  .bento__orb--blue {
-    top: -16rem;
-    right: -10rem;
-    width: 40rem;
-    height: 40rem;
-    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.48), transparent 72%);
-  }
-
-  .bento__orb--sky {
-    bottom: -18rem;
-    left: -12rem;
-    width: 38rem;
-    height: 38rem;
-    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.16), transparent 72%);
   }
 
   .bento-header {
@@ -315,13 +284,6 @@ const { bento } = site;
     color: var(--color-brand-sky);
   }
 
-  .bento-kicker__dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.14);
-  }
 
   .bento-title {
     max-width: 18ch;

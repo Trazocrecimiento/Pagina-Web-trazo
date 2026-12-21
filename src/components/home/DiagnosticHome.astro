@@ -1,0 +1,19 @@
+---
+import DiagnosticForm from "../forms/DiagnosticForm.astro";
+---
+
+<section id="diagnostico" class="home-diag" aria-label="Simulador de diagnóstico">
+  <div class="wrap">
+    <DiagnosticForm />
+  </div>
+</section>
+
+<style>
+  .home-diag {
+    position: relative;
+    overflow: clip;
+    background: linear-gradient(180deg, #f2f8fc 0%, #eaf3fa 58%, #eff6fb 100%);
+    padding-block: clamp(3.25rem, 6.5vw, 5.75rem);
+    border-top: 1px solid rgba(27, 37, 43, 0.06);
+  }
+</style>

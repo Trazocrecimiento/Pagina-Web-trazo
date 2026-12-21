@@ -57,10 +57,6 @@ const configJson = JSON.stringify({
   }
 
   <div class="sim-stage">
-    <div class="sim-stage__aura" aria-hidden="true"></div>
-    <div class="sim-stage__planet" aria-hidden="true"></div>
-    <div class="sim-stage__orbit" aria-hidden="true"></div>
-
     {
       sim.floaters.map((floater, index) => (
         <div
@@ -90,10 +86,7 @@ const configJson = JSON.stringify({
 
       <div class="sim-console__head">
         <div class="sim-console__heading">
-          <p class="sim-kicker">
-            <span class="sim-kicker__dot" aria-hidden="true"></span>
-            {sim.kicker}
-          </p>
+          <p class="sim-kicker">{sim.kicker}</p>
           <h2 id="sim-title" class="type-h2 sim-title">{sim.title}</h2>
           <p class="sim-desc">{sim.description}</p>
         </div>
@@ -394,7 +387,6 @@ const configJson = JSON.stringify({
 
               <div class="sim-priority">
                 <p class="sim-priority__label">
-                  <span aria-hidden="true"></span>
                   <span data-priority-caption>{initialWeak?.priority ?? "Prioridad sugerida"}</span>
                 </p>
                 <h4 class="sim-priority__title" data-priority-title>
@@ -1156,48 +1148,8 @@ const configJson = JSON.stringify({
     scroll-margin-top: 92px;
   }
 
-  .sim-stage__aura {
-    position: absolute;
-    inset: 2% -6% -8% -6%;
-    z-index: -2;
-    border-radius: 50%;
-    background:
-      radial-gradient(42% 48% at 22% 28%, rgba(9, 104, 172, 0.32), transparent 72%),
-      radial-gradient(42% 48% at 82% 72%, rgba(186, 225, 250, 0.42), transparent 72%);
-    filter: blur(42px);
-    pointer-events: none;
-  }
 
-  .sim-stage__planet {
-    position: absolute;
-    top: -1.5rem;
-    right: 8%;
-    z-index: -1;
-    width: 7.5rem;
-    height: 7.5rem;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.32), transparent 34%),
-      radial-gradient(circle at 62% 68%, #0b4d7f, #08243b 62%, #061521 100%);
-    box-shadow:
-      0 24px 50px -22px rgba(4, 18, 28, 0.6),
-      inset -10px -12px 24px rgba(0, 0, 0, 0.42);
-    opacity: 0.72;
-    pointer-events: none;
-  }
 
-  .sim-stage__orbit {
-    position: absolute;
-    top: 0.5rem;
-    right: -1rem;
-    z-index: -1;
-    width: 18rem;
-    height: 9rem;
-    border: 1px solid rgba(9, 104, 172, 0.18);
-    border-radius: 50%;
-    transform: rotate(-18deg);
-    pointer-events: none;
-  }
 
   /* ---------- Floating glass cards ---------- */
 
@@ -1390,13 +1342,6 @@ const configJson = JSON.stringify({
     color: var(--color-brand-sky);
   }
 
-  .sim-kicker__dot {
-    width: 0.38rem;
-    height: 0.38rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.16);
-  }
 
   .sim-title {
     max-width: 16ch;
@@ -1911,14 +1856,6 @@ const configJson = JSON.stringify({
     letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-brand-sky);
-  }
-
-  .sim-priority__label > span:first-child {
-    width: 0.32rem;
-    height: 0.32rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.14);
   }
 
   .sim-priority__title {
@@ -2452,16 +2389,6 @@ const configJson = JSON.stringify({
       left: auto;
     }
 
-    .sim-stage__planet {
-      width: 5.5rem;
-      height: 5.5rem;
-      right: 4%;
-    }
-
-    .sim-stage__orbit {
-      width: 12rem;
-      height: 6rem;
-    }
   }
 
   @media (max-width: 620px) {

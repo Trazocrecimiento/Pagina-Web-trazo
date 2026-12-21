@@ -6,17 +6,12 @@ import Icon from "../ui/Icon.astro";
 <section class="method section-pad" aria-labelledby="method-title" data-method>
   <div class="method__bg" aria-hidden="true">
     <div class="method__grid"></div>
-    <span class="method__orb method__orb--one" data-parallax="26"></span>
-    <span class="method__orb method__orb--two" data-parallax="-28"></span>
   </div>
 
   <div class="wrap">
     <div class="method__head" data-reveal>
       <div>
-        <p class="method__kicker">
-          <span class="method__kicker-dot" aria-hidden="true"></span>
-          Método Trazo
-        </p>
+        <p class="method__kicker">Método Trazo</p>
         <h2 id="method-title" class="type-h2 method__title">{site.method.title}</h2>
       </div>
       <p class="type-lead method__lead">{site.method.description}</p>
@@ -52,7 +47,7 @@ import Icon from "../ui/Icon.astro";
     position: relative;
     isolation: isolate;
     overflow: clip;
-    background: linear-gradient(180deg, #f1f7fc 0%, #eaf4fb 48%, #f2f8fd 100%);
+    background: linear-gradient(180deg, #f3f8fc 0%, #eef6fb 48%, #f4f9fd 100%);
     --focus-ring: var(--color-brand-blue);
   }
 
@@ -61,9 +56,6 @@ import Icon from "../ui/Icon.astro";
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(42% 46% at 92% 10%, rgba(186, 225, 250, 0.72), transparent 72%),
-      radial-gradient(40% 44% at 4% 84%, rgba(9, 104, 172, 0.1), transparent 72%);
   }
 
   .method__grid {
@@ -77,28 +69,8 @@ import Icon from "../ui/Icon.astro";
     -webkit-mask-image: radial-gradient(80% 72% at 50% 50%, #000 10%, transparent 80%);
   }
 
-  .method__orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(10px);
-    will-change: transform;
-  }
 
-  .method__orb--one {
-    top: -13rem;
-    right: -12rem;
-    width: 34rem;
-    height: 34rem;
-    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.75), transparent 72%);
-  }
 
-  .method__orb--two {
-    bottom: -14rem;
-    left: -12rem;
-    width: 32rem;
-    height: 32rem;
-    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.15), transparent 72%);
-  }
 
   .method__head {
     display: grid;
@@ -120,13 +92,6 @@ import Icon from "../ui/Icon.astro";
     color: var(--color-brand-blue);
   }
 
-  .method__kicker-dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.12);
-  }
 
   .method__title {
     max-width: 22ch;

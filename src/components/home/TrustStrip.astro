@@ -7,17 +7,9 @@ const icons: IconName[] = ["calendar", "sparkles", "pipeline", "workflow"];
 ---
 
 <section class="trust-strip" aria-label="Sectores y enfoque de Trazo">
-  <div class="trust-strip__ambient" aria-hidden="true">
-    <span class="trust-strip__orb trust-strip__orb--one" data-parallax="-18"></span>
-    <span class="trust-strip__orb trust-strip__orb--two" data-parallax="22"></span>
-  </div>
-
   <div class="wrap">
     <div class="trust-strip__head" data-reveal>
-      <p class="trust-strip__kicker">
-        <span class="trust-strip__kicker-dot" aria-hidden="true"></span>
-        Un sistema, tres sectores
-      </p>
+      <p class="trust-strip__kicker">Un sistema, tres sectores</p>
       <p class="trust-strip__meta mono">Modular · Multi-sede · Omnicanal · Con control humano</p>
     </div>
 
@@ -32,9 +24,6 @@ const icons: IconName[] = ["calendar", "sparkles", "pipeline", "workflow"];
               <p class="trust-title">{item.title}</p>
               <p class="trust-desc">{item.description}</p>
             </div>
-            <span class="trust-index mono" aria-hidden="true">
-              0{index + 1}
-            </span>
           </li>
         ))
       }
@@ -47,41 +36,9 @@ const icons: IconName[] = ["calendar", "sparkles", "pipeline", "workflow"];
     position: relative;
     overflow: clip;
     isolation: isolate;
-    background: var(--color-mist);
-    padding-top: clamp(0.5rem, 1.4vw, 1.1rem);
+    background: linear-gradient(180deg, #eef5fb 0%, #f4f8fc 100%);
+    padding-top: clamp(1.4rem, 2.6vw, 2.2rem);
     padding-bottom: clamp(2rem, 4.5vw, 3.5rem);
-  }
-
-  .trust-strip__ambient {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(42% 80% at 8% 20%, rgba(186, 225, 250, 0.5), transparent 72%),
-      radial-gradient(40% 70% at 92% 62%, rgba(9, 104, 172, 0.1), transparent 72%);
-  }
-
-  .trust-strip__orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(8px);
-  }
-
-  .trust-strip__orb--one {
-    top: -8rem;
-    left: -9rem;
-    width: 24rem;
-    height: 24rem;
-    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.55), transparent 72%);
-  }
-
-  .trust-strip__orb--two {
-    right: -10rem;
-    bottom: -12rem;
-    width: 28rem;
-    height: 28rem;
-    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.16), transparent 72%);
   }
 
   .trust-strip__head {
@@ -104,14 +61,6 @@ const icons: IconName[] = ["calendar", "sparkles", "pipeline", "workflow"];
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-ink);
-  }
-
-  .trust-strip__kicker-dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.12);
   }
 
   .trust-strip__meta {
@@ -174,14 +123,6 @@ const icons: IconName[] = ["calendar", "sparkles", "pipeline", "workflow"];
     font-size: 0.77rem;
     line-height: 1.55;
     color: var(--color-ink-muted);
-  }
-
-  .trust-index {
-    position: absolute;
-    top: 0.9rem;
-    right: 0.95rem;
-    font-size: 0.6rem;
-    color: rgba(82, 96, 106, 0.7);
   }
 
   @media (min-width: 680px) {

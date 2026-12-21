@@ -39,17 +39,12 @@ const visuals: Record<
 <section class="industries section-pad" aria-labelledby="industries-title">
   <div class="industries__bg" aria-hidden="true">
     <div class="industries__grid"></div>
-    <span class="industries__orb industries__orb--one" data-parallax="26"></span>
-    <span class="industries__orb industries__orb--two" data-parallax="-30"></span>
   </div>
 
   <div class="wrap">
     <div class="industries__header" data-reveal>
       <div>
-        <p class="industries__kicker">
-          <span class="industries__kicker-dot" aria-hidden="true"></span>
-          Sectores
-        </p>
+        <p class="industries__kicker">Sectores</p>
         <h2 id="industries-title" class="type-h2 industries__title">
           Un mismo sistema, adaptado a cómo trabaja tu sector.
         </h2>
@@ -74,8 +69,7 @@ const visuals: Record<
               class:list={["industry-tab", { "is-active": index === 0 }]}
               data-tab={index}
             >
-              <span class="industry-tab__index mono">{String(index + 1).padStart(2, "0")}</span>
-              <span>{industry.name}</span>
+              <span>{industry.shortName}</span>
             </button>
           ))
         }
@@ -104,10 +98,7 @@ const visuals: Record<
 
                     <div class="industry-panel__blocks">
                       <div class="industry-block">
-                        <h4 class="industry-block__heading">
-                          <span class="industry-block__dot industry-block__dot--red" aria-hidden="true" />
-                          Retos que frenan
-                        </h4>
+                        <h4 class="industry-block__heading">Retos que frenan</h4>
                         <ul class="industry-challenges">
                           {industry.challenges.map((challenge) => (
                             <li>{challenge}</li>
@@ -116,10 +107,7 @@ const visuals: Record<
                       </div>
 
                       <div class="industry-block industry-block--flow">
-                        <h4 class="industry-block__heading">
-                          <span class="industry-block__dot" aria-hidden="true" />
-                          Cómo lo ordena Trazo
-                        </h4>
+                        <h4 class="industry-block__heading">Cómo lo ordena Trazo</h4>
                         <ol class="industry-flow">
                           {industry.flow.map((step, stepIndex) => (
                             <li>
@@ -155,7 +143,6 @@ const visuals: Record<
                         </div>
                       </div>
                       <p class="industry-visual__caption">
-                        <span aria-hidden="true"></span>
                         {visual.tag} · captura real con datos de demostración
                       </p>
                     </div>
@@ -288,7 +275,7 @@ const visuals: Record<
     position: relative;
     isolation: isolate;
     overflow: clip;
-    background: linear-gradient(180deg, #f0f7fc 0%, #eaf4fb 48%, #f2f8fd 100%);
+    background: linear-gradient(180deg, #f3f8fc 0%, #eef6fb 48%, #f4f9fd 100%);
   }
 
   .industries__bg {
@@ -296,9 +283,6 @@ const visuals: Record<
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(42% 40% at 94% 8%, rgba(186, 225, 250, 0.6), transparent 72%),
-      radial-gradient(38% 42% at 4% 72%, rgba(9, 104, 172, 0.1), transparent 72%);
   }
 
   .industries__grid {
@@ -312,29 +296,6 @@ const visuals: Record<
     -webkit-mask-image: radial-gradient(82% 75% at 50% 40%, #000 10%, transparent 80%);
   }
 
-  .industries__orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(10px);
-    will-change: transform;
-  }
-
-  .industries__orb--one {
-    top: -14rem;
-    right: -12rem;
-    width: 38rem;
-    height: 38rem;
-    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.65), transparent 72%);
-  }
-
-  .industries__orb--two {
-    bottom: -16rem;
-    left: -14rem;
-    width: 36rem;
-    height: 36rem;
-    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.16), transparent 72%);
-  }
-
   .industries__header {
     display: grid;
     gap: 1.25rem;
@@ -344,9 +305,6 @@ const visuals: Record<
   }
 
   .industries__kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
     margin: 0 0 1rem;
     font-family: var(--font-mono);
     font-size: 0.65rem;
@@ -356,13 +314,6 @@ const visuals: Record<
     color: var(--color-brand-blue);
   }
 
-  .industries__kicker-dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.12);
-  }
 
   .industries__title {
     max-width: 18ch;
@@ -428,16 +379,7 @@ const visuals: Record<
       0 12px 26px -14px rgba(9, 104, 172, 0.75);
   }
 
-  .industry-tab__index {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 500;
-    color: var(--color-brand-blue);
-  }
 
-  .industry-tab.is-active .industry-tab__index {
-    color: var(--color-brand-sky);
-  }
 
   .industry-panels {
     display: grid;
@@ -521,18 +463,7 @@ const visuals: Record<
     color: var(--color-ink-muted);
   }
 
-  .industry-block__dot {
-    width: 0.36rem;
-    height: 0.36rem;
-    border-radius: 50%;
-    background: var(--color-brand-blue);
-    box-shadow: 0 0 0 3px rgba(9, 104, 172, 0.12);
-  }
 
-  .industry-block__dot--red {
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.12);
-  }
 
   .industry-challenges {
     display: grid;
@@ -713,14 +644,6 @@ const visuals: Record<
     color: var(--color-ink-muted);
   }
 
-  .industry-visual__caption span {
-    width: 0.3rem;
-    height: 0.3rem;
-    margin-top: 0.32rem;
-    flex: none;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-  }
 
   .industry-deliverables-wrap {
     margin-top: 1.35rem;

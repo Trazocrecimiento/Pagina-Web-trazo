@@ -7,17 +7,11 @@ import Icon from "../ui/Icon.astro";
 <section id="automatizacion" class="ai-section texture-noise section-pad" aria-labelledby="ai-title">
   <div class="ai-bg" aria-hidden="true">
     <div class="ai-grid-lines"></div>
-    <span class="ai-orb ai-orb--one" data-parallax="30"></span>
-    <span class="ai-orb ai-orb--two" data-parallax="-38"></span>
-    <span class="ai-orb ai-orb--three" data-parallax="20"></span>
   </div>
 
   <div class="wrap ai-layout">
     <div class="ai-copy" data-reveal>
-      <p class="ai-eyebrow">
-        <span class="ai-eyebrow__dot" aria-hidden="true"></span>
-        {site.ai.eyebrow}
-      </p>
+      <p class="ai-eyebrow">{site.ai.eyebrow}</p>
       <h2 id="ai-title" class="type-h2 ai-title">{site.ai.title}</h2>
       <p class="ai-description">{site.ai.description}</p>
 
@@ -67,10 +61,7 @@ import Icon from "../ui/Icon.astro";
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(54% 48% at 86% 12%, rgba(9, 104, 172, 0.42), transparent 70%),
-      radial-gradient(44% 44% at 6% 86%, rgba(186, 225, 250, 0.11), transparent 72%),
-      linear-gradient(180deg, #081722 0%, #06131b 55%, #07141c 100%);
+    background: linear-gradient(180deg, #081823 0%, #07141d 54%, #08161f 100%);
   }
 
   .ai-grid-lines {
@@ -87,37 +78,6 @@ import Icon from "../ui/Icon.astro";
       rgba(0, 0, 0, 0.9) 62%,
       transparent 100%
     );
-  }
-
-  .ai-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(12px);
-    will-change: transform;
-  }
-
-  .ai-orb--one {
-    top: -20rem;
-    right: -12rem;
-    width: 46rem;
-    height: 46rem;
-    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.58), transparent 72%);
-  }
-
-  .ai-orb--two {
-    bottom: -20rem;
-    left: -14rem;
-    width: 40rem;
-    height: 40rem;
-    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.16), transparent 72%);
-  }
-
-  .ai-orb--three {
-    top: 30%;
-    left: 42%;
-    width: 26rem;
-    height: 26rem;
-    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.22), transparent 72%);
   }
 
   .ai-layout {
@@ -139,14 +99,6 @@ import Icon from "../ui/Icon.astro";
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-brand-sky);
-  }
-
-  .ai-eyebrow__dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.14);
   }
 
   .ai-title {

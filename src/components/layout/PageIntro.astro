@@ -11,14 +11,9 @@ const { title, description, label } = Astro.props;
 <section class="page-hero texture-noise">
   <div class="page-hero__bg" aria-hidden="true">
     <div class="page-hero__grid"></div>
-    <span class="page-hero__orb page-hero__orb--one" data-parallax="24"></span>
-    <span class="page-hero__orb page-hero__orb--two" data-parallax="-28"></span>
     <svg class="page-hero__routes" viewBox="0 0 640 460" fill="none">
       <path d="M-40 360 C140 300 190 150 360 210 C490 256 520 120 690 60" />
       <path d="M-30 430 C180 360 270 300 400 330 C520 358 590 300 690 250" />
-      <circle cx="360" cy="210" r="5" />
-      <circle cx="520" cy="150" r="3.5" />
-      <circle cx="166" cy="288" r="4" />
     </svg>
   </div>
 
@@ -26,10 +21,7 @@ const { title, description, label } = Astro.props;
     <div class="page-hero__main">
       {
         label && (
-          <p class="page-hero__label glass-dark">
-            <span class="page-hero__label-dot" aria-hidden="true" />
-            {label}
-          </p>
+          <p class="page-hero__label">{label}</p>
         )
       }
       <h1 class="page-hero__title">{title}</h1>
@@ -61,10 +53,7 @@ const { title, description, label } = Astro.props;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(52% 58% at 84% 12%, rgba(9, 104, 172, 0.48), transparent 72%),
-      radial-gradient(44% 52% at 8% 86%, rgba(186, 225, 250, 0.13), transparent 72%),
-      linear-gradient(180deg, #081720 0%, #07141c 55%, #08161f 100%);
+    background: linear-gradient(180deg, #081720 0%, #07151d 55%, #091821 100%);
   }
 
   .page-hero__grid {
@@ -78,28 +67,8 @@ const { title, description, label } = Astro.props;
     -webkit-mask-image: radial-gradient(80% 74% at 50% 40%, #000 12%, transparent 82%);
   }
 
-  .page-hero__orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(12px);
-    will-change: transform;
-  }
 
-  .page-hero__orb--one {
-    top: -18rem;
-    right: -10rem;
-    width: 42rem;
-    height: 42rem;
-    background: radial-gradient(closest-side, rgba(9, 104, 172, 0.52), transparent 72%);
-  }
 
-  .page-hero__orb--two {
-    bottom: -18rem;
-    left: -14rem;
-    width: 36rem;
-    height: 36rem;
-    background: radial-gradient(closest-side, rgba(186, 225, 250, 0.17), transparent 72%);
-  }
 
   .page-hero__routes {
     position: absolute;
@@ -116,10 +85,6 @@ const { title, description, label } = Astro.props;
     stroke-dasharray: 5 7;
   }
 
-  .page-hero__routes circle {
-    fill: rgba(186, 225, 250, 0.7);
-  }
-
   .page-hero__inner {
     position: relative;
     z-index: 1;
@@ -129,27 +94,14 @@ const { title, description, label } = Astro.props;
   }
 
   .page-hero__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin: 0 0 1.25rem;
-    border-radius: 999px;
-    padding: 0.46rem 0.82rem;
+    margin: 0 0 1.15rem;
     font-family: var(--font-mono);
     font-size: 0.65rem;
     font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.08em;
+    line-height: 1.4;
+    letter-spacing: 0.11em;
     text-transform: uppercase;
-    color: rgba(228, 243, 253, 0.84);
-  }
-
-  .page-hero__label-dot {
-    width: 0.38rem;
-    height: 0.38rem;
-    border-radius: 50%;
-    background: var(--color-brand-red);
-    box-shadow: 0 0 0 4px rgba(238, 71, 81, 0.16);
+    color: var(--color-brand-sky);
   }
 
   .page-hero__title {

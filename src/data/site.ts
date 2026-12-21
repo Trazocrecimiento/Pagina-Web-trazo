@@ -23,7 +23,8 @@ export type IconName =
   | "mail"
   | "shield"
   | "send"
-  | "alert";
+  | "alert"
+  | "heart";
 
 export type NavItem = {
   label: string;
@@ -170,7 +171,7 @@ export const site = {
   diagnosticEndpoint,
   turnstileSiteKey,
   contact: {
-    email: "ceomiguel@trazocrecimiento.digital",
+    email: "contacto@trazocrecimiento.digital",
     whatsappUrl: "",
   },
   flags: {
@@ -245,6 +246,20 @@ export const site = {
         position: "mid-right",
       },
     ] satisfies StageWidget[],
+  },
+  human: {
+    kicker: "Lo humano primero",
+    title: "La tecnología también sirve para mirar a los ojos.",
+    description:
+      "Detrás de cada cita hay una persona que quiere sentirse escuchada. Automatizamos lo repetitivo —mensajes, recordatorios, seguimientos— para que tu equipo recupere tiempo y presencia humana.",
+    points: [
+      "Menos tareas repetitivas, más conversaciones con contexto.",
+      "La IA sugiere; tu equipo escucha, decide y acompaña.",
+      "Tecnología cercana, que ordena sin imponerse.",
+    ],
+    quote: "Que la operación no te quite tiempo para escuchar.",
+    quoteMeta: "El sistema trabaja para que tu equipo pueda estar presente.",
+    link: { label: "Conoce cómo pensamos", href: "/nosotros" },
   },
   trust: {
     items: [

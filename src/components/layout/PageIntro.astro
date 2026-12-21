@@ -1,0 +1,54 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  label?: string;
+}
+
+const { title, description, label } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class="wrap page-hero__grid">
+    <div>
+      {
+        label && (
+          <p class="eyebrow mb-5 flex items-center gap-2 text-brand-blue">
+            <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand-red" aria-hidden="true" />
+            {label}
+          </p>
+        )
+      }
+      <h1 class="page-title">{title}</h1>
+    </div>
+    <div class="page-hero__aside">
+      {description && <p class="type-lead max-w-[46ch]">{description}</p>}
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-title {
+    max-width: 15ch;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(2.45rem, 5.1vw, 4.75rem);
+    line-height: 0.99;
+    letter-spacing: -0.045em;
+    color: var(--color-ink);
+  }
+
+  .page-hero__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.4rem;
+  }
+
+  @media (min-width: 960px) {
+    .page-hero__aside {
+      padding-bottom: 0.35rem;
+    }
+  }
+</style>

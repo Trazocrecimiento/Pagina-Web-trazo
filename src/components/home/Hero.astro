@@ -1,0 +1,197 @@
+---
+import { site } from "../../data/site";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import SystemMockup from "../ui/SystemMockup.astro";
+---
+
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="hero__grid-lines" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="hero__layout">
+      <div class="hero__copy">
+        <p class="hero__badge" data-hero-reveal>
+          <span class="hero__badge-dot" aria-hidden="true"></span>
+          {site.hero.badge}
+        </p>
+
+        <h1 id="hero-title" class="type-hero hero__title" data-hero-reveal aria-label={site.hero.title}>
+          <span class="hero__title-lines" aria-hidden="true">
+            {
+              site.hero.titleLines.map((line) => (
+                <span class="block">{line}</span>
+              ))
+            }
+          </span>
+        </h1>
+
+        <p class="type-lead hero__subtitle" data-hero-reveal>
+          {site.hero.subtitle}
+        </p>
+
+        <div class="hero__actions" data-hero-reveal>
+          <Button href={site.hero.primaryCta.href}>
+            {site.hero.primaryCta.label}
+            <Icon name="arrow-right" class="h-4 w-4" />
+          </Button>
+          <a href={site.hero.secondaryCta.href} class="hero__secondary">
+            <span>{site.hero.secondaryCta.label}</span>
+            <span class="hero__secondary-icon" aria-hidden="true">
+              <Icon name="chevron-down" class="h-4 w-4" />
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <SystemMockup />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg);
+    padding-top: clamp(3rem, 6.5vw, 6rem);
+    padding-bottom: clamp(3.25rem, 6.5vw, 5.75rem);
+  }
+
+  .hero__glow {
+    position: absolute;
+    top: -16rem;
+    right: -12rem;
+    width: min(52rem, 85vw);
+    height: min(52rem, 85vw);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgba(186, 225, 250, 0.46),
+      rgba(186, 225, 250, 0.14) 54%,
+      transparent 76%
+    );
+    filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .hero__grid-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(27, 37, 43, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(27, 37, 43, 0.025) 1px, transparent 1px);
+    background-size: 88px 88px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 76%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 76%);
+  }
+
+  .hero__layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(2.25rem, 5vw, 3rem);
+    align-items: center;
+  }
+
+  .hero__copy {
+    max-width: 40rem;
+  }
+
+  .hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 clamp(1.35rem, 2.6vw, 2rem);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    padding: 0.45rem 0.78rem;
+    background: rgba(255, 255, 255, 0.72);
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-muted);
+    backdrop-filter: blur(8px);
+  }
+
+  .hero__badge-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.13);
+  }
+
+  .hero__title {
+    color: var(--color-ink);
+  }
+
+  .hero__title-lines {
+    display: block;
+  }
+
+  .hero__subtitle {
+    margin-top: clamp(1.35rem, 2.4vw, 1.9rem);
+    max-width: 34rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.35rem 1.75rem;
+    margin-top: clamp(1.8rem, 3.2vw, 2.4rem);
+  }
+
+  .hero__secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.93rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .hero__secondary-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 50%;
+    color: var(--color-brand-blue);
+    transition:
+      transform 0.25s var(--ease-out-soft),
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .hero__secondary:hover .hero__secondary-icon {
+    transform: translateY(2px);
+    border-color: rgba(9, 104, 172, 0.34);
+    background: rgba(186, 225, 250, 0.2);
+  }
+
+  .hero__visual {
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__layout {
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+    }
+
+    .hero__visual {
+      margin-right: -1.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+type Variant = "primary" | "secondary" | "blue" | "light" | "ghost-light";
+type Size = "md" | "sm";
+
+interface Props {
+  href?: string;
+  variant?: Variant;
+  size?: Size;
+  type?: "button" | "submit";
+  class?: string;
+  id?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+}
+
+const {
+  href,
+  variant = "primary",
+  size = "md",
+  type = "button",
+  class: className = "",
+  id,
+  disabled = false,
+  ariaLabel,
+} = Astro.props;
+
+const classes = [
+  "btn",
+  `btn-${variant}`,
+  size === "sm" ? "btn-sm" : "",
+  className,
+]
+  .filter(Boolean)
+  .join(" ");
+---
+
+{
+  href ? (
+    <a href={href} class={classes} id={id} aria-label={ariaLabel}>
+      <slot />
+    </a>
+  ) : (
+    <button
+      type={type}
+      class={classes}
+      id={id}
+      disabled={disabled}
+      aria-label={ariaLabel}
+    >
+      <slot />
+    </button>
+  )
+}

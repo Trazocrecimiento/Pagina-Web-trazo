@@ -1,0 +1,80 @@
+---
+import { site } from "../../data/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  type?: "website" | "article";
+}
+
+const {
+  title,
+  description = site.description,
+  image = "/og-trazo.png",
+  noindex = false,
+  type = "website",
+} = Astro.props;
+
+const fullTitle = title.includes(site.name) ? title : `${title} — ${site.name}`;
+const path = Astro.url.pathname === "/" ? "/" : Astro.url.pathname.replace(/\/+$/, "");
+const canonical = new URL(path, site.url).href;
+const ogImage = new URL(image, site.url).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${site.url}/#organization`,
+      name: site.name,
+      url: site.url,
+      logo: `${site.url}/brand/trazo-simbolo.svg`,
+      email: site.contact.email,
+      description: site.description,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      url: site.url,
+      name: site.name,
+      description: site.description,
+      inLanguage: "es",
+      publisher: { "@id": `${site.url}/#organization` },
+    },
+  ],
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={site.name} />
+<meta name="theme-color" content="#1B252B" />
+{noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow" />}
+<link rel="canonical" href={canonical} />
+
+<link rel="icon" href="/brand/trazo-favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="/brand/trazo-favicon.png" />
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+
+<meta property="og:type" content={type} />
+<meta property="og:locale" content="es_CO" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Trazo — Sistemas digitales de crecimiento" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<slot name="head" />

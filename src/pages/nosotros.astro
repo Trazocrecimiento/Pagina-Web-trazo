@@ -1,0 +1,539 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/layout/PageIntro.astro";
+import Icon from "../components/ui/Icon.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+
+const principles = [
+  {
+    icon: "target" as const,
+    title: "Claridad antes de herramientas",
+    text: "Ninguna tecnología arregla una propuesta confusa. Primero definimos qué problema resolvemos y para quién.",
+  },
+  {
+    icon: "layers" as const,
+    title: "Sistemas antes que canales",
+    text: "No sumamos piezas aisladas. Diseñamos un recorrido coherente entre marca, captación, operación y datos.",
+  },
+  {
+    icon: "shield" as const,
+    title: "Automatización con control humano",
+    text: "La IA y las reglas aceleran el trabajo repetitivo; las decisiones sensibles conservan revisión y criterio humano.",
+  },
+  {
+    icon: "chart" as const,
+    title: "Datos para decidir",
+    text: "Medimos lo que ayuda a mejorar. Menos vanidad y más visibilidad sobre el camino real del cliente.",
+  },
+];
+
+const stages = [
+  {
+    label: "Hoy",
+    title: "Servicios de alto valor y plataforma propia",
+    text: "Diseñamos e implementamos sistemas digitales para clínicas, estética y servicios especializados, apalancados en Frappe, CRM, agenda y automatización.",
+  },
+  {
+    label: "Siguiente",
+    title: "Productos y componentes reutilizables",
+    text: "Convertimos los aprendizajes de cada implementación en módulos, plantillas y flujos que reducen el tiempo de puesta en marcha.",
+  },
+  {
+    label: "Visión",
+    title: "Productos, tecnología e IA propia",
+    text: "Evolucionar hacia una plataforma con inteligencia artificial propia y nuevas líneas de crecimiento para negocios de servicios.",
+  },
+];
+---
+
+<Layout
+  title="Nosotros"
+  description="Trazo nace en pandemia con una idea: convertir la incertidumbre en dirección. Conoce nuestra historia, misión, visión y principios."
+>
+  <PageIntro
+    label="Nosotros"
+    title="Trazar el camino correcto, también como empresa."
+    description="Trazo nace en pandemia, cuando la incertidumbre obligó a replantear cómo crecen los negocios. Dos socios decidieron convertir esa pregunta en una práctica concreta."
+  />
+
+  <section class="about-story section-pad" aria-labelledby="story-title">
+    <div class="wrap about-story__grid">
+      <div class="about-story__copy">
+        <p class="about-kicker">Nuestro origen</p>
+        <h2 id="story-title" class="type-h2 about-title">
+          Un nombre sencillo para una idea exigente.
+        </h2>
+        <div class="about-text">
+          <p>
+            En pandemia, muchos negocios descubrieron que tener presencia digital no era suficiente.
+            Faltaba un recorrido que conectara estrategia, marca, tecnología y conversión en una
+            operación real.
+          </p>
+          <p>
+            De ahí nació <strong>Trazo</strong>: una palabra simple en español que nombra lo esencial.
+            Trazar es decidir una dirección antes de moverse. Es dejar de improvisar para construir
+            un camino que otros puedan recorrer.
+          </p>
+          <p>
+            Empezamos resolviendo problemas de captación, web, agenda y seguimiento para clínicas,
+            centros de estética y servicios especializados. Con cada proyecto confirmamos que el
+            verdadero valor no está en una herramienta aislada, sino en cómo todas las piezas
+            trabajan juntas.
+          </p>
+          <p>
+            Hoy combinamos servicios de alto valor con una plataforma propia que ordena el ciclo
+            comercial completo. Nuestro horizonte es evolucionar hacia productos, tecnología e
+            inteligencia artificial diseñados para convertir oportunidades en resultados.
+          </p>
+        </div>
+      </div>
+
+      <aside class="origin-panel" aria-label="Idea central de Trazo">
+        <div class="origin-panel__mark">
+          <img src="/brand/trazo-simbolo.svg" alt="" width="46" height="46" />
+        </div>
+        <p class="origin-panel__quote">
+          «Crecer no es avanzar sin rumbo, sino trazar el camino correcto.»
+        </p>
+        <div class="origin-panel__meta">
+          <span>Trazo</span>
+          <span>Origen · Pandemia</span>
+          <span>Dos socios · Una dirección</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="mission section-pad" aria-labelledby="mission-title">
+    <div class="wrap">
+      <div class="mission__grid">
+        <article class="mission-card mission-card--ink" data-reveal>
+          <span class="mission-card__icon">
+            <Icon name="target" class="h-5 w-5" />
+          </span>
+          <p class="mission-card__label">Misión</p>
+          <h2 id="mission-title" class="type-h3 mission-card__title">
+            Transformar ideas y negocios en sistemas digitales capaces de generar crecimiento.
+          </h2>
+          <p class="mission-card__text">
+            Conectar estrategia, marca, tecnología, automatización e inteligencia artificial para
+            convertir oportunidades en resultados.
+          </p>
+        </article>
+
+        <article class="mission-card" data-reveal>
+          <span class="mission-card__icon">
+            <Icon name="layers" class="h-5 w-5" />
+          </span>
+          <p class="mission-card__label">Visión</p>
+          <h2 class="type-h3 mission-card__title">
+            Evolucionar desde servicios de alto valor hacia productos, tecnología e IA propia.
+          </h2>
+          <p class="mission-card__text">
+            Construir una plataforma que acompañe el crecimiento de los negocios de servicios y que
+            pueda evolucionar al ritmo de sus necesidades.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="principles section-pad" aria-labelledby="principles-title">
+    <div class="wrap">
+      <div class="principles__head">
+        <p class="about-kicker">Cómo pensamos</p>
+        <h2 id="principles-title" class="type-h2 principles__title">
+          Cuatro principios que guían cada decisión.
+        </h2>
+      </div>
+
+      <div class="principles__grid">
+        {
+          principles.map((principle) => (
+            <article class="principle" data-reveal>
+              <span class="principle__icon">
+                <Icon name={principle.icon} class="h-5 w-5" />
+              </span>
+              <h3 class="type-h4 principle__title">{principle.title}</h3>
+              <p class="principle__text">{principle.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="roadmap section-pad" aria-labelledby="roadmap-title">
+    <div class="wrap">
+      <div class="roadmap__head">
+        <p class="about-kicker">Hacia dónde vamos</p>
+        <h2 id="roadmap-title" class="type-h2 roadmap__title">
+          Una evolución por etapas, con los pies en la operación.
+        </h2>
+      </div>
+
+      <ol class="roadmap__steps">
+        {
+          stages.map((stage, index) => (
+            <li class="roadmap-stage" data-reveal>
+              <div class="roadmap-stage__top">
+                <span class="roadmap-stage__index mono">0{index + 1}</span>
+                <span class="roadmap-stage__label">{stage.label}</span>
+              </div>
+              <h3 class="type-h4 roadmap-stage__title">{stage.title}</h3>
+              <p class="roadmap-stage__text">{stage.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <FinalCta />
+</Layout>
+
+<style>
+  .about-kicker {
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--color-brand-blue);
+  }
+
+  .about-story {
+    background: var(--color-bg);
+  }
+
+  .about-story__grid {
+    display: grid;
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .about-title {
+    max-width: 15ch;
+  }
+
+  .about-text {
+    margin-top: 1.65rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .about-text p {
+    max-width: 64ch;
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.78;
+    color: var(--color-ink-muted);
+  }
+
+  .about-text strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .origin-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: 1.75rem;
+    padding: clamp(1.5rem, 3vw, 2.3rem);
+    background:
+      radial-gradient(85% 80% at 100% 0%, rgba(186, 225, 250, 0.56), transparent 70%),
+      var(--color-bg-subtle);
+  }
+
+  .origin-panel::after {
+    content: "";
+    position: absolute;
+    right: -2.5rem;
+    bottom: -3.5rem;
+    width: 11rem;
+    height: 11rem;
+    border: 1px solid rgba(9, 104, 172, 0.12);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .origin-panel__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    border: 1px solid var(--hairline);
+    border-radius: 1.15rem;
+    background: rgba(255, 255, 255, 0.82);
+  }
+
+  .origin-panel__mark img {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  .origin-panel__quote {
+    max-width: 18ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.5vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    color: var(--color-ink);
+  }
+
+  .origin-panel__meta {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-muted);
+  }
+
+  .origin-panel__meta span:first-child {
+    color: var(--color-brand-blue);
+  }
+
+  .mission {
+    background: var(--color-bg-subtle);
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .mission__grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .mission-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: 1px solid var(--hairline);
+    border-radius: 1.65rem;
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+    background: #ffffff;
+  }
+
+  .mission-card--ink {
+    border-color: var(--color-ink);
+    background:
+      radial-gradient(70% 80% at 100% 0%, rgba(9, 104, 172, 0.38), transparent 70%),
+      var(--color-ink);
+    color: #ffffff;
+  }
+
+  .mission-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.65rem;
+    height: 2.65rem;
+    border: 1px solid rgba(9, 104, 172, 0.14);
+    border-radius: 0.85rem;
+    background: rgba(186, 225, 250, 0.22);
+    color: var(--color-brand-blue);
+  }
+
+  .mission-card--ink .mission-card__icon {
+    border-color: rgba(186, 225, 250, 0.18);
+    background: rgba(186, 225, 250, 0.1);
+    color: var(--color-brand-sky);
+  }
+
+  .mission-card__label {
+    margin: 1.35rem 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .mission-card--ink .mission-card__label {
+    color: var(--color-brand-sky);
+  }
+
+  .mission-card__title {
+    max-width: 22ch;
+    margin: 0;
+  }
+
+  .mission-card--ink .mission-card__title {
+    color: #ffffff;
+  }
+
+  .mission-card__text {
+    max-width: 48ch;
+    margin: 1rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.72;
+    color: var(--color-ink-muted);
+  }
+
+  .mission-card--ink .mission-card__text {
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  .principles {
+    background: var(--color-bg);
+  }
+
+  .principles__head {
+    max-width: 44rem;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .principles__title {
+    max-width: 17ch;
+  }
+
+  .principles__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .principle {
+    padding: 1.4rem 0 1.6rem;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .principle__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-bottom: 1rem;
+    border: 1px solid rgba(9, 104, 172, 0.14);
+    border-radius: 0.8rem;
+    background: var(--color-bg-subtle);
+    color: var(--color-brand-blue);
+  }
+
+  .principle__title {
+    margin-bottom: 0.55rem;
+  }
+
+  .principle__text {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 0.89rem;
+    line-height: 1.68;
+    color: var(--color-ink-muted);
+  }
+
+  .roadmap {
+    background: var(--color-bg-subtle);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .roadmap__head {
+    max-width: 46rem;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .roadmap__title {
+    max-width: 19ch;
+  }
+
+  .roadmap__steps {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .roadmap-stage {
+    padding: 1.45rem 0 1.65rem;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .roadmap-stage__top {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .roadmap-stage__index {
+    font-size: 0.66rem;
+    color: var(--color-brand-blue);
+  }
+
+  .roadmap-stage__label {
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    padding: 0.24rem 0.55rem;
+    background: rgba(255, 255, 255, 0.8);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
+    color: var(--color-ink);
+  }
+
+  .roadmap-stage__title {
+    max-width: 23ch;
+    margin-bottom: 0.55rem;
+  }
+
+  .roadmap-stage__text {
+    max-width: 40ch;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.68;
+    color: var(--color-ink-muted);
+  }
+
+  @media (min-width: 760px) {
+    .mission__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .principles__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    .roadmap__steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .roadmap-stage {
+      border-top: 1px solid var(--hairline-strong);
+    }
+  }
+
+  @media (min-width: 980px) {
+    .about-story__grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(3rem, 7vw, 6rem);
+    }
+
+    .origin-panel {
+      position: sticky;
+      top: calc(var(--nav-h) + 2.5rem);
+      min-height: 28rem;
+    }
+
+    .principles__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 1.75rem;
+    }
+  }
+</style>

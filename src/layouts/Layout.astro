@@ -1,0 +1,44 @@
+---
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/inter";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/global.css";
+
+import BaseHead from "../components/layout/BaseHead.astro";
+import Navbar from "../components/layout/Navbar.astro";
+import Footer from "../components/layout/Footer.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  type?: "website" | "article";
+}
+
+const { title, description, image, noindex = false, type = "website" } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <BaseHead title={title} description={description} image={image} noindex={noindex} type={type}>
+      <Fragment slot="head"><slot name="head" /></Fragment>
+    </BaseHead>
+  </head>
+  <body class="min-h-screen bg-bg text-ink antialiased">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <Navbar currentPath={currentPath} />
+    <main id="contenido" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { initSiteMotion } from "../lib/motion";
+
+      initSiteMotion();
+    </script>
+  </body>
+</html>

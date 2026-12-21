@@ -1,0 +1,134 @@
+---
+import { site } from "../../data/site";
+import FlowSimulator from "../ui/FlowSimulator.astro";
+---
+
+<section id="automatizacion" class="ai-section section-pad" aria-labelledby="ai-title">
+  <div class="ai-glow" aria-hidden="true"></div>
+  <div class="ai-grid-lines" aria-hidden="true"></div>
+
+  <div class="wrap ai-layout">
+    <div class="ai-copy" data-reveal>
+      <p class="eyebrow ai-eyebrow">{site.ai.eyebrow}</p>
+      <h2 id="ai-title" class="type-h2 ai-title">{site.ai.title}</h2>
+      <p class="ai-description">{site.ai.description}</p>
+      <p class="ai-note">
+        <span aria-hidden="true"></span>
+        {site.ai.note}
+      </p>
+    </div>
+
+    <div class="ai-visual">
+      <FlowSimulator />
+    </div>
+  </div>
+</section>
+
+<style>
+  .ai-section {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-ink);
+    color: #ffffff;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .ai-glow {
+    position: absolute;
+    top: -34%;
+    right: -14%;
+    width: min(54rem, 90vw);
+    height: min(54rem, 90vw);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgba(9, 104, 172, 0.58),
+      rgba(9, 104, 172, 0.18) 48%,
+      transparent 74%
+    );
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  .ai-grid-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(186, 225, 250, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(186, 225, 250, 0.035) 1px, transparent 1px);
+    background-size: 96px 96px;
+    mask-image: linear-gradient(115deg, transparent 12%, rgba(0, 0, 0, 0.85) 72%, transparent 100%);
+    -webkit-mask-image: linear-gradient(
+      115deg,
+      transparent 12%,
+      rgba(0, 0, 0, 0.85) 72%,
+      transparent 100%
+    );
+  }
+
+  .ai-layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(2.25rem, 5vw, 3.5rem);
+    align-items: start;
+  }
+
+  .ai-eyebrow {
+    margin: 0 0 1.15rem;
+    color: var(--color-brand-sky);
+  }
+
+  .ai-title {
+    max-width: 13ch;
+    color: #ffffff;
+  }
+
+  .ai-description {
+    max-width: 38rem;
+    margin: 1.4rem 0 0;
+    font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+    line-height: 1.72;
+    color: rgba(255, 255, 255, 0.69);
+  }
+
+  .ai-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    max-width: 35rem;
+    margin: 2rem 0 0;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--hairline-dark);
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    line-height: 1.65;
+    color: rgba(186, 225, 250, 0.62);
+  }
+
+  .ai-note span {
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-top: 0.25rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+  }
+
+  .ai-visual {
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .ai-layout {
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .ai-copy {
+      position: sticky;
+      top: calc(var(--nav-h) + 2.5rem);
+    }
+  }
+</style>

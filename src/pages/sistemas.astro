@@ -1,0 +1,301 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/layout/PageIntro.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+import { site } from "../data/site";
+
+const layers = site.systemLayers;
+---
+
+<Layout
+  title="Sistemas"
+  description="Cinco capas que conectan estrategia, captación, CRM, agenda, automatización e IA para convertir oportunidades en resultados medibles."
+>
+  <PageIntro
+    label="Arquitectura Trazo"
+    title="Un sistema completo, no una suma de herramientas."
+    description="Diseñamos cada capa para que converse con las demás. Así, una conversación se convierte en una cita, la cita en seguimiento y el seguimiento en una decisión con datos."
+  >
+    <Button href="/diagnostico">
+      Agendar diagnóstico
+      <Icon name="arrow-right" class="h-4 w-4" />
+    </Button>
+  </PageIntro>
+
+  <nav class="system-index" aria-label="Capas del sistema">
+    <div class="wrap">
+      <ol class="system-index__list">
+        {
+          layers.map((layer) => (
+            <li>
+              <a href={`#${layer.id}`}>
+                <span class="mono">{layer.index}</span>
+                {layer.name}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </nav>
+
+  <div class="system-stack">
+    {
+      layers.map((layer, index) => (
+        <section
+          id={layer.id}
+          class:list={["system-layer", { "system-layer--soft": index % 2 === 1 }]}
+          aria-labelledby={`layer-title-${layer.id}`}
+        >
+          <div class="wrap system-layer__grid">
+            <div class="system-layer__intro" data-reveal>
+              <div class="system-layer__meta">
+                <span class="system-layer__icon">
+                  <Icon name={layer.icon} class="h-5 w-5" />
+                </span>
+                <span class="system-layer__index mono">{layer.index}</span>
+              </div>
+              <h2 id={`layer-title-${layer.id}`} class="type-h2 system-layer__name">
+                {layer.name}
+              </h2>
+              <p class="system-layer__summary">{layer.summary}</p>
+            </div>
+
+            <div class="system-layer__detail">
+              <div class="system-layer__block" data-reveal>
+                <h3 class="system-layer__label">El reto</h3>
+                <p class="system-layer__problem">{layer.problem}</p>
+              </div>
+
+              <div class="system-layer__block" data-reveal>
+                <h3 class="system-layer__label">Qué incluye</h3>
+                <ul class="system-layer__includes">
+                  {layer.includes.map((item) => (
+                    <li>
+                      <Icon name="check" class="h-4 w-4" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="system-layer__split">
+                <div class="system-layer__note" data-reveal>
+                  <h3 class="system-layer__label">Integración</h3>
+                  <p>{layer.integration}</p>
+                </div>
+                <div class="system-layer__note system-layer__note--outcome" data-reveal>
+                  <h3 class="system-layer__label">Resultado</h3>
+                  <p>{layer.outcome}</p>
+                </div>
+              </div>
+
+              <a href="/diagnostico" class="link-arrow system-layer__cta">
+                Revisar esta capa en mi operación
+                <Icon name="arrow-right" class="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <FinalCta />
+</Layout>
+
+<style>
+  .system-index {
+    border-bottom: 1px solid var(--hairline);
+    background: var(--color-bg);
+  }
+
+  .system-index__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.6rem;
+    margin: 0;
+    padding: 1.05rem 0;
+    list-style: none;
+  }
+
+  .system-index__list a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .system-index__list a:hover {
+    color: var(--color-brand-blue);
+  }
+
+  .system-index__list .mono {
+    font-size: 0.62rem;
+    color: var(--color-brand-blue);
+  }
+
+  .system-layer {
+    padding-block: clamp(3.25rem, 6.5vw, 5.75rem);
+    border-bottom: 1px solid var(--hairline);
+    background: var(--color-bg);
+  }
+
+  .system-layer--soft {
+    background: var(--color-bg-subtle);
+  }
+
+  .system-layer__grid {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .system-layer__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .system-layer__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.55rem;
+    height: 2.55rem;
+    border: 1px solid rgba(9, 104, 172, 0.14);
+    border-radius: 0.85rem;
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--color-brand-blue);
+  }
+
+  .system-layer__index {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+
+  .system-layer__name {
+    max-width: 14ch;
+    font-size: clamp(1.95rem, 3.2vw, 2.85rem);
+    line-height: 1.06;
+  }
+
+  .system-layer__summary {
+    max-width: 36ch;
+    margin: 1.1rem 0 0;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .system-layer__detail {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.35rem, 2.8vw, 1.95rem);
+  }
+
+  .system-layer__label {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .system-layer__problem {
+    max-width: 56ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .system-layer__includes {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .system-layer__includes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .system-layer__includes svg {
+    margin-top: 0.2rem;
+    color: var(--color-brand-blue);
+  }
+
+  .system-layer__split {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .system-layer__note {
+    border: 1px solid var(--hairline);
+    border-radius: 1rem;
+    padding: 1rem 1.1rem;
+    background: rgba(255, 255, 255, 0.68);
+  }
+
+  .system-layer__note p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.62;
+    color: var(--color-ink-muted);
+  }
+
+  .system-layer__note--outcome {
+    border-color: rgba(9, 104, 172, 0.16);
+    background: rgba(186, 225, 250, 0.2);
+  }
+
+  .system-layer__note--outcome p {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+
+  .system-layer__cta {
+    align-self: flex-start;
+  }
+
+  @media (min-width: 760px) {
+    .system-layer__split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .system-layer__grid {
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: clamp(2.5rem, 6vw, 5.5rem);
+      align-items: start;
+    }
+
+    .system-layer__intro {
+      position: sticky;
+      top: calc(var(--nav-h) + 2.5rem);
+    }
+  }
+</style>

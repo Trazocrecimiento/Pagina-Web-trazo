@@ -1,0 +1,25 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/home/Hero.astro";
+import TrustStrip from "../components/home/TrustStrip.astro";
+import ScrollNarrative from "../components/home/ScrollNarrative.astro";
+import BentoSystems from "../components/home/BentoSystems.astro";
+import AiDarkSection from "../components/home/AiDarkSection.astro";
+import IndustryTabs from "../components/home/IndustryTabs.astro";
+import PillarsMetrics from "../components/home/PillarsMetrics.astro";
+import MethodSteps from "../components/home/MethodSteps.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+import { site } from "../data/site";
+---
+
+<Layout title={`${site.name} — ${site.tagline}`} description={site.description}>
+  <Hero />
+  <TrustStrip />
+  <ScrollNarrative />
+  <BentoSystems />
+  <AiDarkSection />
+  <IndustryTabs />
+  <PillarsMetrics />
+  <MethodSteps />
+  <FinalCta />
+</Layout>

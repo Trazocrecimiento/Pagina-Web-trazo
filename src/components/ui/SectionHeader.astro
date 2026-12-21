@@ -1,0 +1,57 @@
+---
+interface Props {
+  id?: string;
+  label?: string;
+  title: string;
+  description?: string;
+  as?: "h1" | "h2";
+  dark?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  label,
+  title,
+  description,
+  as: Heading = "h2",
+  dark = false,
+  class: className = "",
+} = Astro.props;
+---
+
+<header class:list={["max-w-3xl", className]} id={id}>
+  {
+    label && (
+      <p
+        class:list={[
+          "eyebrow mb-4",
+          dark ? "text-brand-sky" : "text-brand-blue",
+        ]}
+      >
+        {label}
+      </p>
+    )
+  }
+  <Heading
+    class:list={[
+      "type-h2",
+      dark ? "text-white" : "text-ink",
+    ]}
+  >
+    {title}
+  </Heading>
+  {
+    description && (
+      <p
+        class:list={[
+          "type-lead mt-5 max-w-[62ch]",
+          dark ? "text-white/72" : "text-ink-muted",
+        ]}
+      >
+        {description}
+      </p>
+    )
+  }
+  <slot />
+</header>

@@ -1,0 +1,359 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import PageIntro from "../../components/layout/PageIntro.astro";
+import Badge from "../../components/ui/Badge.astro";
+import Icon from "../../components/ui/Icon.astro";
+import FinalCta from "../../components/home/FinalCta.astro";
+
+const casos = (await getCollection("casos")).sort((a, b) => a.data.orden - b.data.orden);
+const hasRealCase = casos.some((entry) => entry.data.tipo === "Caso real");
+const sectors = ["Salud", "Estética", "Servicios especializados"] as const;
+---
+
+<Layout
+  title="Casos"
+  description="Arquitecturas de referencia y casos reales de sistemas Trazo: contexto, sistema trazado, arquitectura y aprendizajes."
+>
+  <PageIntro
+    label="Casos"
+    title="Arquitecturas para entender cómo se conecta un sistema."
+    description="Cada ficha explica el contexto, la arquitectura propuesta y los aprendizajes. Publicamos casos reales solo cuando existen; las arquitecturas de referencia están marcadas como tales."
+  />
+
+  <section class="cases-section section-pad" aria-labelledby="cases-list-title">
+    <div class="wrap">
+      <h2 id="cases-list-title" class="sr-only">Listado de casos y arquitecturas</h2>
+
+      {
+        !hasRealCase && (
+          <div class="reference-note">
+            <span class="reference-note__mark" aria-hidden="true"></span>
+            <p>
+              Las fichas publicadas actualmente son <strong>arquitecturas de referencia</strong>:
+              mapas de cómo se diseña un sistema para un tipo de operación. No son testimonios ni
+              incluyen métricas de clientes.
+            </p>
+          </div>
+        )
+      }
+
+      <div class="cases-toolbar" data-cases-root>
+        <div
+          class="cases-filters"
+          role="group"
+          aria-label="Filtrar fichas por sector"
+          data-cases-filters
+          hidden
+        >
+          <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">
+            Todos
+          </button>
+          {
+            sectors.map((sector) => (
+              <button type="button" class="filter-chip" data-filter={sector} aria-pressed="false">
+                {sector}
+              </button>
+            ))
+          }
+        </div>
+        <p class="cases-count mono" data-cases-count role="status" aria-live="polite">
+          {casos.length} {casos.length === 1 ? "ficha" : "fichas"}
+        </p>
+      </div>
+
+      <div class="cases-grid" data-cases-grid>
+        {
+          casos.map((entry) => (
+            <a
+              href={`/casos/${entry.id}`}
+              class="case-card spotlight"
+              data-spotlight
+              data-caso-card
+              data-sector={entry.data.sector}
+            >
+              <div class="case-card__head">
+                <div class="case-card__badges">
+                  <Badge tone="neutral">{entry.data.sector}</Badge>
+                  <Badge tone={entry.data.tipo === "Caso real" ? "blue" : "sky"}>
+                    {entry.data.tipo}
+                  </Badge>
+                </div>
+                <span class="case-card__order mono">
+                  {String(entry.data.orden).padStart(2, "0")}
+                </span>
+              </div>
+              <h3 class="type-h3 case-card__title">{entry.data.title}</h3>
+              <p class="case-card__summary">{entry.data.resumen}</p>
+              <div class="case-card__foot">
+                <span class="case-card__meta">{entry.data.sector}</span>
+                <span class="case-card__link">
+                  Leer ficha
+                  <Icon name="arrow-up-right" class="h-4 w-4" />
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+
+      <p class="cases-empty" data-cases-empty hidden>
+        Todavía no hay fichas publicadas para este sector. Si quieres explorar cómo se aplicaría un
+        sistema a tu operación, podemos revisarlo en un diagnóstico.
+      </p>
+    </div>
+  </section>
+
+  <FinalCta />
+</Layout>
+
+<script>
+  const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-cases-root]"));
+
+  for (const root of roots) {
+    if (root.dataset.enhanced === "true") continue;
+    const filters = root.querySelector<HTMLElement>("[data-cases-filters]");
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-caso-card]"));
+    const count = root.querySelector<HTMLElement>("[data-cases-count]");
+    const empty = document.querySelector<HTMLElement>("[data-cases-empty]");
+    if (!filters || !buttons.length) continue;
+
+    root.dataset.enhanced = "true";
+    filters.hidden = false;
+
+    const applyFilter = (value: string) => {
+      let visible = 0;
+
+      buttons.forEach((button) => {
+        const active = button.dataset.filter === value;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      cards.forEach((card) => {
+        const matches = value === "all" || card.dataset.sector === value;
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      });
+
+      if (count) {
+        count.textContent = `${visible} ${visible === 1 ? "ficha" : "fichas"}`;
+      }
+      if (empty) empty.hidden = visible !== 0;
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        applyFilter(button.dataset.filter ?? "all");
+      });
+    });
+  }
+</script>
+
+<style>
+  .cases-section {
+    background: var(--color-bg);
+  }
+
+  .reference-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    max-width: 62rem;
+    margin-bottom: 1.65rem;
+    border: 1px solid rgba(9, 104, 172, 0.16);
+    border-radius: 1rem;
+    padding: 0.85rem 1rem;
+    background: rgba(186, 225, 250, 0.18);
+  }
+
+  .reference-note__mark {
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-top: 0.42rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-brand-blue);
+  }
+
+  .reference-note p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.62;
+    color: var(--color-ink-muted);
+  }
+
+  .reference-note strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .cases-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.5rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .cases-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-chip {
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    padding: 0.55rem 0.85rem;
+    background: transparent;
+    color: var(--color-ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 550;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      color 0.22s ease;
+  }
+
+  .filter-chip:hover {
+    border-color: rgba(27, 37, 43, 0.28);
+    color: var(--color-ink);
+  }
+
+  .filter-chip.is-active {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #ffffff;
+  }
+
+  .cases-count {
+    margin: 0;
+    font-size: 0.66rem;
+    color: var(--color-ink-muted);
+  }
+
+  .cases-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .case-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 19rem;
+    border: 1px solid var(--hairline);
+    border-radius: 1.65rem;
+    padding: clamp(1.25rem, 2.5vw, 1.9rem);
+    background:
+      radial-gradient(60% 70% at 100% 0%, rgba(186, 225, 250, 0.22), transparent 65%),
+      #ffffff;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition:
+      transform 0.3s var(--ease-out-soft),
+      box-shadow 0.3s var(--ease-out-soft);
+  }
+
+  .case-card[hidden] {
+    display: none;
+  }
+
+  .case-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .case-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .case-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .case-card__order {
+    font-size: 0.66rem;
+    color: var(--color-ink-muted);
+  }
+
+  .case-card__title {
+    max-width: 22ch;
+    font-size: clamp(1.35rem, 2.1vw, 1.65rem);
+    line-height: 1.23;
+  }
+
+  .case-card__summary {
+    max-width: 52ch;
+    margin: 0.85rem 0 1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.68;
+    color: var(--color-ink-muted);
+  }
+
+  .case-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .case-card__meta {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--color-ink-muted);
+  }
+
+  .case-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-brand-blue);
+  }
+
+  .case-card__link svg {
+    transition: transform 0.25s var(--ease-out-soft);
+  }
+
+  .case-card:hover .case-card__link svg {
+    transform: translate(2px, -2px);
+  }
+
+  .cases-empty {
+    margin: 1.25rem 0 0;
+    border: 1px dashed var(--hairline-strong);
+    border-radius: 1.2rem;
+    padding: 1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--color-ink-muted);
+  }
+
+  .cases-empty[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 780px) {
+    .cases-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+  }
+</style>

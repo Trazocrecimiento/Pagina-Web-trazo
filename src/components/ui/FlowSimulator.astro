@@ -1,0 +1,567 @@
+---
+import { site } from "../../data/site";
+import Icon from "./Icon.astro";
+
+const steps = site.ai.steps;
+---
+
+<div class="flow-sim" data-flow-root style={`--flow-count:${steps.length};--flow-index:0`}>
+  <div class="flow-tabs-wrap">
+    <div class="flow-tabs" role="tablist" aria-label="Pasos de la automatización">
+      <span class="flow-tabs__indicator" aria-hidden="true"></span>
+      {
+        steps.map((step, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`flow-tab-${step.id}`}
+            aria-controls={`flow-panel-${step.id}`}
+            aria-selected={index === 0 ? "true" : "false"}
+            tabindex={index === 0 ? "0" : "-1"}
+            class:list={["flow-tab", { "is-active": index === 0 }]}
+            data-flow-tab={index}
+          >
+            <span class="flow-tab__index mono">{String(index + 1).padStart(2, "0")}</span>
+            <span class="flow-tab__label">{step.label}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="flow-stage">
+    {
+      steps.map((step, index) => (
+        <section
+          role="tabpanel"
+          id={`flow-panel-${step.id}`}
+          aria-labelledby={`flow-tab-${step.id}`}
+          class:list={["flow-panel", { "is-active": index === 0 }]}
+          data-flow-panel={index}
+          tabindex="0"
+        >
+          <div class="flow-screen">
+            <div class="flow-screen__bar">
+              <span class="flow-badge">
+                <i></i>
+                Simulación ilustrativa
+              </span>
+              <span class="flow-meta mono">{step.meta}</span>
+            </div>
+
+            <div class="flow-screen__body">
+              <div class="flow-message">
+                <div class="flow-avatar">
+                  <Icon name="message" class="h-4 w-4" />
+                </div>
+                <div>
+                  <p class="flow-message__from">{step.customer}</p>
+                  <p class="flow-message__text">{step.message}</p>
+                </div>
+              </div>
+
+              <div class="flow-extract" aria-label="Datos estructurados">
+                {step.extraction.map((item) => (
+                  <div class="flow-extract__item">
+                    <span>{item.label}</span>
+                    <strong>{item.value}</strong>
+                  </div>
+                ))}
+              </div>
+
+              <div class="flow-pipeline" aria-label="Flujo">
+                {step.workflow.map((node, nodeIndex) => (
+                  <div class="flow-node">
+                    <span class="flow-node__dot" aria-hidden="true">
+                      {nodeIndex < step.workflow.length - 1 && <i></i>}
+                    </span>
+                    <span class="flow-node__label">{node}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="flow-screen__footer">
+              <div>
+                <p class="flow-panel__title">{step.title}</p>
+                <p class="flow-panel__desc">{step.description}</p>
+              </div>
+              <span class="flow-status">
+                <Icon name="check" class="h-3.5 w-3.5" />
+                {step.status}
+              </span>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-flow-root]"));
+
+  roots.forEach((root) => {
+    if (root.dataset.enhanced === "true") return;
+    root.dataset.enhanced = "true";
+    root.classList.add("is-enhanced");
+
+    const container = root.querySelector<HTMLElement>(".flow-tabs");
+    const indicator = root.querySelector<HTMLElement>(".flow-tabs__indicator");
+    if (!container || !indicator) return;
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-flow-tab]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-flow-panel]"));
+
+    const syncIndicator = (index: number) => {
+      const tab = tabs[index];
+      if (!tab) return;
+      root.style.setProperty("--flow-indicator-x", `${tab.offsetLeft}px`);
+      root.style.setProperty("--flow-indicator-y", `${tab.offsetTop}px`);
+      root.style.setProperty("--flow-indicator-w", `${tab.offsetWidth}px`);
+      root.style.setProperty("--flow-indicator-h", `${tab.offsetHeight}px`);
+    };
+
+    const activate = (index: number, focusTab = false) => {
+      const safeIndex = (index + tabs.length) % tabs.length;
+      root.style.setProperty("--flow-index", String(safeIndex));
+
+      tabs.forEach((tab, tabIndex) => {
+        const active = tabIndex === safeIndex;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+        tab.classList.toggle("is-active", active);
+        if (active && focusTab) tab.focus();
+      });
+
+      syncIndicator(safeIndex);
+
+      panels.forEach((panel, panelIndex) => {
+        const active = panelIndex === safeIndex;
+        panel.hidden = !active;
+        panel.classList.toggle("is-active", active);
+        if (active) {
+          panel.classList.remove("panel-enter");
+          // Reinicia la animación CSS de entrada del panel activo.
+          void panel.offsetWidth;
+          panel.classList.add("panel-enter");
+        }
+      });
+    };
+
+    // Con JS activo, solo el panel seleccionado queda visible.
+    panels.forEach((panel, panelIndex) => {
+      panel.hidden = panelIndex !== 0;
+    });
+    root.style.setProperty("--flow-index", "0");
+    requestAnimationFrame(() => syncIndicator(0));
+
+    const onResize = () => {
+      const activeIndex = Number(root.style.getPropertyValue("--flow-index") || 0);
+      syncIndicator(activeIndex);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    document.fonts?.ready.then(() => onResize()).catch(() => undefined);
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activate(index));
+      tab.addEventListener("keydown", (event) => {
+        switch (event.key) {
+          case "ArrowDown":
+          case "ArrowRight":
+            event.preventDefault();
+            activate(index + 1, true);
+            break;
+          case "ArrowUp":
+          case "ArrowLeft":
+            event.preventDefault();
+            activate(index - 1, true);
+            break;
+          case "Home":
+            event.preventDefault();
+            activate(0, true);
+            break;
+          case "End":
+            event.preventDefault();
+            activate(tabs.length - 1, true);
+            break;
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .flow-sim {
+    position: relative;
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .flow-tabs-wrap {
+    padding-bottom: 0.15rem;
+  }
+
+  .flow-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border: 1px solid var(--hairline-dark);
+    border-radius: 1.4rem;
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .flow-tabs__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    height: var(--flow-indicator-h, 0px);
+    width: var(--flow-indicator-w, 0px);
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(var(--flow-indicator-x, 0px), var(--flow-indicator-y, 0px));
+    transition:
+      transform 0.34s var(--ease-out-soft),
+      width 0.34s var(--ease-out-soft),
+      height 0.34s var(--ease-out-soft),
+      opacity 0.2s ease;
+  }
+
+  .flow-sim:not(.is-enhanced) .flow-tabs__indicator {
+    display: none;
+  }
+
+  .flow-sim.is-enhanced .flow-tabs__indicator {
+    opacity: 1;
+  }
+
+  .flow-tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.42rem;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    border-radius: 1rem;
+    padding: 0.66rem 0.7rem;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.58);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+    transition: color 0.25s ease;
+  }
+
+  .flow-tab__index {
+    flex: none;
+    margin-top: 0.08rem;
+  }
+
+  .flow-tab__label {
+    min-width: 0;
+  }
+
+  .flow-tab:hover {
+    color: #ffffff;
+  }
+
+  .flow-tab.is-active {
+    color: var(--color-ink);
+  }
+
+  .flow-sim:not(.is-enhanced) .flow-tab.is-active {
+    background: #ffffff;
+  }
+
+  .flow-sim.is-enhanced .flow-tab.is-active {
+    background: transparent;
+  }
+
+  .flow-tab__index {
+    font-size: 0.64rem;
+    color: var(--color-brand-sky);
+  }
+
+  .flow-tab.is-active .flow-tab__index {
+    color: var(--color-brand-blue);
+  }
+
+  .flow-screen {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--hairline-dark);
+    border-radius: 1.6rem;
+    background:
+      radial-gradient(80% 65% at 80% 0%, rgba(9, 104, 172, 0.25), transparent 70%),
+      rgba(255, 255, 255, 0.045);
+    box-shadow: 0 30px 80px -44px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+  }
+
+  .flow-screen__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--hairline-dark);
+  }
+
+  .flow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 0.32rem 0.58rem;
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+  }
+
+  .flow-badge i {
+    width: 0.36rem;
+    height: 0.36rem;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+  }
+
+  .flow-meta {
+    font-size: 0.58rem;
+    color: rgba(186, 225, 250, 0.58);
+    text-align: right;
+  }
+
+  .flow-screen__body {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.1rem;
+  }
+
+  .flow-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .flow-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    flex: none;
+    border-radius: 0.7rem;
+    background: rgba(186, 225, 250, 0.13);
+    color: var(--color-brand-sky);
+  }
+
+  .flow-message__from {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.03em;
+    color: rgba(186, 225, 250, 0.68);
+  }
+
+  .flow-message__text {
+    margin: 0.25rem 0 0;
+    max-width: 44ch;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #ffffff;
+  }
+
+  .flow-extract {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .flow-extract__item {
+    border: 1px solid rgba(186, 225, 250, 0.12);
+    border-radius: 0.8rem;
+    padding: 0.62rem 0.68rem;
+    background: rgba(27, 37, 43, 0.55);
+  }
+
+  .flow-extract__item span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(186, 225, 250, 0.56);
+  }
+
+  .flow-extract__item strong {
+    display: block;
+    margin-top: 0.22rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #ffffff;
+  }
+
+  .flow-pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0;
+    border-top: 1px solid var(--hairline-dark);
+    padding-top: 0.8rem;
+  }
+
+  .flow-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-width: 0;
+    padding-right: 0.75rem;
+  }
+
+  .flow-node:last-child {
+    padding-right: 0;
+  }
+
+  .flow-node__dot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.62rem;
+    height: 0.62rem;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid rgba(186, 225, 250, 0.48);
+    background: rgba(9, 104, 172, 0.45);
+  }
+
+  .flow-node__dot i {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: 0.75rem;
+    height: 1px;
+    background: rgba(186, 225, 250, 0.24);
+  }
+
+  .flow-node__label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+  }
+
+  .flow-screen__footer {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 1rem 1.1rem 1.15rem;
+    border-top: 1px solid var(--hairline-dark);
+    background: rgba(15, 23, 28, 0.35);
+  }
+
+  .flow-panel__title {
+    margin: 0;
+    max-width: 34ch;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .flow-panel__desc {
+    margin: 0.35rem 0 0;
+    max-width: 58ch;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .flow-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    flex: none;
+    border: 1px solid rgba(186, 225, 250, 0.25);
+    border-radius: 999px;
+    padding: 0.38rem 0.62rem;
+    background: rgba(186, 225, 250, 0.1);
+    color: var(--color-brand-sky);
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    white-space: nowrap;
+  }
+
+  /* Sin JS, todos los paneles son visibles; con JS se aísla el activo. */
+  .flow-sim.is-enhanced .flow-panel[hidden] {
+    display: none;
+  }
+
+  .flow-panel.panel-enter .flow-screen__body,
+  .flow-panel.panel-enter .flow-panel__title,
+  .flow-panel.panel-enter .flow-panel__desc,
+  .flow-panel.panel-enter .flow-status {
+    animation: flow-panel-in 0.38s var(--ease-out-soft) both;
+  }
+
+  @keyframes flow-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .flow-screen__bar {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .flow-meta {
+      text-align: left;
+    }
+
+    .flow-extract {
+      grid-template-columns: 1fr;
+    }
+
+    .flow-screen__footer {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .flow-node {
+      padding-right: 0.65rem;
+    }
+
+    .flow-node__label {
+      white-space: normal;
+    }
+  }
+</style>

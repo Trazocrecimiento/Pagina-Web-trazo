@@ -1,0 +1,202 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/layout/PageIntro.astro";
+import { site } from "../data/site";
+
+const updated = "Diciembre de 2026";
+---
+
+<Layout
+  title="Términos y condiciones"
+  description="Condiciones de uso del sitio web de Trazo y alcance informativo de su contenido y formularios."
+>
+  <PageIntro
+    label="Legal"
+    title="Términos y condiciones."
+    description="Estas condiciones explican cómo puedes usar este sitio y qué alcance tiene la información y los formularios que encuentras aquí."
+  >
+    <p class="legal-updated mono">Última actualización: {updated}</p>
+  </PageIntro>
+
+  <section class="legal-section">
+    <div class="wrap legal-layout">
+      <article class="prose-trazo legal-copy">
+        <h2>1. Objeto del sitio</h2>
+        <p>
+          El sitio <strong>trazocrecimiento.digital</strong> es operado por Trazo y tiene como
+          finalidad presentar sus servicios, sistemas y enfoque de trabajo, así como permitir que
+          las personas interesadas soliciten un diagnóstico de crecimiento.
+        </p>
+
+        <h2>2. Uso permitido</h2>
+        <p>
+          Puedes navegar y usar los formularios para enviarnos solicitudes legítimas. No está
+          permitido intentar vulnerar la seguridad del sitio, interferir con su funcionamiento,
+          automatizar envíos abusivos, extraer contenido de forma masiva ni usar el sitio para fines
+          ilícitos.
+        </p>
+
+        <h2>3. Propiedad intelectual</h2>
+        <p>
+          La marca Trazo, sus logotipos, textos, interfaces, ilustraciones, código y demás elementos
+          del sitio son propiedad de Trazo o se usan con autorización. No se permite su reproducción,
+          modificación o distribución sin consentimiento previo, salvo para uso personal y no
+          comercial de referencia.
+        </p>
+
+        <h2>4. Información y ausencia de asesoría profesional</h2>
+        <p>
+          El contenido de este sitio tiene carácter informativo y comercial. No constituye asesoría
+          legal, contable, financiera, médica ni clínica. Trazo no realiza diagnósticos clínicos ni
+          presta servicios de salud; su trabajo se enfoca en estrategia, captación, tecnología,
+          automatización y sistemas de crecimiento para negocios de servicios.
+        </p>
+        <p>
+          Cualquier ejemplo, arquitectura de referencia o simulación presentada en el sitio es
+          ilustrativa y no representa una garantía de resultados ni un compromiso contractual.
+        </p>
+
+        <h2>5. Diagnóstico, propuestas y relación comercial</h2>
+        <p>
+          Enviar el formulario de diagnóstico no crea una relación comercial ni obliga a las partes a
+          contratar. Cualquier alcance, precio, plazo y entregable se formalizará en una propuesta o
+          contrato posterior aceptado por ambas partes.
+        </p>
+
+        <h2>6. Enlaces a terceros y acceso a la plataforma</h2>
+        <p>
+          El sitio puede incluir enlaces a la aplicación de Trazo o a servicios de terceros. No
+          controlamos el contenido, disponibilidad o políticas de sitios ajenos, por lo que su uso se
+          rige por las condiciones de cada proveedor.
+        </p>
+
+        <h2>7. Disponibilidad y cambios</h2>
+        <p>
+          Procuramos que el sitio esté disponible y actualizado, pero no garantizamos ausencia de
+          interrupciones, errores o mantenimiento. Podemos modificar contenidos, funcionalidades o
+          estas condiciones en cualquier momento publicando la versión actualizada en esta página.
+        </p>
+
+        <h2>8. Limitación de responsabilidad</h2>
+        <p>
+          En la medida permitida por la ley aplicable, Trazo no será responsable por daños indirectos
+          o derivados del uso del sitio, de la imposibilidad de acceder a él o de la confianza
+          depositada en información general aquí publicada. Esta limitación no excluye
+          responsabilidades que no puedan limitarse legalmente.
+        </p>
+
+        <h2>9. Ley aplicable</h2>
+        <p>
+          Estas condiciones se interpretan conforme a la legislación de la República de Colombia,
+          sin perjuicio de las normas imperativas que resulten aplicables en el lugar de residencia
+          del usuario.
+        </p>
+
+        <h2>10. Contacto</h2>
+        <p>
+          Para preguntas sobre estas condiciones escríbenos a{" "}
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+        </p>
+      </article>
+
+      <aside class="legal-aside" aria-label="Información del documento">
+        <div class="legal-aside__card">
+          <p class="legal-aside__label mono">Documento</p>
+          <p class="legal-aside__title">Términos y condiciones</p>
+          <p class="legal-aside__meta">Actualizado: {updated}</p>
+          <div class="legal-aside__links">
+            <a href="/privacidad">Política de privacidad</a>
+            <a href="/diagnostico">Formulario de diagnóstico</a>
+            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .legal-updated {
+    margin: 0;
+    font-size: 0.68rem;
+    color: var(--color-ink-muted);
+  }
+
+  .legal-section {
+    background: var(--color-bg);
+    padding-block: clamp(2.75rem, 5vw, 4.5rem);
+  }
+
+  .legal-layout {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .legal-copy {
+    max-width: 72ch;
+  }
+
+  .legal-copy > *:first-child {
+    margin-top: 0;
+  }
+
+  .legal-aside__card {
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+    border: 1px solid var(--hairline);
+    border-radius: 1.25rem;
+    padding: 1.1rem;
+    background: var(--color-bg-subtle);
+  }
+
+  .legal-aside__label {
+    margin: 0 0 0.55rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .legal-aside__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: var(--color-ink);
+  }
+
+  .legal-aside__meta {
+    margin: 0.3rem 0 0;
+    font-size: 0.76rem;
+    color: var(--color-ink-muted);
+  }
+
+  .legal-aside__links {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .legal-aside__links a {
+    font-size: 0.79rem;
+    line-height: 1.45;
+    color: var(--color-brand-blue);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-aside__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (min-width: 960px) {
+    .legal-layout {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      gap: clamp(2.5rem, 6vw, 5rem);
+    }
+  }
+</style>

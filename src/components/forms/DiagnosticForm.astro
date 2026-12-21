@@ -1,0 +1,955 @@
+---
+import { DIAGNOSTIC_SECTORS } from "../../lib/frappe";
+import { site } from "../../data/site";
+import Icon from "../ui/Icon.astro";
+
+const endpoint = site.diagnosticEndpoint;
+const isMock = !endpoint;
+const turnstileSiteKey = site.turnstileSiteKey;
+const fallbackEmail = site.contact.email;
+const fallbackWhatsApp = site.contact.whatsappUrl;
+---
+
+<div class="diag-form-wrap" data-diag-root data-endpoint={endpoint} data-turnstile-key={turnstileSiteKey}>
+  {
+    isMock && (
+      <p class="form-demo-banner" role="note">
+        <strong>Modo demo local.</strong>
+        El endpoint de Frappe no está configurado; el envío se simula en el navegador y no sale de
+        esta página.
+      </p>
+    )
+  }
+
+  <form class="diag-form" data-diag-form novalidate>
+    <div class="form-alert" data-form-error role="alert" hidden>
+      <Icon name="alert" class="mt-0.5 h-5 w-5" />
+      <div>
+        <p class="form-alert__title">No pudimos enviar el diagnóstico.</p>
+        <p class="form-alert__message" data-error-message></p>
+        <p class="form-alert__fallback">
+          También puedes escribirnos directamente a{" "}
+          <a class="text-link" href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>{fallbackWhatsApp && (
+            <span>
+              {" "}o por <a class="text-link" href={fallbackWhatsApp} rel="noopener noreferrer">WhatsApp</a>
+            </span>
+          )}.
+        </p>
+      </div>
+    </div>
+
+    <div class="form-error-summary" data-error-summary role="alert" tabindex="-1" hidden>
+      Revisa los campos marcados antes de continuar.
+    </div>
+
+    <div class="field-grid field-grid--two">
+      <div class="field" data-field="full_name">
+        <label for="diag-full_name">Nombre completo <span class="req" aria-hidden="true">*</span></label>
+        <input
+          id="diag-full_name"
+          name="full_name"
+          type="text"
+          autocomplete="name"
+          maxlength="120"
+          required
+          aria-describedby="error-full_name"
+          placeholder="Nombre y apellido"
+        />
+        <p class="field-error" id="error-full_name" data-error-for="full_name"></p>
+      </div>
+
+      <div class="field" data-field="email">
+        <label for="diag-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+        <input
+          id="diag-email"
+          name="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          maxlength="254"
+          required
+          aria-describedby="error-email"
+          placeholder="nombre@empresa.com"
+        />
+        <p class="field-error" id="error-email" data-error-for="email"></p>
+      </div>
+    </div>
+
+    <div class="field-grid field-grid--two">
+      <div class="field" data-field="whatsapp">
+        <label for="diag-whatsapp">WhatsApp <span class="req" aria-hidden="true">*</span></label>
+        <input
+          id="diag-whatsapp"
+          name="whatsapp"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          maxlength="30"
+          required
+          aria-describedby="error-whatsapp"
+          placeholder="+57 300 000 0000"
+        />
+        <p class="field-error" id="error-whatsapp" data-error-for="whatsapp"></p>
+      </div>
+
+      <div class="field" data-field="company">
+        <label for="diag-company">Empresa o clínica <span class="optional">(opcional)</span></label>
+        <input
+          id="diag-company"
+          name="company"
+          type="text"
+          autocomplete="organization"
+          maxlength="140"
+          aria-describedby="error-company"
+          placeholder="Nombre de tu negocio"
+        />
+        <p class="field-error" id="error-company" data-error-for="company"></p>
+      </div>
+    </div>
+
+    <div class="field-grid field-grid--two">
+      <div class="field" data-field="sector">
+        <label for="diag-sector">Sector <span class="req" aria-hidden="true">*</span></label>
+        <select id="diag-sector" name="sector" required aria-describedby="error-sector" data-select>
+          <option value="">Selecciona una opción</option>
+          {DIAGNOSTIC_SECTORS.map((sector) => <option value={sector}>{sector}</option>)}
+        </select>
+        <p class="field-error" id="error-sector" data-error-for="sector"></p>
+      </div>
+
+      <div class="field" data-field="primary_goal">
+        <label for="diag-primary_goal">Objetivo principal <span class="req" aria-hidden="true">*</span></label>
+        <select
+          id="diag-primary_goal"
+          name="primary_goal"
+          required
+          aria-describedby="error-primary_goal"
+          data-select
+        >
+          <option value="">Selecciona una opción</option>
+          {site.diagnostic.goals.map((goal) => <option value={goal.value}>{goal.label}</option>)}
+        </select>
+        <p class="field-error" id="error-primary_goal" data-error-for="primary_goal"></p>
+      </div>
+    </div>
+
+    <div class="field" data-field="message">
+      <label for="diag-message">Contexto adicional <span class="optional">(opcional)</span></label>
+      <textarea
+        id="diag-message"
+        name="message"
+        rows="4"
+        maxlength="1500"
+        aria-describedby="hint-message error-message"
+        placeholder="Cuéntanos qué proceso quieres mejorar o qué te gustaría resolver."
+      ></textarea>
+      <p class="field-hint" id="hint-message">
+        Dos o tres líneas son suficientes para preparar la conversación.
+      </p>
+      <p class="field-error" id="error-message" data-error-for="message"></p>
+    </div>
+
+    <div class="honeypot" aria-hidden="true">
+      <label for="diag-website">No completes este campo</label>
+      <input id="diag-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="field field--check" data-field="privacy_consent">
+      <div class="checkbox-row">
+        <input
+          id="diag-privacy"
+          name="privacy_consent"
+          type="checkbox"
+          required
+          aria-describedby="error-privacy_consent"
+        />
+        <label for="diag-privacy">
+          Acepto la <a class="text-link" href="/privacidad">política de privacidad</a> y el tratamiento
+          de mis datos para recibir respuesta a este diagnóstico. <span class="req" aria-hidden="true">*</span>
+        </label>
+      </div>
+      <p class="field-error" id="error-privacy_consent" data-error-for="privacy_consent"></p>
+    </div>
+
+    {
+      turnstileSiteKey && (
+        <div class="field field--turnstile" data-field="turnstile">
+          <div
+            class="turnstile-box"
+            data-turnstile-container
+            data-sitekey={turnstileSiteKey}
+            tabindex="-1"
+          ></div>
+          <p class="field-error" id="error-turnstile" data-error-for="turnstile"></p>
+        </div>
+      )
+    }
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary diag-submit" data-submit>
+        <span class="diag-spinner" data-spinner aria-hidden="true" hidden></span>
+        <span data-submit-label>Enviar diagnóstico</span>
+        <Icon name="arrow-right" class="h-4 w-4" />
+      </button>
+      <p class="form-privacy-note">Sin compromiso. Usamos tus datos solo para responder a esta solicitud.</p>
+    </div>
+
+    <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="form-success" data-form-success tabindex="-1" hidden>
+    <span class="success-mark" aria-hidden="true">
+      <Icon name="check" class="h-5 w-5" />
+    </span>
+    <p class="success-kicker">Solicitud recibida</p>
+    <h2 class="type-h3 success-title" data-success-title>Diagnóstico enviado.</h2>
+    <p class="success-message" data-success-message>
+      Recibimos tu diagnóstico. Te contactaremos por correo o WhatsApp para coordinar el siguiente
+      paso.
+    </p>
+    <div class="success-actions">
+      <a href="/" class="btn btn-primary">Volver al inicio</a>
+      <button type="button" class="btn btn-secondary" data-reset>Enviar otro diagnóstico</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { DiagnosticError, readUtmParams, submitDiagnostic } from "../../lib/frappe";
+  import type { DiagnosticPayload, DiagnosticSector } from "../../lib/frappe";
+
+  const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-diag-root]"));
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const SECTORS: readonly DiagnosticSector[] = [
+    "Salud",
+    "Estética",
+    "Servicios especializados",
+    "Otro",
+  ];
+
+  const isSector = (value: string): value is DiagnosticSector =>
+    (SECTORS as readonly string[]).includes(value);
+
+  roots.forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>("[data-diag-form]");
+    if (!form) return;
+
+    const endpoint = root.dataset.endpoint ?? "";
+    const turnstileKey = root.dataset.turnstileKey ?? "";
+    const submitButton = form.querySelector<HTMLButtonElement>("[data-submit]");
+    const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]");
+    const spinner = form.querySelector<HTMLElement>("[data-spinner]");
+    const statusEl = form.querySelector<HTMLElement>("[data-form-status]");
+    const errorBox = form.querySelector<HTMLElement>("[data-form-error]");
+    const errorMessage = form.querySelector<HTMLElement>("[data-error-message]");
+    const errorSummary = form.querySelector<HTMLElement>("[data-error-summary]");
+    const successPanel = root.querySelector<HTMLElement>("[data-form-success]");
+    const successTitle = root.querySelector<HTMLElement>("[data-success-title]");
+    const successMessage = root.querySelector<HTMLElement>("[data-success-message]");
+    const resetButton = root.querySelector<HTMLButtonElement>("[data-reset]");
+    const honeypot = form.querySelector<HTMLInputElement>('input[name="website"]');
+    const turnstileContainer = root.querySelector<HTMLElement>("[data-turnstile-container]");
+
+    let turnstileWidgetId: string | undefined;
+    let turnstileToken = "";
+    let submitting = false;
+    let turnstileScriptRequested = false;
+
+    const fieldInput = (name: string): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null =>
+      form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+        `[name="${name}"]`,
+      );
+
+    const fieldError = (name: string): HTMLElement | null =>
+      form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+
+    const setFieldError = (name: string, message: string) => {
+      const errorEl = fieldError(name);
+      const input = fieldInput(name) ?? form.querySelector<HTMLInputElement>("#diag-privacy");
+      const wrapper = form.querySelector<HTMLElement>(`[data-field="${name}"]`);
+      if (errorEl) errorEl.textContent = message;
+      if (input) {
+        if (message) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      }
+      wrapper?.classList.toggle("has-error", Boolean(message));
+      if (name === "turnstile") wrapper?.classList.toggle("has-error", Boolean(message));
+    };
+
+    const clearAllErrors = () => {
+      for (const name of ["full_name", "email", "whatsapp", "company", "sector", "primary_goal", "message", "privacy_consent", "turnstile"]) {
+        setFieldError(name, "");
+      }
+      if (errorSummary) errorSummary.hidden = true;
+    };
+
+    const hideErrorBox = () => {
+      if (errorBox) errorBox.hidden = true;
+    };
+
+    const showErrorBox = (message: string) => {
+      if (!errorBox || !errorMessage) return;
+      errorMessage.textContent = message;
+      errorBox.hidden = false;
+    };
+
+    const setStatus = (message: string) => {
+      if (statusEl) statusEl.textContent = message;
+    };
+
+    const setSubmitting = (state: boolean) => {
+      submitting = state;
+      if (submitButton) {
+        submitButton.disabled = state;
+        submitButton.classList.toggle("is-loading", state);
+        submitButton.setAttribute("aria-busy", state ? "true" : "false");
+      }
+      if (submitLabel) submitLabel.textContent = state ? "Enviando…" : "Enviar diagnóstico";
+      if (spinner) spinner.hidden = !state;
+      form.setAttribute("aria-busy", state ? "true" : "false");
+    };
+
+    const validateField = (name: string): string => {
+      const input = fieldInput(name);
+      if (!input) return "";
+      const value = input.value.trim();
+
+      switch (name) {
+        case "full_name":
+          if (!value) return "Escribe tu nombre completo.";
+          if (value.length < 2) return "El nombre debe tener al menos 2 caracteres.";
+          if (value.length > 120) return "El nombre es demasiado largo.";
+          return "";
+        case "email":
+          if (!value) return "Escribe tu correo electrónico.";
+          if (!EMAIL_RE.test(value) || value.length > 254) {
+            return "Ingresa un correo electrónico válido.";
+          }
+          return "";
+        case "whatsapp": {
+          if (!value) return "Escribe un número de WhatsApp.";
+          const digits = value.replace(/\D/g, "");
+          if (digits.length < 7 || digits.length > 15) {
+            return "Ingresa un número válido, con indicativo si aplica.";
+          }
+          return "";
+        }
+        case "company":
+          if (value.length > 140) return "El nombre de la empresa es demasiado largo.";
+          return "";
+        case "sector":
+          if (!value || !isSector(value)) return "Selecciona un sector.";
+          return "";
+        case "primary_goal":
+          if (!value) return "Selecciona un objetivo principal.";
+          return "";
+        case "message":
+          if (value.length > 1500) return "El mensaje supera los 1500 caracteres.";
+          return "";
+        default:
+          return "";
+      }
+    };
+
+    const validateAll = (): { valid: boolean; firstInvalid: HTMLElement | null; errors: Record<string, string> } => {
+      const errors: Record<string, string> = {};
+      let firstInvalid: HTMLElement | null = null;
+
+      for (const name of ["full_name", "email", "whatsapp", "company", "sector", "primary_goal", "message"]) {
+        const message = validateField(name);
+        if (message) {
+          errors[name] = message;
+          setFieldError(name, message);
+          if (!firstInvalid) firstInvalid = fieldInput(name);
+        } else {
+          setFieldError(name, "");
+        }
+      }
+
+      const privacy = form.querySelector<HTMLInputElement>("#diag-privacy");
+      if (!privacy?.checked) {
+        errors.privacy_consent = "Debes aceptar la política de privacidad para continuar.";
+        setFieldError("privacy_consent", errors.privacy_consent);
+        if (!firstInvalid) firstInvalid = privacy;
+      } else {
+        setFieldError("privacy_consent", "");
+      }
+
+      if (turnstileKey && !turnstileToken) {
+        errors.turnstile = "Completa la verificación anti-bots para continuar.";
+        setFieldError("turnstile", errors.turnstile);
+        if (!firstInvalid) firstInvalid = turnstileContainer;
+      } else if (turnstileKey) {
+        setFieldError("turnstile", "");
+      }
+
+      return { valid: Object.keys(errors).length === 0, firstInvalid, errors };
+    };
+
+    const scrollBehavior = (): ScrollBehavior =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+    const showSuccess = (message: string, mock: boolean) => {
+      form.hidden = true;
+      if (successPanel) {
+        successPanel.hidden = false;
+        if (successTitle) {
+          successTitle.textContent = mock ? "Diagnóstico recibido en modo demo." : "Diagnóstico enviado.";
+        }
+        if (successMessage) successMessage.textContent = message;
+        successPanel.focus({ preventScroll: true });
+        successPanel.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+      }
+      setStatus(mock ? "Envío simulado correctamente en modo demo." : "Diagnóstico enviado correctamente.");
+    };
+
+    const resetForm = () => {
+      form.reset();
+      clearAllErrors();
+      hideErrorBox();
+      setStatus("");
+      turnstileToken = "";
+      if (turnstileKey && turnstileWidgetId && window.turnstile) {
+        try {
+          window.turnstile.reset(turnstileWidgetId);
+        } catch {
+          // Si el widget expiró, se puede volver a cargar al siguiente intento.
+        }
+      }
+      if (successPanel) successPanel.hidden = true;
+      form.hidden = false;
+      const first = form.querySelector<HTMLInputElement>("#diag-full_name");
+      first?.focus();
+    };
+
+    const setupTurnstile = () => {
+      if (!turnstileKey || !turnstileContainer) return;
+
+      const renderWidget = () => {
+        if (!window.turnstile || turnstileWidgetId) return;
+        try {
+          turnstileWidgetId = window.turnstile.render(turnstileContainer, {
+            sitekey: turnstileKey,
+            theme: "light",
+            language: "es",
+            callback: (token: string) => {
+              turnstileToken = token;
+              setFieldError("turnstile", "");
+            },
+            "expired-callback": () => {
+              turnstileToken = "";
+            },
+            "error-callback": () => {
+              turnstileToken = "";
+              setFieldError(
+                "turnstile",
+                "No se pudo completar la verificación anti-bots. Recarga la página o escríbenos directamente.",
+              );
+            },
+          });
+        } catch {
+          setFieldError(
+            "turnstile",
+            "No se pudo completar la verificación anti-bots. Recarga la página o escríbenos directamente.",
+          );
+        }
+      };
+
+      if (window.turnstile) {
+        renderWidget();
+        return;
+      }
+
+      if (turnstileScriptRequested) return;
+      turnstileScriptRequested = true;
+
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.addEventListener("load", renderWidget);
+      script.addEventListener("error", () => {
+        setFieldError(
+          "turnstile",
+          "No se pudo cargar la verificación anti-bots. Recarga la página o escríbenos directamente.",
+        );
+      });
+      document.head.appendChild(script);
+    };
+
+    // Limpia el error de un campo cuando la persona empieza a corregirlo.
+    form.querySelectorAll<HTMLElement>("input, select, textarea").forEach((input) => {
+      const name = input.getAttribute("name");
+      if (!name || name === "website") return;
+      const eventName = input instanceof HTMLSelectElement || input instanceof HTMLInputElement && input.type === "checkbox"
+        ? "change"
+        : "input";
+      input.addEventListener(eventName, () => {
+        if (input.getAttribute("aria-invalid") === "true") {
+          setFieldError(name === "privacy_consent" ? "privacy_consent" : name, "");
+        }
+        if (errorSummary) errorSummary.hidden = true;
+        if (statusEl) statusEl.textContent = "";
+      });
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submitting) return;
+
+      hideErrorBox();
+      clearAllErrors();
+
+      // Honeypot: si un bot completa el campo oculto, no enviamos nada.
+      if (honeypot && honeypot.value.trim() !== "") {
+        showSuccess("Recibimos tu diagnóstico.", !endpoint);
+        return;
+      }
+
+      const validation = validateAll();
+      if (!validation.valid) {
+        if (errorSummary) {
+          errorSummary.hidden = false;
+          const count = Object.keys(validation.errors).length;
+          errorSummary.textContent =
+            count === 1
+              ? "Revisa el campo marcado antes de continuar."
+              : "Revisa los campos marcados antes de continuar.";
+          errorSummary.focus({ preventScroll: true });
+        }
+        setStatus("Hay campos por revisar.");
+        validation.firstInvalid?.focus();
+        return;
+      }
+
+      const getValue = (name: string) => fieldInput(name)?.value.trim() ?? "";
+      const sectorValue = getValue("sector");
+      if (!isSector(sectorValue)) {
+        setFieldError("sector", "Selecciona un sector.");
+        return;
+      }
+
+      const privacyChecked = form.querySelector<HTMLInputElement>("#diag-privacy")?.checked === true;
+      if (!privacyChecked) {
+        setFieldError("privacy_consent", "Debes aceptar la política de privacidad para continuar.");
+        return;
+      }
+
+      const utm = readUtmParams(window.location.search);
+      const payload: DiagnosticPayload = {
+        full_name: getValue("full_name"),
+        email: getValue("email").toLowerCase(),
+        whatsapp: getValue("whatsapp"),
+        company: getValue("company"),
+        sector: sectorValue,
+        primary_goal: getValue("primary_goal"),
+        message: getValue("message"),
+        privacy_consent: true,
+        website: honeypot?.value ?? "",
+        page_path: window.location.pathname,
+        ...(utm.utm_source ? { utm_source: utm.utm_source } : {}),
+        ...(utm.utm_medium ? { utm_medium: utm.utm_medium } : {}),
+        ...(utm.utm_campaign ? { utm_campaign: utm.utm_campaign } : {}),
+        ...(turnstileKey ? { turnstile_token: turnstileToken } : {}),
+      };
+
+      setSubmitting(true);
+      setStatus("Enviando diagnóstico…");
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 25000);
+
+      try {
+        const result = await submitDiagnostic(payload, {
+          endpoint,
+          signal: controller.signal,
+        });
+        window.clearTimeout(timeout);
+        showSuccess(result.message, Boolean(result.mock));
+      } catch (error) {
+        window.clearTimeout(timeout);
+        const message =
+          error instanceof DiagnosticError
+            ? error.message
+            : "No pudimos enviar el diagnóstico. Inténtalo de nuevo en unos instantes.";
+        showErrorBox(message);
+        setStatus("No se pudo enviar el diagnóstico.");
+        if (turnstileKey && turnstileWidgetId && window.turnstile) {
+          turnstileToken = "";
+          try {
+            window.turnstile.reset(turnstileWidgetId);
+          } catch {
+            // La verificación se volverá a inicializar al recargar.
+          }
+        }
+        if (errorBox) errorBox.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+      } finally {
+        setSubmitting(false);
+      }
+    });
+
+    resetButton?.addEventListener("click", () => {
+      resetForm();
+      setupTurnstile();
+    });
+
+    setupTurnstile();
+    if (!endpoint) {
+      console.info(
+        "[Trazo] Modo demo local: PUBLIC_FRAPPE_API_ENDPOINT no está configurado; el diagnóstico no se envía a Frappe.",
+      );
+    }
+  });
+</script>
+
+<style>
+  .diag-form-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .form-demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.45rem;
+    margin: 0;
+    border: 1px dashed rgba(9, 104, 172, 0.34);
+    border-radius: 0.95rem;
+    padding: 0.8rem 1rem;
+    background: rgba(186, 225, 250, 0.2);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: #0b4b75;
+  }
+
+  .diag-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  .field-grid {
+    display: grid;
+    gap: 1.05rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .field label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+
+  .req {
+    color: var(--color-brand-blue);
+    font-weight: 650;
+  }
+
+  .optional {
+    font-weight: 400;
+    color: var(--color-ink-muted);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 0.85rem;
+    padding: 0.78rem 0.9rem;
+    background: #ffffff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    line-height: 1.4;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #66757f;
+    opacity: 1;
+  }
+
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: rgba(27, 37, 43, 0.26);
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--color-brand-blue);
+    box-shadow: 0 0 0 3px rgba(9, 104, 172, 0.14);
+  }
+
+  .field select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352606A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 1rem;
+  }
+
+  .field textarea {
+    min-height: 7.25rem;
+    resize: vertical;
+  }
+
+  .field.has-error input,
+  .field.has-error select,
+  .field.has-error textarea {
+    border-color: var(--color-brand-red);
+    box-shadow: 0 0 0 3px rgba(238, 71, 81, 0.1);
+  }
+
+  .field-error {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: #9f2630;
+  }
+
+  .field-error:empty {
+    display: none;
+  }
+
+  .field-hint {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+  }
+
+  .honeypot {
+    position: absolute !important;
+    left: -10000px !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .field--check {
+    gap: 0.35rem;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.62rem;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.16rem;
+    flex: none;
+    accent-color: var(--color-brand-blue);
+  }
+
+  .checkbox-row label {
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .checkbox-row a {
+    word-break: break-word;
+  }
+
+  .turnstile-box {
+    min-height: 4.1rem;
+    border: 1px solid var(--hairline);
+    border-radius: 0.85rem;
+    padding: 0.35rem;
+    background: var(--color-bg-subtle);
+    overflow: hidden;
+  }
+
+  .field--turnstile.has-error .turnstile-box {
+    border-color: var(--color-brand-red);
+  }
+
+  .turnstile-box:focus {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 2px;
+  }
+
+  .form-error-summary {
+    border: 1px solid rgba(238, 71, 81, 0.3);
+    border-radius: 0.95rem;
+    padding: 0.75rem 0.9rem;
+    background: #fff7f7;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #8f222a;
+  }
+
+  .form-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    border: 1px solid rgba(238, 71, 81, 0.3);
+    border-radius: 1rem;
+    padding: 0.9rem 1rem;
+    background: #fff7f7;
+    color: #8f222a;
+  }
+
+  .form-alert[hidden],
+  .form-error-summary[hidden],
+  .form-success[hidden],
+  .diag-form[hidden] {
+    display: none;
+  }
+
+  .form-alert__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 650;
+    color: #7d1c24;
+  }
+
+  .form-alert__message {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .form-alert__fallback {
+    margin: 0.45rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: #6f2128;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    margin-top: 0.25rem;
+  }
+
+  .diag-submit {
+    min-width: 11rem;
+  }
+
+  .diag-submit .diag-spinner {
+    width: 0.95rem;
+    height: 0.95rem;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-right-color: #ffffff;
+    border-radius: 50%;
+    animation: diag-spin 0.7s linear infinite;
+  }
+
+  .diag-submit .diag-spinner[hidden] {
+    display: none;
+  }
+
+  .diag-submit.is-loading .icon {
+    display: none;
+  }
+
+  .form-privacy-note {
+    max-width: 28ch;
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+
+  .form-status {
+    min-height: 1.2rem;
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+
+  .form-status:empty {
+    display: none;
+  }
+
+  .form-success {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border: 1px solid rgba(9, 104, 172, 0.18);
+    border-radius: 1.4rem;
+    padding: clamp(1.4rem, 4vw, 2.35rem);
+    background:
+      radial-gradient(70% 70% at 100% 0%, rgba(186, 225, 250, 0.4), transparent 68%),
+      var(--color-bg-subtle);
+    outline: none;
+  }
+
+  .success-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.55rem;
+    height: 2.55rem;
+    border-radius: 50%;
+    background: var(--color-brand-blue);
+    color: #ffffff;
+  }
+
+  .success-kicker {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .success-title {
+    margin: 0;
+  }
+
+  .success-message {
+    max-width: 52ch;
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.68;
+    color: var(--color-ink-muted);
+  }
+
+  .success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+  }
+
+  @keyframes diag-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (min-width: 620px) {
+    .field-grid--two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+type Tone = "neutral" | "blue" | "sky" | "dark" | "red";
+
+interface Props {
+  tone?: Tone;
+  dot?: boolean;
+  dotColor?: "red" | "blue" | "sky";
+  class?: string;
+}
+
+const {
+  tone = "neutral",
+  dot = false,
+  dotColor = "red",
+  class: className = "",
+} = Astro.props;
+
+const toneClasses: Record<Tone, string> = {
+  neutral: "border-ink/10 bg-white text-ink",
+  blue: "border-brand-blue/20 bg-brand-sky/35 text-brand-blue",
+  sky: "border-brand-sky/70 bg-brand-sky/25 text-ink",
+  dark: "border-white/10 bg-white/8 text-white",
+  red: "border-brand-red/25 bg-brand-red/10 text-ink",
+};
+---
+
+<span
+  class:list={[
+    "inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[0.68rem] font-medium leading-none tracking-[0.04em]",
+    toneClasses[tone],
+    className,
+  ]}
+>
+  {
+    dot && (
+      <span
+        class:list={[
+          "inline-block h-1.5 w-1.5 rounded-full",
+          dotColor === "red"
+            ? "bg-brand-red"
+            : dotColor === "blue"
+              ? "bg-brand-blue"
+              : "bg-brand-sky",
+        ]}
+        aria-hidden="true"
+      />
+    )
+  }
+  <slot />
+</span>

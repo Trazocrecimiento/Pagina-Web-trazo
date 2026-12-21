@@ -1,0 +1,221 @@
+---
+import { site } from "../../data/site";
+import Icon from "../ui/Icon.astro";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="footer-logo" aria-label="Trazo — Inicio">
+          <img
+            src="/brand/trazo-logotipo-negativo.svg"
+            alt="Trazo"
+            width="315"
+            height="112"
+            loading="lazy"
+          />
+        </a>
+        <p class="footer-tagline">
+          Estrategia, marca, tecnología, automatización e IA para convertir oportunidades en
+          resultados.
+        </p>
+        <a href="/diagnostico" class="btn btn-light btn-sm footer-cta">
+          Agendar diagnóstico
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="footer-columns">
+        {
+          site.footerNav.map((group) => (
+            <div>
+              <h2 class="footer-heading">{group.title}</h2>
+              <ul class="footer-list">
+                {group.links.map((link) => (
+                  <li>
+                    {link.href.startsWith("http") ? (
+                      <a
+                        class="footer-link"
+                        href={link.href}
+                        rel="noopener noreferrer"
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <a class="footer-link" href={link.href}>
+                        {link.label}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        <div>
+          <h2 class="footer-heading">Contacto</h2>
+          <ul class="footer-list">
+            <li>
+              <a class="footer-link" href={`mailto:${site.contact.email}`}>
+                {site.contact.email}
+              </a>
+            </li>
+            {
+              site.contact.whatsappUrl && (
+                <li>
+                  <a
+                    class="footer-link"
+                    href={site.contact.whatsappUrl}
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} Trazo. Todos los derechos reservados.</p>
+      <nav class="footer-legal" aria-label="Legal">
+        <a href="/privacidad">Privacidad</a>
+        <a href="/terminos">Términos</a>
+        <a href={site.appUrl}>Ingresar al app</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(48% 70% at 92% 100%, rgba(9, 104, 172, 0.24), transparent 70%),
+      radial-gradient(38% 55% at 0% 0%, rgba(186, 225, 250, 0.06), transparent 72%),
+      var(--color-ink);
+    color: #ffffff;
+    border-top: 1px solid var(--hairline-dark);
+  }
+
+  .footer-top {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    padding-bottom: clamp(2.75rem, 5vw, 4rem);
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    max-width: 23rem;
+  }
+
+  .footer-logo img {
+    display: block;
+    width: auto;
+    height: 2.2rem;
+  }
+
+  .footer-tagline {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  .footer-cta {
+    margin-top: 0.4rem;
+  }
+
+  .footer-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1.5rem;
+  }
+
+  .footer-heading {
+    margin: 0 0 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .footer-list {
+    display: grid;
+    gap: 0.62rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-link {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.74);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+  }
+
+  .footer-link:hover {
+    color: #ffffff;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--hairline-dark);
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.35rem;
+  }
+
+  .footer-legal a {
+    color: rgba(255, 255, 255, 0.66);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .footer-legal a:hover {
+    color: #ffffff;
+  }
+
+  @media (min-width: 900px) {
+    .footer-top {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+    }
+
+    .footer-columns {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .footer-bottom {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

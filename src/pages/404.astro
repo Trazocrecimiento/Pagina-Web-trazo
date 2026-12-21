@@ -1,0 +1,108 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+---
+
+<Layout
+  title="Página no encontrada"
+  description="La página que buscas no existe o cambió de lugar."
+  noindex
+>
+  <section class="not-found">
+    <div class="not-found__halo" aria-hidden="true"></div>
+    <div class="wrap not-found__inner">
+      <img
+        src="/brand/trazo-simbolo.svg"
+        alt=""
+        width="46"
+        height="46"
+        class="not-found__symbol"
+      />
+      <p class="not-found__code mono">Error 404</p>
+      <h1 class="type-h2 not-found__title">Esta ruta no forma parte del sistema.</h1>
+      <p class="not-found__text">
+        La página que buscas no existe o cambió de lugar. Puedes volver al inicio o empezar por un
+        diagnóstico para trazar el siguiente paso.
+      </p>
+      <div class="not-found__actions">
+        <Button href="/">
+          <Icon name="arrow-right" class="h-4 w-4 rotate-180" />
+          Volver al inicio
+        </Button>
+        <Button href="/diagnostico" variant="secondary">
+          Agendar diagnóstico
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .not-found {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-height: min(70vh, 44rem);
+    background:
+      radial-gradient(46% 65% at 80% 12%, rgba(186, 225, 250, 0.42), transparent 70%),
+      var(--color-bg);
+    padding-block: clamp(4rem, 9vw, 7.5rem);
+  }
+
+  .not-found__halo {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(27, 37, 43, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(60% 60% at 50% 45%, #000, transparent 78%);
+    -webkit-mask-image: radial-gradient(60% 60% at 50% 45%, #000, transparent 78%);
+    pointer-events: none;
+  }
+
+  .not-found__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .not-found__symbol {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .not-found__code {
+    margin: 0 0 1rem;
+    font-size: 0.67rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .not-found__title {
+    max-width: 17ch;
+    font-size: clamp(2.1rem, 4.4vw, 3.8rem);
+  }
+
+  .not-found__text {
+    max-width: 46ch;
+    margin: 1.2rem 0 0;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.85rem;
+  }
+</style>

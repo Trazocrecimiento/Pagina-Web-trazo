@@ -1,0 +1,382 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/layout/PageIntro.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+import { site } from "../data/site";
+
+const industries = site.industries;
+---
+
+<Layout
+  title="Industrias"
+  description="Sistemas de captación, agenda, CRM, automatización e IA para clínicas y centros de salud, estética y spas médicos, y servicios especializados."
+>
+  <PageIntro
+    label="Sectores"
+    title="Mismos principios, recorridos distintos."
+    description="Cada sector tiene su propio ritmo, lenguaje y forma de convertir. Partimos de esos retos para diseñar un sistema que se siente propio del negocio."
+  >
+    <div class="flex flex-wrap gap-2">
+      {
+        industries.map((industry) => (
+          <a href={`#${industry.id}`} class="btn btn-secondary btn-sm">
+            {industry.shortName}
+          </a>
+        ))
+      }
+    </div>
+  </PageIntro>
+
+  <div class="sector-nav">
+    <div class="wrap">
+      <nav class="sector-nav__inner" aria-label="Ir a un sector">
+        <span class="sector-nav__label mono">Elige tu sector</span>
+        <div class="sector-nav__links">
+          {
+            industries.map((industry, index) => (
+              <a href={`#${industry.id}`}>
+                <span class="mono">{String(index + 1).padStart(2, "0")}</span>
+                {industry.name}
+              </a>
+            ))
+          }
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <div class="sector-sections">
+    {
+      industries.map((industry, index) => (
+        <section
+          id={industry.id}
+          class:list={["sector-section", { "sector-section--soft": index % 2 === 1 }]}
+          aria-labelledby={`sector-title-${industry.id}`}
+        >
+          <div class="wrap">
+            <div class="sector-section__head" data-reveal>
+              <div>
+                <p class="sector-section__kicker">
+                  <span class="sector-section__index mono">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {industry.name}
+                </p>
+                <h2 id={`sector-title-${industry.id}`} class="type-h2 sector-section__title">
+                  {industry.headline}
+                </h2>
+              </div>
+              <p class="type-lead sector-section__desc">{industry.description}</p>
+            </div>
+
+            <div class="sector-section__grid">
+              <div class="sector-block" data-reveal>
+                <h3 class="sector-block__label">
+                  <span class="sector-dot sector-dot--red" aria-hidden="true"></span>
+                  Retos típicos
+                </h3>
+                <ul class="sector-challenges">
+                  {industry.challenges.map((challenge) => (
+                    <li>{challenge}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="sector-block" data-reveal>
+                <h3 class="sector-block__label">
+                  <span class="sector-dot" aria-hidden="true"></span>
+                  Flujo recomendado
+                </h3>
+                <ol class="sector-flow">
+                  {industry.flow.map((step, stepIndex) => (
+                    <li>
+                      <span class="mono">{String(stepIndex + 1).padStart(2, "0")}</span>
+                      <p>{step}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+
+            <div class="sector-section__footer" data-reveal>
+              <div>
+                <p class="sector-block__label">Entregables del enfoque</p>
+                <ul class="sector-deliverables">
+                  {industry.deliverables.map((item) => (
+                    <li>
+                      <Icon name="check" class="h-3.5 w-3.5" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                {industry.note && <p class="sector-section__note">{industry.note}</p>}
+              </div>
+              <Button href="/diagnostico" variant="secondary">
+                Agendar diagnóstico
+                <Icon name="arrow-right" class="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <FinalCta />
+</Layout>
+
+<style>
+  .sector-nav {
+    border-bottom: 1px solid var(--hairline);
+    background: var(--color-bg);
+  }
+
+  .sector-nav__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding-block: 0.95rem;
+  }
+
+  .sector-nav__label {
+    font-size: 0.64rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  .sector-nav__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+  }
+
+  .sector-nav__links a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.42rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .sector-nav__links a:hover {
+    color: var(--color-brand-blue);
+  }
+
+  .sector-nav__links .mono {
+    font-size: 0.6rem;
+    color: var(--color-brand-blue);
+  }
+
+  .sector-section {
+    padding-block: clamp(3.5rem, 7vw, 6.25rem);
+    border-bottom: 1px solid var(--hairline);
+    background: var(--color-bg);
+  }
+
+  .sector-section--soft {
+    background: var(--color-bg-subtle);
+  }
+
+  .sector-section__head {
+    display: grid;
+    gap: 1.1rem;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .sector-section__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .sector-section__index {
+    color: var(--color-ink-muted);
+  }
+
+  .sector-section__title {
+    max-width: 17ch;
+    font-size: clamp(2rem, 3.8vw, 3.35rem);
+  }
+
+  .sector-section__desc {
+    max-width: 43ch;
+    margin: 0;
+  }
+
+  .sector-section__grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .sector-block {
+    border: 1px solid var(--hairline);
+    border-radius: 1.4rem;
+    padding: clamp(1.2rem, 2.4vw, 1.8rem);
+    background: rgba(255, 255, 255, 0.76);
+  }
+
+  .sector-block__label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  .sector-dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: var(--color-brand-blue);
+  }
+
+  .sector-dot--red {
+    background: var(--color-brand-red);
+  }
+
+  .sector-challenges {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sector-challenges li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+
+  .sector-challenges li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.64rem;
+    width: 0.32rem;
+    height: 0.32rem;
+    border-radius: 50%;
+    background: rgba(238, 71, 81, 0.85);
+  }
+
+  .sector-flow {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sector-flow li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .sector-flow .mono {
+    flex: none;
+    margin-top: 0.1rem;
+    font-size: 0.62rem;
+    color: var(--color-brand-blue);
+  }
+
+  .sector-flow p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+
+  .sector-section__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: clamp(1.4rem, 2.6vw, 2rem);
+    padding-top: clamp(1.25rem, 2.4vw, 1.75rem);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .sector-deliverables {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sector-deliverables li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    padding: 0.38rem 0.65rem;
+    background: rgba(255, 255, 255, 0.72);
+    font-size: 0.75rem;
+    color: var(--color-ink);
+  }
+
+  .sector-deliverables svg {
+    color: var(--color-brand-blue);
+  }
+
+  .sector-section__note {
+    max-width: 60ch;
+    margin: 1.1rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+
+  @media (min-width: 760px) {
+    .sector-section__grid {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(1.25rem, 2.6vw, 2rem);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .sector-section__head {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      align-items: end;
+      gap: 2.5rem;
+    }
+
+    .sector-section__desc {
+      justify-self: end;
+    }
+
+    .sector-section__footer {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .sector-section__footer > :last-child {
+      flex: none;
+    }
+  }
+</style>

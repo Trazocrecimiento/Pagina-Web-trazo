@@ -1,0 +1,997 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/layout/PageIntro.astro";
+import Icon from "../components/ui/Icon.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+import {
+  DESIGN_NEEDS,
+  DESIGN_PACKAGES,
+  DESIGN_PROCESS,
+  DESIGN_SERVICES,
+  PLATFORM_PLANS,
+  formatCop,
+} from "../data/commercial";
+
+const packagesForScript = DESIGN_PACKAGES.map((pkg) => ({
+  id: pkg.id,
+  name: pkg.name,
+}));
+const needsForScript = DESIGN_NEEDS;
+---
+
+<Layout
+  title="Servicios"
+  description="Dos líneas de servicio Trazo: Estudio de marca y diseño gráfico (branding, identidad visual, piezas, landing pages y diseño continuo) y Plataforma Trazo para captar, agendar, automatizar y fidelizar."
+>
+  <PageIntro
+    label="Servicios"
+    title="Dos líneas para crecer: operación y marca."
+    description="Por un lado, la plataforma que ordena la captación, WhatsApp, agenda, CRM, automatización e IA. Por el otro, el estudio de marca y diseño gráfico que hace que te elijan y te recuerden."
+  >
+    <a href="/diagnostico" class="btn btn-light btn-sm">
+      Agendar diagnóstico
+      <Icon name="arrow-right" class="h-4 w-4" />
+    </a>
+    <a href="/planes" class="btn btn-ghost-light btn-sm">Ver planes de plataforma</a>
+  </PageIntro>
+
+  <nav class="service-jump" aria-label="Líneas de servicio">
+    <div class="wrap service-jump__inner">
+      <a href="#marca">
+        <span class="mono">01</span>
+        Estudio de marca y diseño gráfico
+      </a>
+      <a href="#plataforma">
+        <span class="mono">02</span>
+        Plataforma Trazo
+      </a>
+    </div>
+  </nav>
+
+  <section id="marca" class="studio-section section-pad" aria-labelledby="studio-title">
+    <div class="wrap">
+      <div class="studio-head">
+        <div data-reveal>
+          <p class="section-kicker">Trazo Estudio</p>
+          <h2 id="studio-title" class="type-h2 studio-title">
+            Marca y diseño gráfico para que te elijan y te recuerden.
+          </h2>
+        </div>
+        <p class="section-lead studio-lead" data-reveal>
+          No vendemos piezas sueltas: construimos un sistema visual que se usa en todos los puntos
+          de contacto. Branding, identidad visual, diseño gráfico y acompañamiento continuo para
+          negocios de servicios que quieren verse tan bien como trabajan.
+        </p>
+      </div>
+
+      <div class="need-picker" data-need-picker data-reveal>
+        <div>
+          <p class="need-picker__label mono">¿En qué momento está tu marca?</p>
+          <p class="need-picker__hint">Elige una opción para ver qué paquete encaja mejor.</p>
+        </div>
+        <div class="need-picker__options" role="group" aria-label="Recomendar paquete de marca">
+          {
+            DESIGN_NEEDS.map((need) => (
+              <button
+                type="button"
+                class="need-btn"
+                data-design-need={need.packageId}
+                aria-pressed="false"
+              >
+                {need.label}
+              </button>
+            ))
+          }
+        </div>
+        <p class="need-picker__result" data-design-recommendation aria-live="polite">
+          Selecciona una opción para ver el paquete sugerido.
+        </p>
+      </div>
+
+      <div class="design-grid">
+        {
+          DESIGN_PACKAGES.map((pkg) => (
+            <article
+              id={`paquete-${pkg.id}`}
+              class:list={[
+                "design-card",
+                "glass-light",
+                "spotlight",
+                { "is-featured": pkg.featured },
+              ]}
+              data-design-card={pkg.id}
+              data-package-name={pkg.name}
+              data-spotlight
+              data-reveal
+            >
+              <div class="design-card__top">
+                <span class="design-card__icon" aria-hidden="true">
+                  <Icon name={pkg.icon} class="h-5 w-5" />
+                </span>
+                <span class="design-card__badge" data-design-badge hidden={!pkg.featured}>
+                  Recomendado
+                </span>
+              </div>
+
+              <p class="design-card__kicker">{pkg.kicker}</p>
+              <h3 class="design-card__name">{pkg.name}</h3>
+              <p class="design-card__desc">{pkg.description}</p>
+
+              <div class="design-card__price">
+                <strong>{pkg.priceLabel}</strong>
+                <span>{pkg.priceNote}</span>
+              </div>
+
+              <button
+                type="button"
+                class="design-card__toggle"
+                data-design-toggle
+                aria-expanded="false"
+                aria-controls={`design-detail-${pkg.id}`}
+              >
+                <span data-design-toggle-label>Ver alcance</span>
+                <Icon name="chevron-down" class="h-4 w-4" />
+              </button>
+
+              <div class="design-card__detail" id={`design-detail-${pkg.id}`} hidden>
+                <p class="design-card__ideal">
+                  <strong>Ideal si:</strong> {pkg.idealFor}
+                </p>
+                <ul class="design-card__deliverables">
+                  {pkg.deliverables.map((item) => (
+                    <li>
+                      <Icon name="check" class="h-3.5 w-3.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <a
+                href={`/diagnostico?utm_source=servicios&utm_medium=site&utm_campaign=estudio-${pkg.id}`}
+                class="btn btn-blue design-card__cta"
+              >
+                Solicitar propuesta
+                <Icon name="arrow-right" class="h-4 w-4" />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <p class="studio-note">
+        Los proyectos de marca y diseño se cotizan según alcance y entregables. Si necesitas
+        continuidad, el Estudio mensual funciona como un equipo de diseño on-demand.
+      </p>
+    </div>
+  </section>
+
+  <section id="servicios-diseno" class="design-services section-pad" aria-labelledby="design-services-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="section-kicker">Diseño gráfico y branding</p>
+        <h2 id="design-services-title" class="type-h2 design-services__title">
+          Todo lo visual que tu negocio necesita, con criterio y coherencia.
+        </h2>
+      </div>
+
+      <div class="design-services__grid">
+        {
+          DESIGN_SERVICES.map((service) => (
+            <article class="service-card glass-light spotlight" data-spotlight data-reveal>
+              <span class="service-card__icon" aria-hidden="true">
+                <Icon name={service.icon} class="h-5 w-5" />
+              </span>
+              <h3 class="service-card__title">{service.title}</h3>
+              <p class="service-card__desc">{service.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="design-process section-pad" aria-labelledby="design-process-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="section-kicker">Cómo trabajamos la marca</p>
+        <h2 id="design-process-title" class="type-h2 design-process__title">
+          Un proceso claro, sin cajas negras.
+        </h2>
+      </div>
+
+      <ol class="design-process__grid">
+        {
+          DESIGN_PROCESS.map((step) => (
+            <li class="process-step glass-light" data-reveal>
+              <span class="process-step__index mono">{step.index}</span>
+              <h3 class="process-step__title">{step.title}</h3>
+              <p class="process-step__text">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section id="plataforma" class="platform-section section-pad" aria-labelledby="platform-title">
+    <div class="wrap">
+      <div class="platform-head">
+        <div data-reveal>
+          <p class="platform-kicker">Plataforma Trazo</p>
+          <h2 id="platform-title" class="type-h2 platform-title">
+            La operación completa, en un solo sistema.
+          </h2>
+          <p class="platform-lead">
+            CRM, WhatsApp, agenda, automatización, IA y analítica trabajando juntos para captar,
+            convertir, agendar y fidelizar. Es la línea recurrente de Trazo: tu equipo entra todos
+            los días a un solo lugar para operar.
+          </p>
+        </div>
+        <div class="platform-features" data-reveal>
+          <span>CRM y pipeline</span>
+          <span>WhatsApp y bandeja</span>
+          <span>Agenda y booking</span>
+          <span>Secuencias y campañas</span>
+          <span>IA con aprobación humana</span>
+          <span>Analítica y revenue</span>
+        </div>
+      </div>
+
+      <div class="platform-plans">
+        {
+          PLATFORM_PLANS.map((plan) => (
+            <a
+              href={`/planes#plan-card-${plan.id}`}
+              class:list={["platform-plan", "glass-dark", { "is-featured": plan.featured }]}
+            >
+              <span class="platform-plan__kicker">{plan.kicker}</span>
+              <strong class="platform-plan__name">{plan.name}</strong>
+              <span class="platform-plan__price">
+                {plan.monthly === null ? `Desde ${formatCop(4900000)}` : formatCop(plan.monthly)}
+                <small>/mes</small>
+              </span>
+              <span class="platform-plan__setup">
+                {plan.monthly === null ? "Setup a cotización" : `Setup ${plan.setup}`}
+              </span>
+              <span class="platform-plan__link">
+                Ver plan
+                <Icon name="arrow-up-right" class="h-3.5 w-3.5" />
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="platform-cta">
+        <a href="/planes#comparativo" class="btn btn-light">
+          Ver comparativo completo de planes
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+        <a href="/planes" class="btn btn-ghost-light">Explorar planes y add-ons</a>
+      </div>
+    </div>
+  </section>
+
+  <FinalCta />
+</Layout>
+
+<script type="application/json" id="design-packages-config" set:html={JSON.stringify({ packages: packagesForScript, needs: needsForScript })}></script>
+
+<script>
+  const root = document.querySelector<HTMLElement>("#marca");
+
+  if (root) {
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-design-card]"));
+    const needButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-design-need]"));
+    const recommendation = document.querySelector<HTMLElement>("[data-design-recommendation]");
+
+    const nameById = new Map<string, string>();
+    for (const card of cards) {
+      const id = card.dataset.designCard;
+      if (id) nameById.set(id, card.dataset.packageName || id);
+    }
+
+    const setExpanded = (card: HTMLElement, open: boolean) => {
+      const toggle = card.querySelector<HTMLButtonElement>("[data-design-toggle]");
+      const detail = card.querySelector<HTMLElement>(".design-card__detail");
+      const label = card.querySelector<HTMLElement>("[data-design-toggle-label]");
+      if (!toggle || !detail) return;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.classList.toggle("is-open", open);
+      detail.hidden = !open;
+      if (label) label.textContent = open ? "Ocultar alcance" : "Ver alcance";
+    };
+
+    const applySelection = (packageId: string) => {
+      for (const card of cards) {
+        const selected = card.dataset.designCard === packageId;
+        card.classList.toggle("is-recommended", selected);
+        const badge = card.querySelector<HTMLElement>("[data-design-badge]");
+        if (badge) {
+          badge.hidden = !selected;
+          badge.textContent = selected ? "Recomendado para ti" : "Recomendado";
+        }
+        if (selected) setExpanded(card, true);
+        else setExpanded(card, false);
+      }
+      const selectedButton = needButtons.find(
+        (button) => button.dataset.designNeed === packageId,
+      );
+      const name = nameById.get(packageId) ?? packageId;
+      if (recommendation) {
+        recommendation.textContent = selectedButton
+          ? `Para “${selectedButton.textContent?.trim()}”, te recomendamos ${name}.`
+          : `Te recomendamos ${name}.`;
+      }
+    };
+
+    needButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const packageId = button.dataset.designNeed;
+        if (!packageId) return;
+        needButtons.forEach((other) => {
+          const active = other === button;
+          other.classList.toggle("is-active", active);
+          other.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        applySelection(packageId);
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>("[data-design-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const card = button.closest<HTMLElement>("[data-design-card]");
+        const detail = document.getElementById(button.getAttribute("aria-controls") ?? "");
+        if (!card || !detail) return;
+        const open = button.getAttribute("aria-expanded") === "true";
+        setExpanded(card, !open);
+      });
+    });
+  }
+</script>
+
+<style>
+  .service-jump {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--hairline);
+    background: rgba(245, 249, 252, 0.96);
+  }
+
+  .service-jump__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 2rem;
+    padding-block: 0.95rem;
+  }
+
+  .service-jump__inner a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .service-jump__inner a:hover {
+    color: var(--color-brand-blue);
+  }
+
+  .service-jump__inner .mono {
+    font-size: 0.59rem;
+    color: var(--color-brand-blue);
+  }
+
+  .section-kicker {
+    margin: 0 0 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .section-lead {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  /* ---------- Studio / brand ---------- */
+
+  .studio-section {
+    background: linear-gradient(180deg, #f7fafc 0%, #eff6fb 52%, #f4f9fd 100%);
+  }
+
+  .studio-head {
+    display: grid;
+    gap: 1.35rem;
+    align-items: end;
+    margin-bottom: clamp(1.7rem, 3.4vw, 2.5rem);
+  }
+
+  .studio-title {
+    max-width: 19ch;
+  }
+
+  .studio-lead {
+    max-width: 54ch;
+  }
+
+  .need-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.4rem;
+    margin-bottom: 1.1rem;
+    border: 1px solid rgba(9, 104, 172, 0.12);
+    border-radius: 1.3rem;
+    padding: 0.95rem 1rem;
+    background: rgba(255, 255, 255, 0.66);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .need-picker__label {
+    margin: 0;
+    font-size: 0.57rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .need-picker__hint {
+    margin: 0.15rem 0 0;
+    font-size: 0.72rem;
+    color: var(--color-ink-muted);
+  }
+
+  .need-picker__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .need-btn {
+    border: 1px solid rgba(9, 104, 172, 0.16);
+    border-radius: 999px;
+    padding: 0.55rem 0.8rem;
+    background: rgba(255, 255, 255, 0.72);
+    font-family: var(--font-sans);
+    font-size: 0.73rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.22s var(--ease-out-soft),
+      border-color 0.22s ease,
+      color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .need-btn:hover {
+    border-color: rgba(9, 104, 172, 0.36);
+  }
+
+  .need-btn.is-active {
+    border-color: rgba(186, 225, 250, 0.4);
+    background: linear-gradient(135deg, #1180cf, var(--color-brand-blue) 68%, #075b95);
+    color: #ffffff;
+    box-shadow: 0 10px 22px -14px rgba(9, 104, 172, 0.75);
+  }
+
+  .need-picker__result {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+
+  .design-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .design-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 1.55rem;
+    padding: clamp(1.1rem, 2vw, 1.45rem);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.58));
+    transition:
+      transform 0.28s var(--ease-out-soft),
+      border-color 0.28s ease,
+      box-shadow 0.28s var(--ease-out-soft);
+  }
+
+  .design-card.is-featured,
+  .design-card.is-recommended {
+    border-color: rgba(9, 104, 172, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.94),
+      0 26px 56px -34px rgba(9, 104, 172, 0.5);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .design-card:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  .design-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .design-card__icon,
+  .service-card__icon,
+  .addon-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.45rem;
+    height: 2.45rem;
+    flex: none;
+    border: 1px solid rgba(9, 104, 172, 0.14);
+    border-radius: 0.82rem;
+    background: linear-gradient(145deg, #ffffff, rgba(186, 225, 250, 0.45));
+    color: var(--color-brand-blue);
+  }
+
+  .design-card__badge {
+    border-radius: 999px;
+    padding: 0.25rem 0.5rem;
+    background: linear-gradient(135deg, #1180cf, var(--color-brand-blue));
+    font-family: var(--font-mono);
+    font-size: 0.47rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .design-card__kicker {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    line-height: 1.45;
+    letter-spacing: 0.03em;
+    color: var(--color-brand-blue);
+  }
+
+  .design-card__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2vw, 1.7rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  .design-card__desc {
+    margin: 0.6rem 0 0;
+    font-size: 0.81rem;
+    line-height: 1.64;
+    color: var(--color-ink-muted);
+  }
+
+  .design-card__price {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    margin-top: 0.95rem;
+    border-top: 1px solid rgba(27, 37, 43, 0.09);
+    padding-top: 0.8rem;
+  }
+
+  .design-card__price strong {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 650;
+    color: var(--color-ink);
+  }
+
+  .design-card__price span {
+    font-size: 0.68rem;
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+  }
+
+  .design-card__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.65rem;
+    border: 0;
+    border-radius: 0.6rem;
+    padding: 0.4rem 0;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-brand-blue);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .design-card__toggle svg {
+    transition: transform 0.25s var(--ease-out-soft);
+  }
+
+  .design-card__toggle.is-open svg {
+    transform: rotate(180deg);
+  }
+
+  .design-card__detail {
+    margin: 0.15rem 0 0.95rem;
+    border-radius: 0.95rem;
+    padding: 0.8rem 0.82rem;
+    background: rgba(9, 104, 172, 0.055);
+  }
+
+  .design-card__ideal {
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .design-card__ideal strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .design-card__deliverables {
+    display: grid;
+    gap: 0.38rem;
+    margin: 0.7rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .design-card__deliverables li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.38rem;
+    font-size: 0.71rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+
+  .design-card__deliverables svg {
+    margin-top: 0.12rem;
+    color: var(--color-brand-blue);
+  }
+
+  .design-card__cta {
+    width: 100%;
+    margin-top: auto;
+    padding: 0.8rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .studio-note {
+    max-width: 80ch;
+    margin: 1.1rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    line-height: 1.65;
+    color: var(--color-ink-muted);
+  }
+
+  /* ---------- Design services ---------- */
+
+  .design-services {
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    background: linear-gradient(180deg, #eef6fc 0%, #f4f9fd 100%);
+  }
+
+  .section-head {
+    max-width: 48rem;
+    margin-bottom: clamp(1.8rem, 3.4vw, 2.6rem);
+  }
+
+  .design-services__title,
+  .design-process__title {
+    max-width: 22ch;
+  }
+
+  .design-services__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .service-card {
+    border-radius: 1.35rem;
+    padding: 1.15rem 1.05rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.56));
+    transition:
+      transform 0.25s var(--ease-out-soft),
+      box-shadow 0.25s var(--ease-out-soft);
+  }
+
+  .service-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .service-card__title {
+    margin: 0.8rem 0 0.4rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .service-card__desc {
+    margin: 0;
+    font-size: 0.77rem;
+    line-height: 1.62;
+    color: var(--color-ink-muted);
+  }
+
+  /* ---------- Process ---------- */
+
+  .design-process {
+    background: linear-gradient(180deg, #f7fafc 0%, #eff6fb 100%);
+  }
+
+  .design-process__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .process-step {
+    border-radius: 1.3rem;
+    padding: 1.1rem 1rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.54));
+  }
+
+  .process-step__index {
+    font-size: 0.6rem;
+    color: var(--color-brand-blue);
+  }
+
+  .process-step__title {
+    margin: 0.55rem 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .process-step__text {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+
+  /* ---------- Platform ---------- */
+
+  .platform-section {
+    background: linear-gradient(180deg, #0a1720 0%, #0c1c26 55%, #09151d 100%);
+    color: #ffffff;
+    --focus-ring: var(--color-brand-sky);
+  }
+
+  .platform-head {
+    display: grid;
+    gap: 1.5rem;
+    align-items: end;
+    margin-bottom: clamp(1.8rem, 3.5vw, 2.7rem);
+  }
+
+  .platform-kicker {
+    margin: 0 0 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-brand-sky);
+  }
+
+  .platform-title {
+    max-width: 16ch;
+    color: #ffffff;
+  }
+
+  .platform-lead {
+    max-width: 54ch;
+    margin: 1rem 0 0;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: rgba(224, 239, 250, 0.72);
+  }
+
+  .platform-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .platform-features span {
+    border: 1px solid rgba(186, 225, 250, 0.16);
+    border-radius: 999px;
+    padding: 0.43rem 0.68rem;
+    background: rgba(255, 255, 255, 0.04);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    line-height: 1.2;
+    color: rgba(224, 239, 250, 0.78);
+  }
+
+  .platform-plans {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  .platform-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    border-radius: 1.3rem;
+    padding: 1rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(186, 225, 250, 0.025));
+    color: #ffffff;
+    text-decoration: none;
+    transition:
+      transform 0.25s var(--ease-out-soft),
+      border-color 0.25s ease;
+  }
+
+  .platform-plan:hover {
+    transform: translateY(-3px);
+    border-color: rgba(186, 225, 250, 0.38);
+  }
+
+  .platform-plan.is-featured {
+    border-color: rgba(186, 225, 250, 0.34);
+    background: linear-gradient(145deg, rgba(9, 104, 172, 0.34), rgba(255, 255, 255, 0.05));
+  }
+
+  .platform-plan__kicker {
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    line-height: 1.45;
+    color: rgba(186, 225, 250, 0.72);
+  }
+
+  .platform-plan__name {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .platform-plan__price {
+    margin-top: 0.45rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    color: var(--color-brand-sky);
+  }
+
+  .platform-plan__price small {
+    margin-left: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    font-weight: 400;
+    color: rgba(224, 239, 250, 0.6);
+  }
+
+  .platform-plan__setup {
+    font-size: 0.66rem;
+    color: rgba(224, 239, 250, 0.62);
+  }
+
+  .platform-plan__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-brand-sky);
+  }
+
+  .platform-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+  }
+
+  @media (min-width: 640px) {
+    .design-services__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .design-process__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .platform-plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 860px) {
+    .studio-head {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 2.5rem;
+    }
+
+    .studio-lead {
+      justify-self: end;
+    }
+
+    .design-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .design-services__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .design-process__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .platform-head {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 2.5rem;
+    }
+
+    .platform-features {
+      justify-content: flex-end;
+      padding-bottom: 0.2rem;
+    }
+
+    .platform-plans {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 859px) {
+    .design-grid {
+      gap: 0.85rem;
+    }
+
+    .platform-cta {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .platform-cta :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

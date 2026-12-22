@@ -490,18 +490,23 @@ const widgetOffsets = [-26, 30, 18, -20, 24];
 
   @media (max-width: 760px) {
     .stage {
+      padding-top: 1.25rem;
       padding-bottom: 0.75rem;
     }
 
+    .stage__plinth {
+      display: none;
+    }
+
     .stage__note {
-      margin-top: 2.45rem;
+      margin-top: 1.35rem;
       padding-inline: 0.25rem;
       font-size: 0.6rem;
     }
 
     .stage-browser {
-      width: 92%;
-      border-radius: 0.9rem;
+      width: 100%;
+      border-radius: 0.95rem;
     }
 
     .stage-browser__bar {
@@ -520,21 +525,29 @@ const widgetOffsets = [-26, 30, 18, -20, 24];
     }
 
     .stage-phone {
-      left: -0.45rem;
-      bottom: -9%;
-      width: 27%;
-      min-width: 6.6rem;
-      border-radius: 1.35rem;
-      padding: 0.24rem;
+      position: relative;
+      left: auto;
+      bottom: auto;
+      width: 30%;
+      max-width: 7.4rem;
+      min-width: 0;
+      margin: -2.5rem 0 0 0.75rem;
+      border-radius: 1.15rem;
+      padding: 0.2rem;
+      transform: rotate(-2deg);
+      box-shadow:
+        0 20px 38px -18px rgba(0, 0, 0, 0.72),
+        inset 0 1px 1px rgba(255, 255, 255, 0.34),
+        0 0 24px -10px rgba(9, 104, 172, 0.5);
     }
 
     .stage-phone__screen {
-      border-radius: 1.1rem;
+      border-radius: 0.96rem;
     }
 
     .stage-phone__notch {
-      top: 0.42rem;
-      height: 0.52rem;
+      top: 0.36rem;
+      height: 0.42rem;
     }
 
     .stage-widget {
@@ -564,28 +577,28 @@ const widgetOffsets = [-26, 30, 18, -20, 24];
     }
 
     .stage-widget--top-right {
-      top: -1rem;
-      right: -0.15rem;
+      top: 0.55rem;
+      right: 0.5rem;
     }
 
     .stage-widget--mid-right {
-      top: 44%;
-      right: -0.35rem;
+      top: 47%;
+      right: 0.5rem;
     }
 
     .stage-widget--bottom-right {
-      bottom: -1.2rem;
-      right: 0.2rem;
+      bottom: 0.65rem;
+      right: 0.5rem;
     }
 
     .stage-widget--top-left {
-      top: -0.65rem;
-      left: 0.2rem;
+      top: 0.5rem;
+      left: 0.5rem;
     }
 
     .stage-widget--bottom-left {
-      bottom: -0.8rem;
-      left: 0.35rem;
+      bottom: 0.6rem;
+      left: 0.5rem;
     }
   }
 </style>

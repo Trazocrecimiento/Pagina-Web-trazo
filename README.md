@@ -160,26 +160,58 @@ Se recomienda reemplazarlas por fotografía propia del equipo/cliente cuando exi
 - **Iconos UI:** `src/components/ui/Icon.astro` (SVG inline, sin dependencia
   externa).
 
+## Oferta comercial: servicios y planes (2026-12-21)
+
+El sitio publica la oferta comercial aprobada por el CTO, a partir de
+`../app-trazo/docs/commercial/PLANES_PAQUETES_2026.md` y del catálogo de
+marca/diseño definido para el sitio:
+
+- **`/servicios`**: dos líneas de servicio. **Trazo Estudio** (branding,
+  identidad visual, diseño gráfico, piezas, plantillas, landing pages y
+  dirección de arte) con selector interactivo de necesidad que recomienda y
+  expande uno de tres paquetes: Identidad esencial, Sistema de marca
+  (recomendado) y Estudio mensual. **Plataforma Trazo** como línea recurrente
+  con tarjetas enlazadas a `/planes`.
+- **`/planes`**: cuatro planes (Esencial, Crecimiento, Élite, Empresarial) con
+  toggle mensual/anual (descuento anual propuesto del 15% en los tres primeros;
+  Empresarial a convenir), setup de implementación, límites desplegables por
+  plan, recomendador interactivo por usuarios/sedes/WhatsApp/IA, comparativo de
+  capacidades con filtro “Solo diferencias” y primera columna fija en móvil,
+  add-ons propuestos y programa de implementación.
+- **Home `#lineas`**: bloque “Dos líneas de servicio” con tarjetas interactivas
+  de plan y paquete de marca; enlaces en navbar, menú móvil y footer.
+- **Datos:** `src/data/commercial.ts` es la fuente única de planes, comparativo,
+  add-ons, paquetes y procesos. Los precios son **propuesta de referencia en COP
+  antes de IVA**, aprobados para publicación con la nota de alcance/condiciones;
+  no incluyen conversaciones de Meta/WhatsApp ni consumo variable de LLM. Los
+  paquetes de marca/diseño se cotizan por alcance (no tienen precio fijo
+  publicado).
+- **CTAs:** los botones de plan y paquete llevan a `/diagnostico` con parámetros
+  UTM (`utm_source=planes|servicios`, `utm_medium=site`,
+  `utm_campaign=<plan|paquete>`) para atribución en `Trazo Form Submission`, sin
+  cambiar el contrato del endpoint.
+
 ## Arquitectura
 
 ```text
 src/
 ├── components/
 │   ├── layout/    BaseHead, Navbar, Footer, PageIntro
-│   ├── home/      Hero, TrustStrip, AppShowcase, HumanTouch, BentoSystems,
-│   │              AiDarkSection, IndustryTabs, DiagnosticHome, PillarsMetrics,
-│   │              MethodSteps, FinalCta
+│   ├── home/      Hero, TrustStrip, AppShowcase, HumanTouch, CommercialLines,
+│   │              BentoSystems, AiDarkSection, IndustryTabs, DiagnosticHome,
+│   │              PillarsMetrics, MethodSteps, FinalCta
 │   ├── ui/        Button, Badge, Icon, DeviceStage3D, AppFrame, FlowSimulator
 │   └── forms/     DiagnosticForm (simulador + contacto + Turnstile)
 ├── content/casos/ Markdown con frontmatter validado
 ├── assets/app/    Capturas reales demo optimizadas (WebP)
 ├── assets/photos/ Fotografías humanas de stock (WebP, Pexels)
-├── data/site.ts   Fuente única de contenido, simulador y datos demo
+├── data/site.ts       Fuente única de contenido, simulador y datos demo
+├── data/commercial.ts Planes, comparativo, add-ons, paquetes de marca y procesos
 ├── layouts/       Layout.astro
 ├── lib/           motion.ts (Lenis + GSAP + parallax/tilt/contadores),
 │                  frappe.ts (cliente API del diagnóstico)
-├── pages/         index, sistemas, industrias, casos/[slug], nosotros,
-│                  diagnostico, privacidad, terminos, 404
+├── pages/         index, sistemas, servicios, planes, industrias, casos/[slug],
+│                  nosotros, diagnostico, privacidad, terminos, 404
 ├── styles/        global.css (@theme, tokens, utilidades, view transitions)
 ├── content.config.ts
 └── env.d.ts
@@ -244,18 +276,22 @@ src/
 6. Publicar casos reales con autorización y métricas verificables; mantener
    `tipo: "Caso real"` solo cuando corresponda.
 7. Si se entrega Lufga en `.woff2`, integrarla y retirar Plus Jakarta Sans.
-8. Despliegue del `dist/` en la raíz de `trazocrecimiento.digital` con HTTPS,
-   compresión y caché adecuada; el `robots.txt` apunta al sitemap del dominio.
+8. Validar con el socio diseñador los entregables y precios/rangos de los
+   paquetes de branding y diseño gráfico (hoy se cotizan por alcance), y revisar
+   las tarifas propuestas de planes y add-ons antes de facturación/contratos
+   (publicadas como precios de referencia en COP antes de IVA).
 
 ## QA realizado
 
 - `npm run check`: 0 errores, 0 warnings, 0 hints.
-- `npm run build`: 11 páginas + `sitemap-index.xml` (10 URLs indexables) + `robots.txt`; 0 enlaces internos/anchors/assets roto(s).
-- Pruebas headless (Chromium 1440 y 390 px): sin overflow horizontal ni errores de consola en las 11 rutas; hero 3D, showcase pinned con tabs/teclado, menú móvil (focus trap/Escape/scroll lock), tabs de industrias, filtros de casos, `prefers-reduced-motion`.
+- `npm run build`: 13 páginas (12 indexables) + `sitemap-index.xml` (12 URLs) + `robots.txt`; 0 enlaces internos/anchors/assets roto(s) (48 enlaces internos/anclas auditados).
+- Pruebas headless (Chromium 1440, 1024, 900, 768, 390 y 360 px): sin overflow horizontal ni errores de consola en las 13 rutas; hero 3D, showcase pinned con tabs/teclado, menú móvil (focus trap/Escape/scroll lock), tabs de industrias, filtros de casos, `prefers-reduced-motion`.
+- Oferta comercial: home `#lineas` (selección de plan/paquete), `/servicios` (selector de necesidad, paquete recomendado y alcance desplegable) y `/planes` (toggle mensual/anual, límites desplegables, recomendador, filtro de diferencias) probados con interacción real y enlaces/UTM correctos; comparativo con scroll horizontal por teclado y primera columna fija en móvil.
 - Home: simulador de diagnóstico embebido (misma lógica y contrato que `/diagnostico`), sección humana con fotos locales optimizadas, limpieza de orbes/“bolitas” decorativas y kickers simplificados.
+- Móvil: `DeviceStage3D` recompone el teléfono en flujo bajo el navegador (sin recorte ni desbordamiento); `.showcase` usa `overflow-x: clip` para evitar scroll horizontal por los haces decorativos (causaba viewport de 405 px en 390 px). El teléfono queda completamente dentro del stage en 390 y 360 px.
 - Simulador de diagnóstico: valores por defecto, cambios en vivo de score/nivel/prioridad/objetivo, paso 1↔2, validación accesible, doble envío bloqueado, éxito, reset, honeypot, carga y enlace de agenda con datos precargados.
 - Backend `app-trazo`: `bench --site frontend run-tests --module trazo_platform.tests.test_forms` → 9 tests OK (incluye Turnstile mockeado, honeypot, consentimiento, metadatos permitidos y creación de Submission/Contact/Lead).
 - Integración local real contra Frappe: CORS/preflight OK, POST a `submit_diagnostic`, `Trazo Form Submission` + `Contact` + `CRM Lead` creados y `answers_json` con simulador + UTM + `page_path`; agenda pública con prefill por query params verificada.
-- `axe-core` WCAG 2.1 A/AA: 0 violaciones en las rutas principales y en ambos pasos de `/diagnostico` (se re-ejecuta en el QA final).
+- `axe-core` WCAG 2.1 A/AA + best-practice: 0 violaciones en 9 rutas (`/`, `/servicios`, `/planes`, `/sistemas`, `/industrias`, `/nosotros`, `/diagnostico`, `/privacidad`, `/terminos`) en desktop y móvil.
 - **Producción:** E2E real con Chromium sobre `https://trazocrecimiento.digital` → `https://demo.trazocrecimiento.digital` (POST 200, éxito, agenda precargada, sin errores de consola ni recursos fallidos); smoke TLS/certificado, redirección HTTP→HTTPS, 11 rutas y assets OK. Registro QA eliminado.
 - No verificado aún: Turnstile con credenciales reales de Cloudflare (desactivado por falta de claves); datos/productos reales de clientes.

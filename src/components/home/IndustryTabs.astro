@@ -80,7 +80,7 @@ const visuals: Record<
           industries.map((industry, index) => {
             const visual = visuals[industry.id];
             return (
-              <article
+              <div
                 role="tabpanel"
                 id={`industry-panel-${industry.id}`}
                 aria-labelledby={`industry-tab-${industry.id}`}
@@ -167,7 +167,7 @@ const visuals: Record<
                     </div>
                   </aside>
                 </div>
-              </article>
+              </div>
             );
           })
         }

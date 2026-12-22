@@ -1,0 +1,1428 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/layout/PageIntro.astro";
+import Icon from "../components/ui/Icon.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+import {
+  ENTERPRISE_BASE_PRICE,
+  PLAN_ADDONS,
+  PLAN_COMPARISON,
+  PLATFORM_PLANS,
+  PLAN_PROGRAM,
+  formatCop,
+} from "../data/commercial";
+
+const numberFormatter = new Intl.NumberFormat("es-CO");
+const formatNumber = (value: number) => numberFormatter.format(value);
+
+const annualSavings = (monthly: number) => Math.round(monthly * 12 * 0.15);
+const monthlyLabel = (plan: (typeof PLATFORM_PLANS)[number]) =>
+  plan.monthly === null ? "A cotizar" : formatNumber(plan.monthly);
+const monthlyNote = (plan: (typeof PLATFORM_PLANS)[number]) =>
+  plan.monthly === null
+    ? "Desde · COP antes de IVA · alcance y setup a cotización."
+    : `COP antes de IVA · setup ${plan.setup}.`;
+const annualNote = (plan: (typeof PLATFORM_PLANS)[number]) =>
+  plan.monthly === null
+    ? "Desde · COP antes de IVA · condiciones anuales a convenir."
+    : `COP antes de IVA · facturado anual · ahorras ${formatCop(annualSavings(plan.monthly))}/año.`;
+
+const plansForScript = PLATFORM_PLANS.map((plan) => ({
+  id: plan.id,
+  name: plan.name,
+  kicker: plan.kicker,
+}));
+---
+
+<Layout
+  title="Planes y paquetes"
+  description="Planes de la plataforma Trazo: Esencial, Crecimiento, Élite y Empresarial. Capacidades, límites, comparativo, add-ons y recomendador interactivo."
+>
+  <PageIntro
+    label="Planes y paquetes"
+    title="Una plataforma, cuatro niveles de capacidad."
+    description="Empieza con lo que tu operación necesita hoy y activa más capacidad cuando el equipo crece. Sin cambiar de sistema ni duplicar datos."
+  >
+    <a href="#planes" class="btn btn-light btn-sm">
+      Ver planes
+      <Icon name="chevron-down" class="h-4 w-4" />
+    </a>
+    <a href="#comparativo" class="btn btn-ghost-light btn-sm">Comparar capacidades</a>
+  </PageIntro>
+
+  <div class="planes-page" data-planes-root>
+    <section id="planes" class="planes-section section-pad" aria-labelledby="planes-title">
+      <div class="wrap">
+        <div class="planes-head">
+          <div data-reveal>
+            <p class="planes-kicker">Inversión</p>
+            <h2 id="planes-title" class="type-h2 planes-title">Elige tu punto de partida.</h2>
+            <p class="planes-lead">
+              Una escalera simple: capacidad operativa, canales y automatización, e IA con datos y
+              acompañamiento. Puedes empezar pequeño y subir de plan sin migrar de sistema.
+            </p>
+          </div>
+
+          <div class="billing-wrap" data-reveal>
+            <p class="billing-wrap__label mono">Modalidad de pago</p>
+            <div class="billing-toggle" role="group" aria-label="Modalidad de pago">
+              <button
+                type="button"
+                class="billing-btn is-active"
+                data-billing="monthly"
+                aria-pressed="true"
+              >
+                Mensual
+              </button>
+              <button type="button" class="billing-btn" data-billing="annual" aria-pressed="false">
+                Anual
+                <span>Ahorra 15%</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-grid">
+          {
+            PLATFORM_PLANS.map((plan) => (
+              <article
+                id={`plan-card-${plan.id}`}
+                class:list={["plan-card", "glass-light", "spotlight", { "is-featured": plan.featured }]}
+                data-plan-card={plan.id}
+                data-plan-name={plan.name}
+                data-monthly={plan.monthly ?? ""}
+                data-annual={plan.annualMonthly ?? ""}
+                data-setup={plan.setupValue ?? ""}
+                data-enterprise={plan.id === "empresarial" ? "true" : "false"}
+                data-note-monthly={monthlyNote(plan)}
+                data-note-annual={annualNote(plan)}
+                data-spotlight
+                data-reveal
+              >
+                <div class="plan-card__top">
+                  <span class="plan-card__index mono">
+                    0{PLATFORM_PLANS.indexOf(plan) + 1}
+                  </span>
+                  <span class="plan-card__badge" data-plan-badge hidden={!plan.featured}>
+                    Recomendado
+                  </span>
+                </div>
+
+                <p class="plan-card__kicker">{plan.kicker}</p>
+                <h3 class="plan-card__name">{plan.name}</h3>
+                <p class="plan-card__desc">{plan.description}</p>
+
+                <div class="plan-card__price">
+                  <span class="plan-card__currency">$</span>
+                  <span class="plan-card__amount" data-plan-amount>
+                    {plan.monthly === null ? formatNumber(ENTERPRISE_BASE_PRICE) : monthlyLabel(plan)}
+                  </span>
+                  <span class="plan-card__period">COP/mes</span>
+                </div>
+                <p class="plan-card__price-note" data-plan-note>
+                  {monthlyNote(plan)}
+                </p>
+
+                <div class="plan-card__setup">
+                  <span>Setup por implementación</span>
+                  <strong>{plan.setup}</strong>
+                </div>
+
+                <ul class="plan-card__includes">
+                  {plan.highlights.map((item) => (
+                    <li>
+                      <Icon name="check" class="h-3.5 w-3.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <button
+                  type="button"
+                  class="plan-card__toggle"
+                  data-plan-toggle
+                  aria-expanded="false"
+                  aria-controls={`plan-detail-${plan.id}`}
+                >
+                  <span data-toggle-label>Ver límites del plan</span>
+                  <Icon name="chevron-down" class="h-4 w-4" />
+                </button>
+
+                <div class="plan-card__detail" id={`plan-detail-${plan.id}`} hidden>
+                  <p class="plan-card__ideal">
+                    <strong>Ideal si:</strong> {plan.idealFor}
+                  </p>
+                  <dl class="plan-card__limits">
+                    {plan.limits.map((limit) => (
+                      <div>
+                        <dt>{limit.label}</dt>
+                        <dd>{limit.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+
+                <a
+                  href={`/diagnostico?utm_source=planes&utm_medium=site&utm_campaign=${plan.id}`}
+                  class="btn btn-blue plan-card__cta"
+                >
+                  {plan.ctaLabel}
+                  <Icon name="arrow-right" class="h-4 w-4" />
+                </a>
+              </article>
+            ))
+          }
+        </div>
+
+        <p class="planes-disclaimer">
+          Precios de referencia en COP antes de IVA, sujetos a alcance y condiciones comerciales. El
+          setup cubre diagnóstico, configuración, migración y acompañamiento de implementación. El
+          descuento anual del 15% aplica al pago anual del plan (no al setup). Las tarifas de
+          conversación de Meta/WhatsApp y el consumo variable de LLM se facturan aparte.
+        </p>
+
+        <div class="plan-finder glass-light" data-plan-finder data-reveal>
+          <div class="plan-finder__head">
+            <p class="plan-finder__kicker mono">Recomendador</p>
+            <h3 class="plan-finder__title">¿Cuál encaja con tu operación hoy?</h3>
+            <p class="plan-finder__desc">
+              Mueve los selectores y te mostramos un punto de partida. Siempre puedes ajustar el
+              plan después según tu equipo y tus sedes.
+            </p>
+          </div>
+
+          <form class="plan-finder__form" data-finder-form>
+            <div class="finder-field">
+              <label for="finder-users">Equipo (usuarios)</label>
+              <select id="finder-users" data-finder="users">
+                <option value="1-3" data-max="3">1 a 3 personas</option>
+                <option value="4-10" data-max="10" selected>4 a 10 personas</option>
+                <option value="11-25" data-max="25">11 a 25 personas</option>
+                <option value="mas-25" data-max="999">Más de 25 personas</option>
+              </select>
+            </div>
+
+            <div class="finder-field">
+              <label for="finder-locations">Sedes</label>
+              <select id="finder-locations" data-finder="locations">
+                <option value="1" data-max="1">1 sede</option>
+                <option value="2-3" data-max="3" selected>2 a 3 sedes</option>
+                <option value="4-5" data-max="5">4 a 5 sedes</option>
+                <option value="mas-5" data-max="999">Más de 5 sedes</option>
+              </select>
+            </div>
+
+            <div class="finder-field">
+              <label for="finder-whatsapp">Números de WhatsApp</label>
+              <select id="finder-whatsapp" data-finder="whatsapp">
+                <option value="1" data-max="1">1 número</option>
+                <option value="2-3" data-max="3" selected>2 a 3 números</option>
+                <option value="4-5" data-max="5">4 a 5 números</option>
+                <option value="mas-5" data-max="999">Más de 5 números</option>
+              </select>
+            </div>
+
+            <div class="finder-field">
+              <label for="finder-ai">IA y automatización avanzada</label>
+              <select id="finder-ai" data-finder="ai">
+                <option value="0" data-max="0">No la necesito todavía</option>
+                <option value="1-3" data-max="3" selected>Hasta 3 agentes IA</option>
+                <option value="4-10" data-max="10">Hasta 10 agentes IA</option>
+                <option value="mas" data-max="999">A medida</option>
+              </select>
+            </div>
+          </form>
+
+          <div class="plan-finder__result" data-finder-result aria-live="polite">
+            <div>
+              <p class="finder-result__label mono">Tu plan sugerido</p>
+              <p class="finder-result__name" data-finder-name>Crecimiento</p>
+              <p class="finder-result__text" data-finder-text>
+                Para un equipo de 4 a 10 personas, hasta 3 sedes, 3 números de WhatsApp y hasta 3
+                agentes IA, el punto de partida recomendado es Crecimiento.
+              </p>
+            </div>
+            <a href="#plan-card-crecimiento" class="link-arrow" data-finder-link>
+              Ver plan recomendado
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparativo" class="comparison-section section-pad" aria-labelledby="comparison-title">
+      <div class="wrap">
+        <div class="comparison-head">
+          <div data-reveal>
+            <p class="planes-kicker">Comparativo</p>
+            <h2 id="comparison-title" class="type-h2 comparison-title">
+              Qué incluye cada plan, sin letra pequeña.
+            </h2>
+            <p class="comparison-lead">
+              Capacidades, límites y acompañamiento de un vistazo. Las celdas “Sí” y “No” describen
+              el alcance disponible hoy en la plataforma.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="diff-toggle glass-light"
+            data-diff-only
+            aria-pressed="false"
+          >
+            <span class="diff-toggle__dot" aria-hidden="true"></span>
+            Solo diferencias
+          </button>
+        </div>
+
+        <p class="comparison-hint mono" aria-hidden="true">
+          Desliza la tabla para comparar los cuatro planes →
+        </p>
+
+        <div
+          class="comparison-scroll glass-light"
+          data-comparison
+          data-reveal
+          role="region"
+          aria-label="Tabla comparativa de planes (desplázate horizontalmente para ver todas las columnas)"
+          tabindex="0"
+        >
+          <table class="comparison-table">
+            <caption class="sr-only">
+              Comparativo de capacidades, límites y precios por plan de Trazo
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Capacidad o límite</th>
+                {PLATFORM_PLANS.map((plan) => <th scope="col">{plan.name}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                PLAN_COMPARISON.map((row) =>
+                  row.kind === "group" ? (
+                    <tr class="comparison-group">
+                      <th colspan="5" scope="colgroup">
+                        {row.group}
+                      </th>
+                    </tr>
+                  ) : (
+                    <tr data-diff={new Set(row.values).size > 1 ? "true" : "false"}>
+                      <th scope="row">{row.label}</th>
+                      {row.values.map((value) => (
+                        <td>{value}</td>
+                      ))}
+                    </tr>
+                  ),
+                )
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <p class="comparison-note">
+          Los módulos futuros (auto-envío IA, Google/Outlook Calendar, pagos, voz, marca blanca
+          completa como SaaS) se indican como próximas fases y no se venden como incluidos hasta su
+          liberación.
+        </p>
+      </div>
+    </section>
+
+    <section class="addons-section section-pad" aria-labelledby="addons-title">
+      <div class="wrap">
+        <div class="addons-head" data-reveal>
+          <p class="planes-kicker">Add-ons y servicios profesionales</p>
+          <h2 id="addons-title" class="type-h2 addons-title">
+            Lo que puedes sumar cuando tu operación lo pida.
+          </h2>
+          <p class="addons-lead">
+            Capacidad extra, integraciones y acompañamiento sin complicar la escalera principal.
+          </p>
+        </div>
+
+        <div class="addons-grid">
+          {
+            PLAN_ADDONS.map((group) => (
+              <article class="addon-card glass-light spotlight" data-spotlight data-reveal>
+                <span class="addon-card__icon" aria-hidden="true">
+                  <Icon name={group.icon} class="h-5 w-5" />
+                </span>
+                <h3 class="addon-card__title">{group.title}</h3>
+                <ul class="addon-card__list">
+                  {group.items.map((item) => (
+                    <li>
+                      <span>{item.label}</span>
+                      {item.price && <strong>{item.price}</strong>}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+
+        <p class="addons-note">
+          Precios de add-ons de referencia en COP antes de IVA, sujetos a alcance. Meta/WhatsApp
+          cobra las conversaciones por separado.
+        </p>
+      </div>
+    </section>
+
+    <section class="program-section section-pad" aria-labelledby="program-title">
+      <div class="wrap">
+        <div class="program-head" data-reveal>
+          <p class="planes-kicker">Implementación</p>
+          <h2 id="program-title" class="type-h2 program-title">
+            De la decisión al uso diario en cinco pasos.
+          </h2>
+          <p class="program-lead">
+            Un proceso repetible para llevar tu operación a la plataforma con acompañamiento y
+            entregables verificables.
+          </p>
+        </div>
+
+        <ol class="program-grid">
+          {
+            PLAN_PROGRAM.map((step) => (
+              <li class="program-step glass-light" data-reveal>
+                <div class="program-step__top">
+                  <span class="program-step__index mono">{step.index}</span>
+                  <span class="program-step__timing mono">{step.timing}</span>
+                </div>
+                <h3 class="program-step__title">{step.title}</h3>
+                <p class="program-step__text">{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <FinalCta />
+</Layout>
+
+<script type="application/json" id="plans-config" set:html={JSON.stringify(plansForScript)}></script>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-planes-root]");
+
+  if (root) {
+    const numberFormat = new Intl.NumberFormat("es-CO");
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-plan-card]"));
+    const billingButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-billing]"));
+    const planMeta = new Map<string, { id: string; name: string; kicker: string }>();
+
+    try {
+      const raw = document.getElementById("plans-config")?.textContent ?? "[]";
+      const parsed = JSON.parse(raw) as Array<{ id: string; name: string; kicker: string }>;
+      for (const plan of parsed) planMeta.set(plan.id, plan);
+    } catch {
+      // El recomendador usa los datos de las tarjetas como fallback.
+    }
+
+    // ---------- Monthly / annual pricing ----------
+    let billing: "monthly" | "annual" = "monthly";
+
+    const applyBilling = () => {
+      for (const card of cards) {
+        const amount = card.querySelector<HTMLElement>("[data-plan-amount]");
+        const note = card.querySelector<HTMLElement>("[data-plan-note]");
+        const enterprise = card.dataset.enterprise === "true";
+        const monthly = Number(card.dataset.monthly || 0);
+        const annual = Number(card.dataset.annual || 0);
+        if (!amount || !note) continue;
+        if (enterprise) {
+          amount.textContent = numberFormat.format(4900000);
+          note.textContent =
+            billing === "annual"
+              ? "Desde · COP antes de IVA · condiciones anuales a convenir."
+              : "Desde · COP antes de IVA · alcance y setup a cotización.";
+        } else if (billing === "annual") {
+          amount.textContent = numberFormat.format(annual);
+          note.textContent = `COP antes de IVA · facturado anual · ahorras $${numberFormat.format(
+            Math.round(monthly * 12 * 0.15),
+          )}/año.`;
+        } else {
+          amount.textContent = numberFormat.format(monthly);
+          note.textContent = card.dataset.noteMonthly ?? "";
+        }
+      }
+      billingButtons.forEach((button) => {
+        const active = button.dataset.billing === billing;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    };
+
+    billingButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        billing = button.dataset.billing === "annual" ? "annual" : "monthly";
+        applyBilling();
+      });
+    });
+
+    // ---------- Plan detail toggles ----------
+    root.querySelectorAll<HTMLButtonElement>("[data-plan-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const panel = document.getElementById(button.getAttribute("aria-controls") ?? "");
+        if (!panel) return;
+        const open = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", open ? "false" : "true");
+        panel.hidden = open;
+        button.classList.toggle("is-open", !open);
+        const label = button.querySelector<HTMLElement>("[data-toggle-label]");
+        if (label) label.textContent = open ? "Ver límites del plan" : "Ocultar límites del plan";
+      });
+    });
+
+    // ---------- Comparison filter ----------
+    const diffToggle = root.querySelector<HTMLButtonElement>("[data-diff-only]");
+    const comparison = root.querySelector<HTMLElement>("[data-comparison]");
+    diffToggle?.addEventListener("click", () => {
+      const active = diffToggle.getAttribute("aria-pressed") === "true";
+      diffToggle.setAttribute("aria-pressed", active ? "false" : "true");
+      diffToggle.classList.toggle("is-active", !active);
+      comparison?.classList.toggle("is-diff-only", !active);
+    });
+
+    // ---------- Plan finder ----------
+    const finderForm = root.querySelector<HTMLFormElement>("[data-finder-form]");
+    const finderName = root.querySelector<HTMLElement>("[data-finder-name]");
+    const finderText = root.querySelector<HTMLElement>("[data-finder-text]");
+    const finderLink = root.querySelector<HTMLAnchorElement>("[data-finder-link]");
+
+    const readMax = (key: string): number => {
+      const select = finderForm?.querySelector<HTMLSelectElement>(`[data-finder="${key}"]`);
+      const option = select?.selectedOptions[0];
+      return Number(option?.dataset.max ?? 0);
+    };
+
+    const updateFinder = () => {
+      if (!finderForm) return;
+      const users = readMax("users");
+      const locations = readMax("locations");
+      const whatsapp = readMax("whatsapp");
+      const ai = readMax("ai");
+
+      let id = "crecimiento";
+      if (users > 25 || locations > 5 || whatsapp > 5 || ai > 10) id = "empresarial";
+      else if (users <= 3 && locations <= 1 && whatsapp <= 1 && ai === 0) id = "esencial";
+      else if (users <= 10 && locations <= 3 && whatsapp <= 3 && ai <= 3) id = "crecimiento";
+      else id = "elite";
+
+      const meta = planMeta.get(id) ?? { id, name: id, kicker: "" };
+
+      for (const card of cards) {
+        const isRecommended = card.dataset.planCard === id;
+        card.classList.toggle("is-recommended", isRecommended);
+        const badge = card.querySelector<HTMLElement>("[data-plan-badge]");
+        if (badge) {
+          badge.hidden = !isRecommended;
+          badge.textContent = isRecommended ? "Recomendado para ti" : "Recomendado";
+        }
+      }
+
+      if (finderName) finderName.textContent = meta.name;
+
+      if (finderText) {
+        const labels = {
+          users: finderForm.querySelector<HTMLSelectElement>('[data-finder="users"]')?.selectedOptions[0]?.textContent?.trim() ?? "",
+          locations: finderForm.querySelector<HTMLSelectElement>('[data-finder="locations"]')?.selectedOptions[0]?.textContent?.trim() ?? "",
+          whatsapp: finderForm.querySelector<HTMLSelectElement>('[data-finder="whatsapp"]')?.selectedOptions[0]?.textContent?.trim() ?? "",
+          ai: finderForm.querySelector<HTMLSelectElement>('[data-finder="ai"]')?.selectedOptions[0]?.textContent?.trim() ?? "",
+        };
+        if (id === "empresarial") {
+          finderText.textContent = `Con ${labels.users.toLowerCase()}, ${labels.locations.toLowerCase()}, ${labels.whatsapp.toLowerCase()} y ${labels.ai.toLowerCase()}, conviene una propuesta Empresarial a medida con alcance, SLA e integraciones definidas contigo.`;
+        } else {
+          finderText.textContent = `Con ${labels.users.toLowerCase()}, ${labels.locations.toLowerCase()}, ${labels.whatsapp.toLowerCase()} y ${labels.ai.toLowerCase()}, el punto de partida recomendado es ${meta.name}: ${meta.kicker.toLowerCase()}.`;
+        }
+      }
+
+      if (finderLink) finderLink.href = `#plan-card-${id}`;
+    };
+
+    finderForm?.addEventListener("change", updateFinder);
+    updateFinder();
+    applyBilling();
+  }
+</script>
+
+<style>
+  .planes-page {
+    background: linear-gradient(180deg, #f5f9fc 0%, #edf5fb 46%, #f4f9fd 100%);
+  }
+
+  .planes-section {
+    position: relative;
+  }
+
+  .planes-head {
+    display: grid;
+    gap: 1.5rem;
+    align-items: end;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .planes-kicker {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .planes-title {
+    max-width: 16ch;
+  }
+
+  .planes-lead {
+    max-width: 56ch;
+    margin: 1rem 0 0;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .billing-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+
+  .billing-wrap__label {
+    margin: 0;
+    font-size: 0.57rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  .billing-toggle {
+    display: inline-flex;
+    gap: 0.25rem;
+    border: 1px solid rgba(9, 104, 172, 0.12);
+    border-radius: 999px;
+    padding: 0.3rem;
+    background: rgba(255, 255, 255, 0.62);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .billing-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.6rem 0.9rem;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+    transition:
+      background-color 0.22s var(--ease-out-soft),
+      color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .billing-btn span {
+    border-radius: 999px;
+    padding: 0.18rem 0.4rem;
+    background: rgba(9, 104, 172, 0.1);
+    font-family: var(--font-mono);
+    font-size: 0.49rem;
+    font-weight: 500;
+    color: var(--color-brand-blue);
+  }
+
+  .billing-btn.is-active {
+    background: linear-gradient(135deg, #1180cf, var(--color-brand-blue) 68%, #075b95);
+    color: #ffffff;
+    box-shadow: 0 10px 22px -14px rgba(9, 104, 172, 0.8);
+  }
+
+  .billing-btn.is-active span {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .plan-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 1.6rem;
+    padding: clamp(1.15rem, 2vw, 1.5rem);
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.56));
+    transition:
+      transform 0.28s var(--ease-out-soft),
+      border-color 0.28s ease,
+      box-shadow 0.28s var(--ease-out-soft);
+  }
+
+  .plan-card.is-featured,
+  .plan-card.is-recommended {
+    border-color: rgba(9, 104, 172, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.94),
+      0 26px 56px -34px rgba(9, 104, 172, 0.5);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .plan-card:hover {
+      transform: translateY(-4px);
+    }
+  }
+
+  .plan-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .plan-card__index {
+    font-size: 0.6rem;
+    color: var(--color-ink-muted);
+  }
+
+  .plan-card__badge {
+    border-radius: 999px;
+    padding: 0.25rem 0.5rem;
+    background: linear-gradient(135deg, #1180cf, var(--color-brand-blue));
+    font-family: var(--font-mono);
+    font-size: 0.49rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .plan-card__kicker {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    line-height: 1.45;
+    letter-spacing: 0.03em;
+    color: var(--color-brand-blue);
+  }
+
+  .plan-card__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 2.1vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: var(--color-ink);
+  }
+
+  .plan-card__desc {
+    margin: 0.65rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.62;
+    color: var(--color-ink-muted);
+  }
+
+  .plan-card__price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    margin-top: 1.1rem;
+    color: var(--color-ink);
+  }
+
+  .plan-card__currency {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--color-brand-blue);
+  }
+
+  .plan-card__amount {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 2.7vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plan-card__period {
+    margin-left: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    color: var(--color-ink-muted);
+  }
+
+  .plan-card__price-note {
+    min-height: 2.6em;
+    margin: 0.4rem 0 0;
+    font-size: 0.65rem;
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+  }
+
+  .plan-card__setup {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.8rem;
+    border-top: 1px solid rgba(27, 37, 43, 0.09);
+    border-bottom: 1px solid rgba(27, 37, 43, 0.09);
+    padding: 0.65rem 0;
+    font-size: 0.7rem;
+    color: var(--color-ink-muted);
+  }
+
+  .plan-card__setup strong {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .plan-card__includes {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.9rem 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .plan-card__includes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.42rem;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+
+  .plan-card__includes svg {
+    margin-top: 0.14rem;
+    color: var(--color-brand-blue);
+  }
+
+  .plan-card__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    border: 0;
+    border-radius: 0.6rem;
+    padding: 0.45rem 0;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-brand-blue);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .plan-card__toggle svg {
+    transition: transform 0.25s var(--ease-out-soft);
+  }
+
+  .plan-card__toggle.is-open svg {
+    transform: rotate(180deg);
+  }
+
+  .plan-card__detail {
+    margin: 0.2rem 0 0.95rem;
+    border-radius: 0.95rem;
+    padding: 0.8rem 0.85rem;
+    background: rgba(9, 104, 172, 0.055);
+  }
+
+  .plan-card__ideal {
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .plan-card__ideal strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .plan-card__limits {
+    display: grid;
+    gap: 0.34rem;
+    margin: 0.75rem 0 0;
+  }
+
+  .plan-card__limits div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px dashed rgba(27, 37, 43, 0.12);
+    font-size: 0.67rem;
+    line-height: 1.35;
+  }
+
+  .plan-card__limits div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .plan-card__limits dt {
+    color: var(--color-ink-muted);
+  }
+
+  .plan-card__limits dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .plan-card__cta {
+    width: 100%;
+    margin-top: auto;
+    padding: 0.82rem 1rem;
+    font-size: 0.82rem;
+  }
+
+  .planes-disclaimer {
+    max-width: 100ch;
+    margin: 1.15rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    line-height: 1.65;
+    color: var(--color-ink-muted);
+  }
+
+  /* ---------- Finder ---------- */
+
+  .plan-finder {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: clamp(2.2rem, 4vw, 3rem);
+    border-radius: 1.7rem;
+    padding: clamp(1.15rem, 2.5vw, 1.8rem);
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.58));
+  }
+
+  .plan-finder__kicker {
+    margin: 0 0 0.55rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .plan-finder__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .plan-finder__desc {
+    max-width: 54ch;
+    margin: 0.55rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+
+  .plan-finder__form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  .finder-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .finder-field label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .finder-field select {
+    width: 100%;
+    appearance: none;
+    border: 1px solid rgba(9, 104, 172, 0.16);
+    border-radius: 0.8rem;
+    padding: 0.65rem 2rem 0.65rem 0.72rem;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352606A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        no-repeat right 0.7rem center / 0.95rem,
+      rgba(255, 255, 255, 0.8);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .plan-finder__result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    border: 1px solid rgba(9, 104, 172, 0.16);
+    border-radius: 1.1rem;
+    padding: 0.95rem 1rem;
+    background: linear-gradient(135deg, rgba(9, 104, 172, 0.1), rgba(186, 225, 250, 0.24));
+  }
+
+  .finder-result__label {
+    margin: 0;
+    font-size: 0.55rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .finder-result__name {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
+  }
+
+  .finder-result__text {
+    max-width: 68ch;
+    margin: 0.35rem 0 0;
+    font-size: 0.77rem;
+    line-height: 1.58;
+    color: var(--color-ink-muted);
+  }
+
+  /* ---------- Comparison ---------- */
+
+  .comparison-section {
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    background: linear-gradient(180deg, #eef6fc 0%, #f4f9fd 100%);
+  }
+
+  .comparison-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .comparison-title {
+    max-width: 17ch;
+  }
+
+  .comparison-lead {
+    max-width: 58ch;
+    margin: 1rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.68;
+    color: var(--color-ink-muted);
+  }
+
+  .diff-toggle {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.62rem 0.9rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .diff-toggle__dot {
+    width: 0.72rem;
+    height: 0.72rem;
+    border: 1px solid rgba(9, 104, 172, 0.4);
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color 0.2s ease;
+  }
+
+  .diff-toggle.is-active {
+    border-color: rgba(9, 104, 172, 0.4);
+    background: linear-gradient(135deg, #1180cf, var(--color-brand-blue) 68%, #075b95);
+    color: #ffffff;
+  }
+
+  .diff-toggle.is-active .diff-toggle__dot {
+    border-color: #ffffff;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2px var(--color-brand-blue);
+  }
+
+  .comparison-hint {
+    display: none;
+    margin: 0 0 0.7rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.03em;
+    color: var(--color-ink-muted);
+  }
+
+  .comparison-scroll {
+    overflow-x: auto;
+    border-radius: 1.5rem;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .comparison-table {
+    width: 100%;
+    min-width: 56rem;
+    border-collapse: collapse;
+    font-size: 0.77rem;
+    line-height: 1.45;
+  }
+
+  .comparison-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid rgba(9, 104, 172, 0.14);
+    padding: 0.9rem 0.9rem;
+    background: #f8fbfd;
+    font-family: var(--font-display);
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-align: left;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .comparison-table tbody th[scope="row"] {
+    width: 28%;
+    padding: 0.68rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-ink);
+  }
+
+  .comparison-table tbody td {
+    width: 18%;
+    border-left: 1px solid rgba(27, 37, 43, 0.055);
+    padding: 0.68rem 0.9rem;
+    color: var(--color-ink-muted);
+  }
+
+  .comparison-table tbody tr:not(.comparison-group) {
+    border-top: 1px solid rgba(27, 37, 43, 0.075);
+  }
+
+  .comparison-group th {
+    padding: 0.78rem 0.9rem 0.55rem;
+    background: rgba(9, 104, 172, 0.07);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--color-brand-blue);
+  }
+
+  .comparison-scroll.is-diff-only tbody tr[data-diff="false"] {
+    display: none;
+  }
+
+  .comparison-note {
+    max-width: 84ch;
+    margin: 1rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    line-height: 1.65;
+    color: var(--color-ink-muted);
+  }
+
+  /* ---------- Add-ons ---------- */
+
+  .addons-head,
+  .program-head {
+    max-width: 52rem;
+    margin-bottom: clamp(1.9rem, 3.5vw, 2.8rem);
+  }
+
+  .addons-title,
+  .program-title {
+    max-width: 19ch;
+  }
+
+  .addons-lead,
+  .program-lead {
+    max-width: 50ch;
+    margin: 1rem 0 0;
+    font-size: 0.94rem;
+    line-height: 1.68;
+    color: var(--color-ink-muted);
+  }
+
+  .addons-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .addon-card {
+    border-radius: 1.4rem;
+    padding: 1.2rem 1.1rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.54));
+  }
+
+  .addon-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    margin-bottom: 0.85rem;
+    border: 1px solid rgba(9, 104, 172, 0.14);
+    border-radius: 0.78rem;
+    background: rgba(186, 225, 250, 0.3);
+    color: var(--color-brand-blue);
+  }
+
+  .addon-card__title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+
+  .addon-card__list {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .addon-card__list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(27, 37, 43, 0.08);
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+  }
+
+  .addon-card__list li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .addon-card__list strong {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    color: var(--color-brand-blue);
+  }
+
+  .addons-note {
+    margin: 1rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+
+  /* ---------- Program ---------- */
+
+  .program-section {
+    background: linear-gradient(180deg, #f4f9fd 0%, #edf5fb 100%);
+  }
+
+  .program-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .program-step {
+    border-radius: 1.35rem;
+    padding: 1.05rem 1rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.52));
+  }
+
+  .program-step__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .program-step__index {
+    font-size: 0.6rem;
+    color: var(--color-brand-blue);
+  }
+
+  .program-step__timing {
+    font-size: 0.51rem;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-muted);
+  }
+
+  .program-step__title {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .program-step__text {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.58;
+    color: var(--color-ink-muted);
+  }
+
+  @media (max-width: 899px) {
+    .comparison-hint {
+      display: block;
+    }
+
+    .comparison-table thead th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      background: #f8fbfd;
+      box-shadow: 1px 0 0 rgba(9, 104, 172, 0.12);
+    }
+
+    .comparison-table tbody th[scope="row"] {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #fbfdff;
+      box-shadow: 1px 0 0 rgba(9, 104, 172, 0.1);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .plan-finder__form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .addons-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .program-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 860px) {
+    .planes-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2.5rem;
+    }
+
+    .billing-wrap {
+      align-items: flex-end;
+      padding-bottom: 0.25rem;
+    }
+
+    .comparison-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .diff-toggle {
+      flex: none;
+      margin-bottom: 0.2rem;
+    }
+
+    .addons-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .program-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .plan-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .plan-finder {
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.4fr);
+      align-items: start;
+      gap: 1.5rem 2.5rem;
+    }
+
+    .plan-finder__form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .plan-finder__result {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 699px) {
+    .plan-card__amount {
+      font-size: 2.1rem;
+    }
+
+    .plan-finder__form {
+      grid-template-columns: 1fr;
+    }
+
+    .comparison-head {
+      align-items: flex-start;
+    }
+  }
+</style>

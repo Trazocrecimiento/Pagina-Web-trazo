@@ -165,7 +165,7 @@ export const site = {
   name: "Trazo",
   tagline: "Sistemas digitales de crecimiento",
   description:
-    "Trazo convierte ideas y negocios en sistemas digitales capaces de captar, convertir, agendar y fidelizar. Estrategia, marca, tecnología, automatización e IA para clínicas, centros de estética y servicios especializados.",
+    "Trazo combina plataforma de crecimiento (CRM, WhatsApp, agenda, automatización e IA) y estudio de marca y diseño gráfico para clínicas, estética y servicios especializados.",
   url: siteUrl,
   appUrl,
   diagnosticEndpoint,
@@ -179,6 +179,8 @@ export const site = {
     showAuditedMetrics: false,
   },
   nav: [
+    { label: "Servicios", href: "/servicios" },
+    { label: "Planes", href: "/planes" },
     { label: "Sistemas", href: "/sistemas" },
     { label: "Industrias", href: "/industrias" },
     { label: "Casos", href: "/casos" },
@@ -189,6 +191,8 @@ export const site = {
       title: "Explorar",
       links: [
         { label: "Inicio", href: "/" },
+        { label: "Servicios y estudio de marca", href: "/servicios" },
+        { label: "Planes y paquetes", href: "/planes" },
         { label: "Sistemas", href: "/sistemas" },
         { label: "Industrias", href: "/industrias" },
         { label: "Casos", href: "/casos" },

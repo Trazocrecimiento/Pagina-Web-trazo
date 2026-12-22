@@ -310,7 +310,8 @@ const stageWidgets = (step: ShowcaseStep): StageWidget[] =>
   .showcase {
     position: relative;
     isolation: isolate;
-    overflow: visible;
+    overflow-x: clip;
+    overflow-y: visible;
     background: linear-gradient(180deg, #f4f8fc 0%, #ecf4fa 46%, #f3f8fc 100%);
     color: var(--color-ink);
     padding-top: clamp(2rem, 4.4vw, 3.75rem);

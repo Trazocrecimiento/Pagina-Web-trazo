@@ -257,7 +257,8 @@ src/
   PUBLIC_TURNSTILE_SITE_KEY=
   ```
 - **Publicación estática:** `npm run build` y `rsync -az --delete --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r dist/ root@179.236.234.110:/var/www/trazocrecimiento.digital/`.
-- **Smoke verificado en producción:** todas las rutas 200/404, assets y sitemap, certificado TLS, CORS, POST real a Frappe (`Trazo Form Submission` + Contact + Lead + UTM), panel de éxito y enlace de agenda precargada; registro QA eliminado después.
+- **Oferta publicada (2026-12-21):** `/servicios`, `/planes` y bloque `#lineas` del home (commit `be4fffc`); precios de planes como referencia en COP antes de IVA sujetos a alcance/condiciones y paquetes de marca/diseño por cotización según alcance.
+- **Smoke verificado en producción:** 12 rutas de contenido + 404 en apex y `www`, assets, sitemap (incluye `/servicios` y `/planes`), certificado TLS y HTTP→HTTPS; interacciones de `/servicios`, `/planes` y home `#lineas` verificadas en navegador; hero móvil sin recorte ni overflow horizontal a 390 px. La E2E previa del diagnóstico (POST real a Frappe → `Trazo Form Submission` + Contact + Lead + UTM, panel de éxito y agenda precargada) sigue vigente y no se repitió para no crear registros nuevos.
 - **Turnstile:** desactivado en este despliegue porque no hay claves reales de Cloudflare. Para activarlo: `bench --site demo.trazocrecimiento.digital set-config turnstile_secret_key "<secret>"`, reiniciar backend, definir `PUBLIC_TURNSTILE_SITE_KEY` y reconstruir/publicar.
 
 ## Pendientes del propietario / siguientes pasos
